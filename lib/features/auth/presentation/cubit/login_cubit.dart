@@ -6,12 +6,8 @@ import 'package:remas_land/features/auth/presentation/cubit/login_state.dart';
 
 /// Handles Login screen state, duplicate submission locking, and request cancellation.
 class LoginCubit extends Cubit<LoginState> {
-  LoginCubit({
-    required AuthRepository authRepository,
-    required SessionCubit sessionCubit,
-  }) : _authRepository = authRepository,
-       _sessionCubit = sessionCubit,
-       super(const LoginState());
+  LoginCubit({required this._authRepository, required this._sessionCubit})
+    : super(const LoginState());
 
   final AuthRepository _authRepository;
   final SessionCubit _sessionCubit;
