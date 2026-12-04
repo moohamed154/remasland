@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
+import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
@@ -426,7 +428,9 @@ class ProfileScreen extends StatelessWidget {
                     physics: isLoading
                         ? const NeverScrollableScrollPhysics()
                         : const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                    padding: const EdgeInsets.only(
+                      bottom: AppSpacing.xxl + AppSpacing.xl,
+                    ),
                     children: <Widget>[
                       // Curved Royal Navy Header + Overlapping 3-Column Stats Card
                       Stack(
@@ -619,9 +623,28 @@ class ProfileScreen extends StatelessWidget {
                                   icon: Icons.language_rounded,
                                   title: l10n.profileLanguage,
                                   subtitle: l10n.profileCurrentLanguage,
-                                  onTap: () => context
-                                      .read<LocaleCubit>()
-                                      .toggleLocale(),
+                                  trailing: _LanguageSegmentedToggle(
+                                    activeCode: Localizations.localeOf(context)
+                                        .languageCode,
+                                    onSelect: (locale) {
+                                      unawaited(
+                                        HapticFeedback.selectionClick(),
+                                      );
+                                      unawaited(
+                                        context.read<LocaleCubit>().setLocale(
+                                          locale,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  onTap: () {
+                                    unawaited(HapticFeedback.selectionClick());
+                                    unawaited(
+                                      context
+                                          .read<LocaleCubit>()
+                                          .toggleLocale(),
+                                    );
+                                  },
                                 ),
                                 _ProfileMenuTile(
                                   icon: Icons.help_outline_rounded,
@@ -976,6 +999,87 @@ class _DangerActionButton extends StatelessWidget {
                   ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _LanguageSegmentedToggle extends StatelessWidget {
+  const _LanguageSegmentedToggle({
+    required this.activeCode,
+    required this.onSelect,
+  });
+
+  final String activeCode;
+  final ValueChanged<Locale> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = context.appColors;
+    final colorScheme = context.colorScheme;
+    final isAr = activeCode == 'ar';
+
+    Widget buildChip({
+      required String label,
+      required bool selected,
+      required Locale locale,
+      required Key chipKey,
+    }) {
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: GestureDetector(
+          key: chipKey,
+          onTap: () => onSelect(locale),
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedContainer(
+            duration: AppDurations.fast,
+            curve: AppDurations.defaultCurve,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: 6,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? colorScheme.primary : Colors.transparent,
+              borderRadius: AppRadius.pillBorder,
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                color: selected ? appColors.onBanner : appColors.textMuted,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: appColors.tileSurface,
+        borderRadius: AppRadius.pillBorder,
+        border: Border.all(color: appColors.cardBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          buildChip(
+            chipKey: const Key('lang_pill_ar'),
+            label: 'عربي',
+            selected: isAr,
+            locale: const Locale('ar'),
+          ),
+          buildChip(
+            chipKey: const Key('lang_pill_en'),
+            label: 'EN',
+            selected: !isAr,
+            locale: const Locale('en'),
+          ),
+        ],
       ),
     );
   }
