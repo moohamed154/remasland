@@ -10,6 +10,8 @@ abstract interface class ProfileRepository {
     String? phone,
     String? addressLabel,
     String? addressLine,
+    String? avatarBase64,
+    bool removeAvatar = false,
     Object? cancelToken,
   });
 

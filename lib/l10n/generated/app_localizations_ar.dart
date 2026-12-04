@@ -1002,4 +1002,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authChangeIdentifier => 'استخدام بريد أو هاتف آخر';
+
+  @override
+  String get profileAddPhoto => 'إضافة صورة';
+
+  @override
+  String get profileChangePhoto => 'تغيير الصورة';
+
+  @override
+  String get profileRemovePhoto => 'حذف الصورة';
+
+  @override
+  String get profilePickGallery => 'اختيار من المعرض';
+
+  @override
+  String get profilePickCamera => 'التقاط بالكاميرا';
+
+  @override
+  String get profilePhotoUpdated => 'تم تحديث الصورة الشخصية بنجاح';
+
+  @override
+  String get profilePhotoRemoved => 'تم حذف الصورة الشخصية';
+
+  @override
+  String get profilePhotoPickFailed => 'تعذّر تحميل الصورة، حاول مرة أخرى';
 }

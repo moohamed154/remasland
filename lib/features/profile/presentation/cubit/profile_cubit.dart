@@ -48,6 +48,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     String? phone,
     String? addressLabel,
     String? addressLine,
+    String? avatarBase64,
+    bool removeAvatar = false,
   }) async {
     if (state.isSaving) return false;
     emit(state.copyWith(isSaving: true, clearFailure: true));
@@ -57,6 +59,8 @@ class ProfileCubit extends Cubit<ProfileState> {
       phone: phone,
       addressLabel: addressLabel,
       addressLine: addressLine,
+      avatarBase64: avatarBase64,
+      removeAvatar: removeAvatar,
       cancelToken: _cancelToken,
     );
     if (isClosed) return false;

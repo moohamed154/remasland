@@ -1957,6 +1957,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use another email or phone'**
   String get authChangeIdentifier;
+
+  /// No description provided for @profileAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Photo'**
+  String get profileAddPhoto;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Photo'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profileRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo'**
+  String get profileRemovePhoto;
+
+  /// No description provided for @profilePickGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get profilePickGallery;
+
+  /// No description provided for @profilePickCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a Photo'**
+  String get profilePickCamera;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @profilePhotoPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the selected photo. Please try again.'**
+  String get profilePhotoPickFailed;
 }
 
 class _AppLocalizationsDelegate

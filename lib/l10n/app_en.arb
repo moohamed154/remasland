@@ -456,5 +456,13 @@
   },
   "authPasswordResetSuccess": "Password updated! Sign in with your new password.",
   "authBackToLogin": "Back to Login",
-  "authChangeIdentifier": "Use another email or phone"
+  "authChangeIdentifier": "Use another email or phone",
+  "profileAddPhoto": "Add Photo",
+  "profileChangePhoto": "Change Photo",
+  "profileRemovePhoto": "Remove Photo",
+  "profilePickGallery": "Choose from Gallery",
+  "profilePickCamera": "Take a Photo",
+  "profilePhotoUpdated": "Profile photo updated",
+  "profilePhotoRemoved": "Profile photo removed",
+  "profilePhotoPickFailed": "Could not load the selected photo. Please try again."
 }

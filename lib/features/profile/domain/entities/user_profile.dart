@@ -11,6 +11,7 @@ class UserProfile extends Equatable {
     required this.wishlistCount,
     required this.addressLabel,
     required this.addressLine,
+    this.avatarBase64,
   });
 
   final int id;
@@ -22,6 +23,9 @@ class UserProfile extends Equatable {
   final int wishlistCount;
   final String addressLabel;
   final String addressLine;
+  final String? avatarBase64;
+
+  bool get hasAvatar => avatarBase64 != null && avatarBase64!.isNotEmpty;
 
   String get initials {
     final parts = name
@@ -45,6 +49,7 @@ class UserProfile extends Equatable {
     wishlistCount,
     addressLabel,
     addressLine,
+    avatarBase64,
   ];
 }
 

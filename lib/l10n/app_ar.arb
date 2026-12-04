@@ -456,5 +456,13 @@
   },
   "authPasswordResetSuccess": "تم تحديث كلمة المرور بنجاح! يمكنك تسجيل الدخول الآن.",
   "authBackToLogin": "العودة لتسجيل الدخول",
-  "authChangeIdentifier": "استخدام بريد أو هاتف آخر"
+  "authChangeIdentifier": "استخدام بريد أو هاتف آخر",
+  "profileAddPhoto": "إضافة صورة",
+  "profileChangePhoto": "تغيير الصورة",
+  "profileRemovePhoto": "حذف الصورة",
+  "profilePickGallery": "اختيار من المعرض",
+  "profilePickCamera": "التقاط بالكاميرا",
+  "profilePhotoUpdated": "تم تحديث الصورة الشخصية بنجاح",
+  "profilePhotoRemoved": "تم حذف الصورة الشخصية",
+  "profilePhotoPickFailed": "تعذّر تحميل الصورة، حاول مرة أخرى"
 }

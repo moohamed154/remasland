@@ -12,6 +12,8 @@ abstract interface class ProfileRemoteDataSource {
     String? phone,
     String? addressLabel,
     String? addressLine,
+    String? avatarBase64,
+    bool removeAvatar = false,
     CancelToken? cancelToken,
   });
 
@@ -45,16 +47,20 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     String? phone,
     String? addressLabel,
     String? addressLine,
+    String? avatarBase64,
+    bool removeAvatar = false,
     CancelToken? cancelToken,
   }) async {
+    final payload = <String, dynamic>{
+      'name': ?name,
+      'phone': ?phone,
+      'address_label': ?addressLabel,
+      'address_line': ?addressLine,
+      if (removeAvatar) 'avatar_base64': '' else 'avatar_base64': ?avatarBase64,
+    };
     final response = await _apiClient.patch<Map<String, dynamic>>(
       ApiEndpoints.userProfile,
-      data: <String, dynamic>{
-        'name': ?name,
-        'phone': ?phone,
-        'address_label': ?addressLabel,
-        'address_line': ?addressLine,
-      },
+      data: payload,
       cancelToken: cancelToken,
     );
     final data =

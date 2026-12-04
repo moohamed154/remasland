@@ -12,6 +12,9 @@ abstract final class ProfileModels {
       wishlistCount: (json['wishlist_count'] as num?)?.toInt() ?? 0,
       addressLabel: (json['address_label'] ?? 'Home').toString(),
       addressLine: (json['address_line'] ?? '').toString(),
+      avatarBase64: (json['avatar_base64'] as String?)?.trim().isEmpty ?? true
+          ? null
+          : (json['avatar_base64'] as String).trim(),
     );
   }
 

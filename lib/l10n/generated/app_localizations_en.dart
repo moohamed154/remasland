@@ -1010,4 +1010,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authChangeIdentifier => 'Use another email or phone';
+
+  @override
+  String get profileAddPhoto => 'Add Photo';
+
+  @override
+  String get profileChangePhoto => 'Change Photo';
+
+  @override
+  String get profileRemovePhoto => 'Remove Photo';
+
+  @override
+  String get profilePickGallery => 'Choose from Gallery';
+
+  @override
+  String get profilePickCamera => 'Take a Photo';
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated';
+
+  @override
+  String get profilePhotoRemoved => 'Profile photo removed';
+
+  @override
+  String get profilePhotoPickFailed =>
+      'Could not load the selected photo. Please try again.';
 }

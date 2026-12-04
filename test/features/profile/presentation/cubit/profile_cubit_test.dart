@@ -95,4 +95,63 @@ void main() {
       expect(sessionCubit.state.isAuthenticated, isFalse);
     },
   );
+
+  test(
+    'ProfileCubit updates and removes profile avatarBase64 cleanly',
+    () async {
+      const withAvatar = UserProfile(
+        id: 1,
+        name: 'Mohamed Ahmed',
+        email: 'demo@remasland.com',
+        phone: '01012345678',
+        points: 350,
+        ordersCount: 2,
+        wishlistCount: 5,
+        addressLabel: 'Home',
+        addressLine: 'New Cairo',
+        avatarBase64: 'ZmFrZV9pbWFnZV9ieXRlcw==',
+      );
+      const cleared = UserProfile(
+        id: 1,
+        name: 'Mohamed Ahmed',
+        email: 'demo@remasland.com',
+        phone: '01012345678',
+        points: 350,
+        ordersCount: 2,
+        wishlistCount: 5,
+        addressLabel: 'Home',
+        addressLine: 'New Cairo',
+      );
+
+      when(
+        () => repository.updateProfile(
+          avatarBase64: 'ZmFrZV9pbWFnZV9ieXRlcw==',
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) async => const Success<UserProfile>(withAvatar));
+
+      when(
+        () => repository.updateProfile(
+          removeAvatar: true,
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) async => const Success<UserProfile>(cleared));
+
+      final cubit = ProfileCubit(
+        repository: repository,
+        sessionCubit: sessionCubit,
+      );
+      addTearDown(cubit.close);
+
+      final added = await cubit.updateProfile(
+        avatarBase64: 'ZmFrZV9pbWFnZV9ieXRlcw==',
+      );
+      expect(added, isTrue);
+      expect(cubit.state.profile?.hasAvatar, isTrue);
+
+      final removed = await cubit.updateProfile(removeAvatar: true);
+      expect(removed, isTrue);
+      expect(cubit.state.profile?.hasAvatar, isFalse);
+    },
+  );
 }
