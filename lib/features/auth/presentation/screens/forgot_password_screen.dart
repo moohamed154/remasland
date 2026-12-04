@@ -69,7 +69,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final appColors = context.appColors;
-    final colorScheme = context.colorScheme;
     final isDark = context.isDarkMode;
 
     return BlocConsumer<ForgotPasswordCubit, ForgotPasswordState>(
@@ -136,37 +135,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             horizontal: AppSpacing.pagePadding,
                           ),
                           child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
-                              const SizedBox(height: AppSpacing.sm),
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: SizedBox(
-                                  width: 48,
-                                  height: 48,
-                                  child: IconButton(
-                                    onPressed: () {
-                                      if (isVerifyStep) {
-                                        context
-                                            .read<ForgotPasswordCubit>()
-                                            .backToRequestStep();
-                                      } else if (context.canPop()) {
-                                        context.pop();
-                                      } else {
-                                        context.go(AppRoutes.login);
-                                      }
-                                    },
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: appColors.tileSurfaceAlt,
-                                    ),
-                                    icon: Icon(
-                                      Icons.arrow_back_rounded,
-                                      color: colorScheme.onSurface,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.xl),
                               const Center(child: RemasLandLogo(height: 96)),
                               const SizedBox(height: AppSpacing.lg),
                               AnimatedSwitcher(
