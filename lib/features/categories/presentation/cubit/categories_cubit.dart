@@ -39,6 +39,24 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     emit(state.copyWith(searchQuery: normalized));
   }
 
+  void applyFilter({
+    required CategoriesFilterType filterType,
+    required CategoriesSortBy sortBy,
+  }) {
+    if (filterType == state.filterType && sortBy == state.sortBy) return;
+    emit(state.copyWith(filterType: filterType, sortBy: sortBy));
+  }
+
+  void resetFilters() {
+    if (!state.hasActiveFilter) return;
+    emit(
+      state.copyWith(
+        filterType: CategoriesFilterType.all,
+        sortBy: CategoriesSortBy.featured,
+      ),
+    );
+  }
+
   @override
   Future<void> close() {
     _cancelToken?.cancel('CategoriesCubit disposed');

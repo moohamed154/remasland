@@ -19,6 +19,7 @@ import 'package:remas_land/features/categories/domain/entities/dairy_category.da
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_state.dart';
 import 'package:remas_land/features/categories/presentation/widgets/category_card.dart';
+import 'package:remas_land/l10n/generated/app_localizations.dart';
 
 /// Remas Land Categories Screen matching Figma `1:562` (Light) & `1:2830` (Dark).
 class CategoriesScreen extends StatefulWidget {
@@ -43,6 +44,217 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     _debouncer.run(() {
       if (mounted) context.read<CategoriesCubit>().setSearchQuery(value);
     });
+  }
+
+  String _filterTypeLabel(CategoriesFilterType type, AppLocalizations l10n) {
+    return switch (type) {
+      CategoriesFilterType.all => l10n.categoriesFilterAll,
+      CategoriesFilterType.dairy => l10n.categoriesFilterDairy,
+      CategoriesFilterType.offers => l10n.categoriesFilterOffers,
+      CategoriesFilterType.drinks => l10n.categoriesFilterDrinks,
+    };
+  }
+
+  String _sortByLabel(CategoriesSortBy sortBy, AppLocalizations l10n) {
+    return switch (sortBy) {
+      CategoriesSortBy.featured => l10n.categoriesSortFeatured,
+      CategoriesSortBy.mostProducts => l10n.categoriesSortMostProducts,
+      CategoriesSortBy.fewestProducts => l10n.categoriesSortFewestProducts,
+      CategoriesSortBy.alphabetical => l10n.categoriesSortAlphabetical,
+    };
+  }
+
+  bool _matchesFilter(DairyCategory category, CategoriesFilterType filter) {
+    return switch (filter) {
+      CategoriesFilterType.all => true,
+      CategoriesFilterType.dairy =>
+        category.key == DairyCategoryKey.freshMilk ||
+            category.key == DairyCategoryKey.artisanCheese ||
+            category.key == DairyCategoryKey.yogurtRayeb ||
+            category.key == DairyCategoryKey.creamButter,
+      CategoriesFilterType.offers =>
+        category.isBundleOffer || category.key == DairyCategoryKey.valueBoxes,
+      CategoriesFilterType.drinks =>
+        category.key == DairyCategoryKey.juicesCocktails,
+    };
+  }
+
+  Future<void> _showFilterSheet(BuildContext context) async {
+    final l10n = context.l10n;
+    final cubit = context.read<CategoriesCubit>();
+    var selectedType = cubit.state.filterType;
+    var selectedSort = cubit.state.sortBy;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: context.colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (sheetCtx, setSheetState) {
+            final colorScheme = sheetCtx.colorScheme;
+            final appColors = sheetCtx.appColors;
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: appColors.cardBorder,
+                          borderRadius: AppRadius.pillBorder,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      l10n.categoriesFilterSheetTitle,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      l10n.categoriesFilterTypeLabel,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: appColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: <Widget>[
+                        for (final type in CategoriesFilterType.values)
+                          ChoiceChip(
+                            label: Text(_filterTypeLabel(type, l10n)),
+                            selected: selectedType == type,
+                            onSelected: (_) =>
+                                setSheetState(() => selectedType = type),
+                            selectedColor: colorScheme.primary,
+                            labelStyle: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: selectedType == type
+                                  ? appColors.onBanner
+                                  : colorScheme.onSurface,
+                            ),
+                            side: BorderSide(
+                              color: selectedType == type
+                                  ? colorScheme.primary
+                                  : appColors.cardBorder,
+                            ),
+                            backgroundColor: appColors.tileSurface,
+                            showCheckmark: false,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      l10n.categoriesSortLabel,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: appColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: <Widget>[
+                        for (final sort in CategoriesSortBy.values)
+                          ChoiceChip(
+                            label: Text(_sortByLabel(sort, l10n)),
+                            selected: selectedSort == sort,
+                            onSelected: (_) =>
+                                setSheetState(() => selectedSort = sort),
+                            selectedColor: colorScheme.primary,
+                            labelStyle: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: selectedSort == sort
+                                  ? appColors.onBanner
+                                  : colorScheme.onSurface,
+                            ),
+                            side: BorderSide(
+                              color: selectedSort == sort
+                                  ? colorScheme.primary
+                                  : appColors.cardBorder,
+                            ),
+                            backgroundColor: appColors.tileSurface,
+                            showCheckmark: false,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              cubit.resetFilters();
+                              Navigator.of(sheetCtx).pop();
+                            },
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              side: BorderSide(color: appColors.cardBorder),
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: AppRadius.mdBorder,
+                              ),
+                            ),
+                            child: Text(l10n.categoriesFilterReset),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          flex: 2,
+                          child: FilledButton(
+                            onPressed: () {
+                              cubit.applyFilter(
+                                filterType: selectedType,
+                                sortBy: selectedSort,
+                              );
+                              Navigator.of(sheetCtx).pop();
+                            },
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: AppRadius.mdBorder,
+                              ),
+                            ),
+                            child: Text(l10n.categoriesFilterApply),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -135,40 +347,68 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          Semantics(
-                            button: true,
-                            label: l10n.commonFilter,
-                            child: Material(
-                              color: context.isDarkMode
-                                  ? appColors.tileSurfaceAlt
-                                  : colorScheme.primary,
-                              borderRadius: AppRadius.mdBorder,
-                              child: InkWell(
-                                onTap: () {
-                                  unawaited(
-                                    context.push(
-                                      AppRoutes.categoryProductsPath('all'),
-                                    ),
-                                  );
-                                },
-                                borderRadius: AppRadius.mdBorder,
-                                child: SizedBox(
-                                  width: 48,
-                                  height: 48,
-                                  child: Center(
-                                    child: SvgPicture.asset(
-                                      AppAssets.icFilter,
-                                      width: 20,
-                                      height: 20,
-                                      colorFilter: ColorFilter.mode(
-                                        appColors.onBanner,
-                                        BlendMode.srcIn,
+                          BlocSelector<CategoriesCubit, CategoriesState, bool>(
+                            selector: (s) => s.hasActiveFilter,
+                            builder: (context, hasActiveFilter) {
+                              return Semantics(
+                                button: true,
+                                label: l10n.commonFilter,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: <Widget>[
+                                    Material(
+                                      color: hasActiveFilter
+                                          ? colorScheme.primary
+                                          : (context.isDarkMode
+                                                ? appColors.tileSurfaceAlt
+                                                : colorScheme.primary),
+                                      borderRadius: AppRadius.mdBorder,
+                                      child: InkWell(
+                                        key: const Key(
+                                          'categories_filter_button',
+                                        ),
+                                        onTap: () => unawaited(
+                                          _showFilterSheet(context),
+                                        ),
+                                        borderRadius: AppRadius.mdBorder,
+                                        child: SizedBox(
+                                          width: 48,
+                                          height: 48,
+                                          child: Center(
+                                            child: SvgPicture.asset(
+                                              AppAssets.icFilter,
+                                              width: 20,
+                                              height: 20,
+                                              colorFilter: ColorFilter.mode(
+                                                appColors.onBanner,
+                                                BlendMode.srcIn,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
+                                    if (hasActiveFilter)
+                                      PositionedDirectional(
+                                        top: -3,
+                                        end: -3,
+                                        child: Container(
+                                          width: 11,
+                                          height: 11,
+                                          decoration: BoxDecoration(
+                                            color: appColors.badgeDiscount,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: colorScheme.surface,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                              ),
-                            ),
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -262,6 +502,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 buildWhen: (prev, curr) =>
                     prev.categories != curr.categories ||
                     prev.searchQuery != curr.searchQuery ||
+                    prev.filterType != curr.filterType ||
+                    prev.sortBy != curr.sortBy ||
                     prev.status != curr.status,
                 builder: (context, state) {
                   final isLoading =
@@ -285,9 +527,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   final source = isLoading
                       ? DairyCategory.placeholders
                       : state.categories;
-                  final items = query.isEmpty || isLoading
+                  final items = isLoading
                       ? source
                       : source.where((c) {
+                          if (!_matchesFilter(c, state.filterType)) {
+                            return false;
+                          }
+                          if (query.isEmpty) return true;
                           final title = CategoryCard.localizedTitle(
                             c.key,
                             l10n,
@@ -298,6 +544,28 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           ).toLowerCase();
                           return title.contains(query) || sub.contains(query);
                         }).toList();
+
+                  if (!isLoading) {
+                    switch (state.sortBy) {
+                      case CategoriesSortBy.featured:
+                        break;
+                      case CategoriesSortBy.mostProducts:
+                        items.sort(
+                          (a, b) => b.itemCount.compareTo(a.itemCount),
+                        );
+                      case CategoriesSortBy.fewestProducts:
+                        items.sort(
+                          (a, b) => a.itemCount.compareTo(b.itemCount),
+                        );
+                      case CategoriesSortBy.alphabetical:
+                        items.sort(
+                          (a, b) => CategoryCard.localizedTitle(
+                            a.key,
+                            l10n,
+                          ).compareTo(CategoryCard.localizedTitle(b.key, l10n)),
+                        );
+                    }
+                  }
 
                   if (items.isEmpty) {
                     return SliverPadding(

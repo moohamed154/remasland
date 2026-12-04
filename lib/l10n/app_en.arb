@@ -498,5 +498,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "categoriesFilterSheetTitle": "Filter & Sort Categories",
+  "categoriesFilterTypeLabel": "Category Type",
+  "categoriesFilterAll": "All",
+  "categoriesFilterDairy": "Dairy & Cheese",
+  "categoriesFilterOffers": "Offers & Boxes",
+  "categoriesFilterDrinks": "Juices & Drinks",
+  "categoriesSortLabel": "Sort By",
+  "categoriesSortFeatured": "Default",
+  "categoriesSortMostProducts": "Most Products",
+  "categoriesSortFewestProducts": "Fewest Products",
+  "categoriesSortAlphabetical": "Alphabetical",
+  "categoriesFilterApply": "Apply Filter",
+  "categoriesFilterReset": "Reset"
 }

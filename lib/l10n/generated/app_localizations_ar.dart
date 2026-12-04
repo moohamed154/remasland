@@ -1062,4 +1062,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String productDetailsAddedQty(int count, String productName) {
     return 'تمت إضافة $count × $productName إلى السلة';
   }
+
+  @override
+  String get categoriesFilterSheetTitle => 'تصفية وترتيب الأقسام';
+
+  @override
+  String get categoriesFilterTypeLabel => 'نوع القسم';
+
+  @override
+  String get categoriesFilterAll => 'الكل';
+
+  @override
+  String get categoriesFilterDairy => 'ألبان وأجبان';
+
+  @override
+  String get categoriesFilterOffers => 'العروض والبوكسات';
+
+  @override
+  String get categoriesFilterDrinks => 'عصائر ومشروبات';
+
+  @override
+  String get categoriesSortLabel => 'ترتيب حسب';
+
+  @override
+  String get categoriesSortFeatured => 'الافتراضي';
+
+  @override
+  String get categoriesSortMostProducts => 'الأكثر منتجات';
+
+  @override
+  String get categoriesSortFewestProducts => 'الأقل منتجات';
+
+  @override
+  String get categoriesSortAlphabetical => 'أبجدياً';
+
+  @override
+  String get categoriesFilterApply => 'تطبيق الفلتر';
+
+  @override
+  String get categoriesFilterReset => 'إعادة تعيين';
 }

@@ -1071,4 +1071,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String productDetailsAddedQty(int count, String productName) {
     return 'Added ${count}x $productName to cart';
   }
+
+  @override
+  String get categoriesFilterSheetTitle => 'Filter & Sort Categories';
+
+  @override
+  String get categoriesFilterTypeLabel => 'Category Type';
+
+  @override
+  String get categoriesFilterAll => 'All';
+
+  @override
+  String get categoriesFilterDairy => 'Dairy & Cheese';
+
+  @override
+  String get categoriesFilterOffers => 'Offers & Boxes';
+
+  @override
+  String get categoriesFilterDrinks => 'Juices & Drinks';
+
+  @override
+  String get categoriesSortLabel => 'Sort By';
+
+  @override
+  String get categoriesSortFeatured => 'Default';
+
+  @override
+  String get categoriesSortMostProducts => 'Most Products';
+
+  @override
+  String get categoriesSortFewestProducts => 'Fewest Products';
+
+  @override
+  String get categoriesSortAlphabetical => 'Alphabetical';
+
+  @override
+  String get categoriesFilterApply => 'Apply Filter';
+
+  @override
+  String get categoriesFilterReset => 'Reset';
 }

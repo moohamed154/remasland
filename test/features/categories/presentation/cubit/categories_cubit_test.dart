@@ -57,5 +57,23 @@ void main() {
         CategoriesState(searchQuery: 'cheese'),
       ],
     );
+
+    blocTest<CategoriesCubit, CategoriesState>(
+      'applies and resets filterType and sortBy cleanly',
+      build: () => CategoriesCubit(repository),
+      act: (cubit) => cubit
+        ..applyFilter(
+          filterType: CategoriesFilterType.dairy,
+          sortBy: CategoriesSortBy.mostProducts,
+        )
+        ..resetFilters(),
+      expect: () => const <CategoriesState>[
+        CategoriesState(
+          filterType: CategoriesFilterType.dairy,
+          sortBy: CategoriesSortBy.mostProducts,
+        ),
+        CategoriesState(),
+      ],
+    );
   });
 }

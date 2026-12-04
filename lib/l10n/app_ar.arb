@@ -498,5 +498,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "categoriesFilterSheetTitle": "تصفية وترتيب الأقسام",
+  "categoriesFilterTypeLabel": "نوع القسم",
+  "categoriesFilterAll": "الكل",
+  "categoriesFilterDairy": "ألبان وأجبان",
+  "categoriesFilterOffers": "العروض والبوكسات",
+  "categoriesFilterDrinks": "عصائر ومشروبات",
+  "categoriesSortLabel": "ترتيب حسب",
+  "categoriesSortFeatured": "الافتراضي",
+  "categoriesSortMostProducts": "الأكثر منتجات",
+  "categoriesSortFewestProducts": "الأقل منتجات",
+  "categoriesSortAlphabetical": "أبجدياً",
+  "categoriesFilterApply": "تطبيق الفلتر",
+  "categoriesFilterReset": "إعادة تعيين"
 }

@@ -98,17 +98,27 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
 
   DairyCategory _fromJson(Map<String, dynamic> json) {
     final keyStr = (json['key'] ?? '') as String;
+    final key = DairyCategoryKey.values.firstWhere(
+      (e) => e.name == keyStr,
+      orElse: () => DairyCategoryKey.freshMilk,
+    );
+    final fallbackImage = switch (key) {
+      DairyCategoryKey.freshMilk => AppAssets.catFreshMilk,
+      DairyCategoryKey.artisanCheese => AppAssets.prodFetaCheese,
+      DairyCategoryKey.yogurtRayeb => AppAssets.catYogurt,
+      DairyCategoryKey.creamButter => AppAssets.catButterGhee,
+      DairyCategoryKey.juicesCocktails => AppAssets.catJuices,
+      DairyCategoryKey.valueBoxes => AppAssets.catHeroDairy,
+    };
     return DairyCategory(
       id: (json['id'] ?? '').toString(),
-      key: DairyCategoryKey.values.firstWhere(
-        (e) => e.name == keyStr,
-        orElse: () => DairyCategoryKey.freshMilk,
-      ),
+      key: key,
       itemCount: (json['item_count'] as num?)?.toInt() ?? 0,
       iconAsset:
           AppAssets.resolveKey(json['icon_key'] as String?) ??
           AppAssets.icCatMilkDrop,
-      imageAsset: AppAssets.resolveKey(json['image_key'] as String?),
+      imageAsset:
+          AppAssets.resolveKey(json['image_key'] as String?) ?? fallbackImage,
       isBundleOffer: (json['is_bundle_offer'] as bool?) ?? false,
     );
   }

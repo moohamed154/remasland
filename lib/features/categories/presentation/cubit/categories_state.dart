@@ -4,24 +4,38 @@ import 'package:remas_land/features/categories/domain/entities/dairy_category.da
 
 enum CategoriesStatus { initial, loading, success, failure }
 
+enum CategoriesFilterType { all, dairy, offers, drinks }
+
+enum CategoriesSortBy { featured, mostProducts, fewestProducts, alphabetical }
+
 /// Immutable [Equatable] state for the Categories screen.
 class CategoriesState extends Equatable {
   const CategoriesState({
     this.status = CategoriesStatus.initial,
     this.categories = const <DairyCategory>[],
     this.searchQuery = '',
+    this.filterType = CategoriesFilterType.all,
+    this.sortBy = CategoriesSortBy.featured,
     this.failure,
   });
 
   final CategoriesStatus status;
   final List<DairyCategory> categories;
   final String searchQuery;
+  final CategoriesFilterType filterType;
+  final CategoriesSortBy sortBy;
   final AppFailure? failure;
+
+  bool get hasActiveFilter =>
+      filterType != CategoriesFilterType.all ||
+      sortBy != CategoriesSortBy.featured;
 
   CategoriesState copyWith({
     CategoriesStatus? status,
     List<DairyCategory>? categories,
     String? searchQuery,
+    CategoriesFilterType? filterType,
+    CategoriesSortBy? sortBy,
     AppFailure? failure,
     bool clearFailure = false,
   }) {
@@ -29,6 +43,8 @@ class CategoriesState extends Equatable {
       status: status ?? this.status,
       categories: categories ?? this.categories,
       searchQuery: searchQuery ?? this.searchQuery,
+      filterType: filterType ?? this.filterType,
+      sortBy: sortBy ?? this.sortBy,
       failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
@@ -38,6 +54,8 @@ class CategoriesState extends Equatable {
     status,
     categories,
     searchQuery,
+    filterType,
+    sortBy,
     failure,
   ];
 }

@@ -2065,6 +2065,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added {count}x {productName} to cart'**
   String productDetailsAddedQty(int count, String productName);
+
+  /// No description provided for @categoriesFilterSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter & Sort Categories'**
+  String get categoriesFilterSheetTitle;
+
+  /// No description provided for @categoriesFilterTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Type'**
+  String get categoriesFilterTypeLabel;
+
+  /// No description provided for @categoriesFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get categoriesFilterAll;
+
+  /// No description provided for @categoriesFilterDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy & Cheese'**
+  String get categoriesFilterDairy;
+
+  /// No description provided for @categoriesFilterOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers & Boxes'**
+  String get categoriesFilterOffers;
+
+  /// No description provided for @categoriesFilterDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Juices & Drinks'**
+  String get categoriesFilterDrinks;
+
+  /// No description provided for @categoriesSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort By'**
+  String get categoriesSortLabel;
+
+  /// No description provided for @categoriesSortFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get categoriesSortFeatured;
+
+  /// No description provided for @categoriesSortMostProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Products'**
+  String get categoriesSortMostProducts;
+
+  /// No description provided for @categoriesSortFewestProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewest Products'**
+  String get categoriesSortFewestProducts;
+
+  /// No description provided for @categoriesSortAlphabetical.
+  ///
+  /// In en, this message translates to:
+  /// **'Alphabetical'**
+  String get categoriesSortAlphabetical;
+
+  /// No description provided for @categoriesFilterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filter'**
+  String get categoriesFilterApply;
+
+  /// No description provided for @categoriesFilterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get categoriesFilterReset;
 }
 
 class _AppLocalizationsDelegate
