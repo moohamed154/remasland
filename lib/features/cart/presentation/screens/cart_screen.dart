@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
@@ -300,6 +301,29 @@ class CartScreen extends StatelessWidget {
                                         in sectionItems) ...<Widget>[
                                       CartItemCard(
                                         item: item,
+                                        heroTag: isLoading
+                                            ? null
+                                            : AppHeroTags.cartProduct(item.id),
+                                        onTap: isLoading
+                                            ? null
+                                            : () {
+                                                final tag =
+                                                    AppHeroTags.cartProduct(
+                                                      item.id,
+                                                    );
+                                                unawaited(
+                                                  context.push(
+                                                    AppRoutes.productDetailsPath(
+                                                      item.id,
+                                                    ),
+                                                    extra: ProductHeroArgs(
+                                                      heroTag: tag,
+                                                      previewImageAsset:
+                                                          item.imageAsset,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
                                         onIncrement: () => context
                                             .read<CartCubit>()
                                             .incrementQuantity(item.id),

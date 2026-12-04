@@ -17,6 +17,8 @@ abstract final class AppHeroTags {
   static String wishlistProduct(String itemId) =>
       'hero_wishlist_product_$itemId';
 
+  static String cartProduct(String itemId) => 'hero_cart_product_$itemId';
+
   static String relatedProduct(String parentId, String relatedId) =>
       'hero_rel_${parentId}_product_$relatedId';
 
