@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +22,9 @@ class MainShellScreen extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   void _onSelectTab(int index) {
+    if (index != navigationShell.currentIndex) {
+      unawaited(HapticFeedback.selectionClick());
+    }
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
@@ -113,6 +119,9 @@ class _RemasBottomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
+  static const double _bubbleSize = 54;
+  static const double _bubbleTopOffset = -22;
+
   final List<_NavItemData> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -121,6 +130,17 @@ class _RemasBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final slideDuration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 340);
+    final iconSwapDuration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final safeIndex = currentIndex.clamp(0, items.length - 1);
+    final visualIndex = isRtl ? (items.length - 1 - safeIndex) : safeIndex;
+    final activeItem = items[safeIndex];
 
     return Container(
       decoration: BoxDecoration(
@@ -142,19 +162,50 @@ class _RemasBottomNavBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: BlocBuilder<CartBadgeCubit, int>(
               builder: (context, cartCount) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: _BottomNavSlot(
-                          item: items[i],
-                          isSelected: i == currentIndex,
-                          badgeCount: items[i].isCart ? cartCount : 0,
-                          onTap: () => onTap(i),
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final slotWidth = constraints.maxWidth / items.length;
+                    final bubbleLeft =
+                        visualIndex * slotWidth + (slotWidth - _bubbleSize) / 2;
+
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: <Widget>[
+                            for (var i = 0; i < items.length; i++)
+                              Expanded(
+                                child: _BottomNavSlot(
+                                  item: items[i],
+                                  isSelected: i == safeIndex,
+                                  badgeCount: items[i].isCart ? cartCount : 0,
+                                  disableAnimations: disableAnimations,
+                                  onTap: () => onTap(i),
+                                ),
+                              ),
+                          ],
                         ),
-                      ),
-                  ],
+                        // Smoothly gliding royal-blue floating indicator bubble
+                        AnimatedPositioned(
+                          key: const Key('remas_nav_floating_bubble'),
+                          duration: slideDuration,
+                          curve: Curves.easeOutCubic,
+                          left: bubbleLeft,
+                          top: _bubbleTopOffset,
+                          width: _bubbleSize,
+                          height: _bubbleSize,
+                          child: IgnorePointer(
+                            child: _FloatingNavBubble(
+                              assetPath: activeItem.assetPath,
+                              badgeCount: activeItem.isCart ? cartCount : 0,
+                              iconSwapDuration: iconSwapDuration,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 );
               },
             ),
@@ -165,23 +216,112 @@ class _RemasBottomNavBar extends StatelessWidget {
   }
 }
 
+class _FloatingNavBubble extends StatelessWidget {
+  const _FloatingNavBubble({
+    required this.assetPath,
+    required this.badgeCount,
+    required this.iconSwapDuration,
+  });
+
+  final String assetPath;
+  final int badgeCount;
+  final Duration iconSwapDuration;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
+
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[appColors.navFabStart, appColors.navFabEnd],
+        ),
+        border: Border.all(color: colorScheme.surface, width: 4),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: appColors.navFabRing,
+            blurRadius: 0,
+            spreadRadius: 2.5,
+          ),
+          BoxShadow(
+            color: appColors.navFabGlow,
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: <Widget>[
+          AnimatedSwitcher(
+            duration: iconSwapDuration,
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.65, end: 1).animate(animation),
+                  child: child,
+                ),
+              );
+            },
+            child: SvgPicture.asset(
+              assetPath,
+              key: ValueKey<String>(assetPath),
+              width: 24,
+              height: 24,
+              colorFilter: ColorFilter.mode(
+                appColors.onBanner,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: 4,
+            end: 4,
+            child: AnimatedScale(
+              duration: iconSwapDuration,
+              curve: Curves.easeOutBack,
+              scale: badgeCount > 0 ? 1 : 0,
+              child: badgeCount > 0
+                  ? _CartBadgePill(count: badgeCount)
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _BottomNavSlot extends StatelessWidget {
   const _BottomNavSlot({
     required this.item,
     required this.isSelected,
     required this.badgeCount,
+    required this.disableAnimations,
     required this.onTap,
   });
 
   final _NavItemData item;
   final bool isSelected;
   final int badgeCount;
+  final bool disableAnimations;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
+    final animDuration = disableAnimations
+        ? Duration.zero
+        : AppDurations.normal;
 
     return Semantics(
       button: true,
@@ -190,114 +330,75 @@ class _BottomNavSlot extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.bottomCenter,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8, top: 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[
-                  if (isSelected)
-                    const SizedBox(height: 24)
-                  else
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: <Widget>[
-                        SvgPicture.asset(
-                          item.assetPath,
-                          width: 21,
-                          height: 21,
-                          colorFilter: ColorFilter.mode(
-                            appColors.textMuted,
-                            BlendMode.srcIn,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8, top: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: <Widget>[
+              SizedBox(
+                height: 24,
+                child: Center(
+                  child: AnimatedOpacity(
+                    duration: animDuration,
+                    curve: AppDurations.defaultCurve,
+                    opacity: isSelected ? 0 : 1,
+                    child: AnimatedScale(
+                      duration: animDuration,
+                      curve: AppDurations.defaultCurve,
+                      scale: isSelected ? 0.55 : 1,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: <Widget>[
+                          SvgPicture.asset(
+                            item.assetPath,
+                            width: 21,
+                            height: 21,
+                            colorFilter: ColorFilter.mode(
+                              appColors.textMuted,
+                              BlendMode.srcIn,
+                            ),
                           ),
-                        ),
-                        if (badgeCount > 0)
-                          PositionedDirectional(
-                            top: -5,
-                            end: -9,
-                            child: _CartBadgePill(count: badgeCount),
-                          ),
-                      ],
-                    ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      height: 1.1,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: isSelected
-                          ? colorScheme.onSurface
-                          : appColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isSelected)
-              Positioned(
-                top: -22,
-                child: AnimatedContainer(
-                  duration: AppDurations.normal,
-                  curve: AppDurations.defaultCurve,
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: <Color>[
-                        appColors.navFabStart,
-                        appColors.navFabEnd,
-                      ],
-                    ),
-                    border: Border.all(color: colorScheme.surface, width: 4),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: appColors.navFabRing,
-                        blurRadius: 0,
-                        spreadRadius: 2.5,
+                          if (badgeCount > 0)
+                            PositionedDirectional(
+                              top: -5,
+                              end: -9,
+                              child: _CartBadgePill(count: badgeCount),
+                            ),
+                        ],
                       ),
-                      BoxShadow(
-                        color: appColors.navFabGlow,
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: <Widget>[
-                      SvgPicture.asset(
-                        item.assetPath,
-                        width: 24,
-                        height: 24,
-                        colorFilter: ColorFilter.mode(
-                          appColors.onBanner,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      if (badgeCount > 0)
-                        PositionedDirectional(
-                          top: 4,
-                          end: 4,
-                          child: _CartBadgePill(count: badgeCount),
-                        ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-          ],
+              const SizedBox(height: 4),
+              AnimatedDefaultTextStyle(
+                duration: animDuration,
+                curve: AppDurations.defaultCurve,
+                style: TextStyle(
+                  fontFamily: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.fontFamily,
+                  fontFamilyFallback: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.fontFamilyFallback,
+                  fontSize: 10.5,
+                  height: 1.1,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected
+                      ? colorScheme.onSurface
+                      : appColors.textMuted,
+                ),
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -178,16 +178,21 @@ void main() {
 
       // Home tab
       expect(find.text('Product Categories'), findsOneWidget);
+      final bubbleFinder = find.byKey(const Key('remas_nav_floating_bubble'));
+      final homeBubbleX = tester.getCenter(bubbleFinder).dx;
 
-      // Categories tab
+      // Categories tab -> bubble glides right in LTR
       await tester.tap(find.text('Categories'));
       await tester.pumpAndSettle();
       expect(find.text('All Categories'), findsOneWidget);
+      final categoriesBubbleX = tester.getCenter(bubbleFinder).dx;
+      expect(categoriesBubbleX, greaterThan(homeBubbleX));
 
       // Cart tab
       await tester.tap(find.text('Cart'));
       await tester.pumpAndSettle();
       expect(find.text('Proceed to Checkout'), findsOneWidget);
+      expect(tester.getCenter(bubbleFinder).dx, greaterThan(categoriesBubbleX));
 
       // Wishlist tab
       await tester.tap(find.text('Wishlist'));
