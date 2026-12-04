@@ -4,6 +4,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/remas_land_logo.dart';
 
 /// Shared top brand header ("Remas Land®" + Notification Bell badge) matching
 /// Figma Home (`1:799`/`1:2514`) and Categories (`1:562`/`1:2830`).
@@ -28,16 +29,8 @@ class AppBrandHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        // Brand Title (start side — right in AR RTL, left in EN LTR)
-        Text(
-          '${l10n.appName}®',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-            color: colorScheme.onSurface,
-          ),
-        ),
+        // Brand Logo (start side — right in AR RTL, left in EN LTR)
+        const RemasLandLogo(height: 52),
         // Notification Button (>= 48dp accessible hit target)
         Semantics(
           button: true,

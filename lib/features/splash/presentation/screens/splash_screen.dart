@@ -11,6 +11,7 @@ import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/remas_land_logo.dart';
 
 /// Branded Splash Screen matching Figma `1:3115` (EN Light) & `1:3067` (AR Dark).
 class SplashScreen extends StatefulWidget {
@@ -102,6 +103,8 @@ class _SplashScreenState extends State<SplashScreen> {
                         ),
                       ],
                     ),
+                    alignment: Alignment.center,
+                    child: const RemasLandLogo(height: 84),
                   ),
                 ),
               ),

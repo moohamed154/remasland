@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
-import 'package:remas_land/features/auth/presentation/widgets/remas_land_logo.dart';
+import 'package:remas_land/core/widgets/remas_land_logo.dart';
 
 /// Shared top brand header (logo + dual divider dashes + title + subtitle)
 /// keeping pixel-identical vertical alignment across Login, Register, and

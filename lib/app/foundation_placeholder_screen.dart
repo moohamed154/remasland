@@ -8,6 +8,7 @@ import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_button.dart';
+import 'package:remas_land/core/widgets/remas_land_logo.dart';
 
 /// Temporary Phase 1 foundation screen to verify Theme (Light/Dark) and
 /// Localization (EN/AR + RTL) before real feature designs are plugged in.
@@ -20,7 +21,7 @@ class FoundationPlaceholderScreen extends StatelessWidget {
     final platformBrightness = MediaQuery.platformBrightnessOf(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName)),
+      appBar: AppBar(title: const RemasLandLogo(height: 44)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.pagePadding),

@@ -13,6 +13,7 @@ import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/remas_land_logo.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/order_success_cubit.dart';
 import 'package:remas_land/features/checkout/presentation/widgets/checkout_product_l10n.dart';
@@ -69,14 +70,7 @@ class OrderSuccessScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(
-                      '${l10n.appName}®',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: colorScheme.primary,
-                      ),
-                    ),
+                    const RemasLandLogo(height: 44),
                   ],
                 ),
               ),
