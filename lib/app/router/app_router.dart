@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:remas_land/app/foundation_placeholder_screen.dart';
 import 'package:remas_land/app/router/go_router_refresh_stream.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/app/shell/main_shell_screen.dart';
@@ -14,8 +13,16 @@ import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/cart/presentation/screens/cart_screen.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/categories/presentation/screens/categories_screen.dart';
+import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
+import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:remas_land/features/checkout/presentation/cubit/order_success_cubit.dart';
+import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.dart';
+import 'package:remas_land/features/checkout/presentation/screens/order_success_screen.dart';
+import 'package:remas_land/features/checkout/presentation/screens/payment_screen.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
 import 'package:remas_land/features/home/presentation/screens/home_screen.dart';
+import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:remas_land/features/profile/presentation/screens/profile_screen.dart';
 import 'package:remas_land/features/splash/presentation/screens/splash_screen.dart';
 import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 import 'package:remas_land/features/wishlist/presentation/screens/wishlist_screen.dart';
@@ -55,6 +62,39 @@ GoRouter createAppRouter(
           create: (_) => sl<LoginCubit>(),
           child: const LoginScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.payment,
+        builder: (context, state) => BlocProvider<PaymentCubit>(
+          create: (_) {
+            final cubit = sl<PaymentCubit>();
+            unawaited(cubit.loadCheckout());
+            return cubit;
+          },
+          child: const PaymentScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.orderSuccess,
+        builder: (context, state) {
+          final orderId = state.pathParameters['orderId'] ?? '';
+          final initialOrder = state.extra is CheckoutOrder
+              ? state.extra! as CheckoutOrder
+              : null;
+          return BlocProvider<OrderSuccessCubit>(
+            create: (_) {
+              final cubit = OrderSuccessCubit(
+                sl<CheckoutRepository>(),
+                initialOrder: initialOrder,
+              );
+              if (initialOrder == null && orderId.isNotEmpty) {
+                unawaited(cubit.loadOrder(orderId));
+              }
+              return cubit;
+            },
+            child: OrderSuccessScreen(orderId: orderId),
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -125,13 +165,19 @@ GoRouter createAppRouter(
               ),
             ],
           ),
-          // Branch 4: Profile (placeholder until Batch 4: Payment + Order Success + Profile)
+          // Branch 4: Profile
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) =>
-                    const FoundationPlaceholderScreen(),
+                builder: (context, state) => BlocProvider<ProfileCubit>(
+                  create: (_) {
+                    final cubit = sl<ProfileCubit>();
+                    unawaited(cubit.loadProfile());
+                    return cubit;
+                  },
+                  child: const ProfileScreen(),
+                ),
               ),
             ],
           ),

@@ -7,4 +7,8 @@ abstract final class AppRoutes {
   static const String cart = '/cart';
   static const String wishlist = '/wishlist';
   static const String profile = '/profile';
+  static const String payment = '/payment';
+  static const String orderSuccess = '/order-success/:orderId';
+
+  static String orderSuccessPath(String orderId) => '/order-success/$orderId';
 }

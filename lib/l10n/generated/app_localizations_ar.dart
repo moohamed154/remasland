@@ -526,4 +526,360 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get toggleLanguage => 'تغيير اللغة';
+
+  @override
+  String get paymentTitle => 'الدفع وإتمام الطلب';
+
+  @override
+  String get paymentSecureSubtitle => 'عملية دفع آمنة ومشفرة';
+
+  @override
+  String get paymentStepCart => 'السلة';
+
+  @override
+  String get paymentStepPay => 'الدفع';
+
+  @override
+  String get paymentStepConfirm => 'التأكيد';
+
+  @override
+  String get paymentDeliveryAddress => 'عنوان التوصيل';
+
+  @override
+  String get paymentChange => 'تغيير';
+
+  @override
+  String get paymentDefaultBadge => 'افتراضي';
+
+  @override
+  String get paymentMethodTitle => 'طريقة الدفع';
+
+  @override
+  String get paymentMethodHint => 'اختر الطريقة المفضلة';
+
+  @override
+  String get paymentCardTitle => 'البطاقة البنكية';
+
+  @override
+  String get paymentCardSubtitle => 'فيزا، ماستركارد، وميزة الوطنية';
+
+  @override
+  String get paymentCardBrand => 'REMAS PAY';
+
+  @override
+  String get paymentCardGoldLabel => 'بطاقة ريماس الذهبية';
+
+  @override
+  String get paymentCardExpires => 'تنتهي في';
+
+  @override
+  String get paymentCardHolder => 'حامل البطاقة';
+
+  @override
+  String get paymentCardCvvHint => 'CVV مطلوب عند التأكيد';
+
+  @override
+  String get paymentCardUseAnother => 'استخدام بطاقة أخرى جديدة';
+
+  @override
+  String get paymentWalletTitle => 'المحافظ الإلكترونية الذكية';
+
+  @override
+  String get paymentWalletBadge => 'سريع';
+
+  @override
+  String get paymentWalletSubtitle =>
+      'فودافون كاش، أورنج، اتصالات، المحفظة الذكية';
+
+  @override
+  String get paymentCodTitle => 'الدفع نقداً عند الاستلام';
+
+  @override
+  String get paymentCodSubtitle => 'سدد لمندوب ريماس لاند بعد فحص المنتجات';
+
+  @override
+  String paymentOrderedItems(int count) {
+    return 'الأصناف المطلوبة ($count)';
+  }
+
+  @override
+  String get paymentViewDetails => 'عرض التفاصيل';
+
+  @override
+  String get paymentBillDetails => 'تفاصيل الفاتورة';
+
+  @override
+  String paymentSubtotalLabel(int count) {
+    return 'المجموع الفرعي ($count منتجات طازجة)';
+  }
+
+  @override
+  String get paymentChilledDelivery => 'خدمة التوصيل المبرد';
+
+  @override
+  String get paymentSpecialOffer => 'عرض خاص';
+
+  @override
+  String get paymentFree => 'مجاناً';
+
+  @override
+  String get paymentVatLabel => 'ضريبة القيمة المضافة (14%)';
+
+  @override
+  String get paymentVatIncluded => 'مشمولة بالسعر';
+
+  @override
+  String get paymentCouponTitle => 'كوبون الخصم';
+
+  @override
+  String get paymentCouponActiveHint => 'كوبون ترحيبي نشط';
+
+  @override
+  String get paymentCouponPlaceholder => 'أدخل الكود (مثل REMAS10)';
+
+  @override
+  String get paymentCouponApply => 'تطبيق';
+
+  @override
+  String paymentCouponAppliedTitle(String code) {
+    return 'تم تفعيل كود الخصم ($code) بنجاح!';
+  }
+
+  @override
+  String get paymentCouponAppliedSub => 'خصم ترحيبي على إجمالي طلب الألبان';
+
+  @override
+  String get paymentAmountDue => 'المبلغ المستحق للدفع';
+
+  @override
+  String get paymentGrandTotal => 'المجموع الإجمالي';
+
+  @override
+  String get paymentAllInclusive => 'شامل الضريبة وكافة المصاريف';
+
+  @override
+  String get paymentTrustEncryption => 'حماية بيانات 256-bit';
+
+  @override
+  String get paymentTrustQuality => 'ضمان جودة الألبان';
+
+  @override
+  String get paymentTrustSupport => 'دعم فوري';
+
+  @override
+  String get paymentConfirmCta => 'تأكيد الطلب والدفع';
+
+  @override
+  String get paymentTermsNote =>
+      'بالضغط على \"تأكيد الطلب والدفع\"، فإنك توافق على شروط الخدمة وسياسة الاسترجاع الخاصة بريماس لاند.';
+
+  @override
+  String get paymentEditAddressTitle => 'تعديل عنوان التوصيل';
+
+  @override
+  String get paymentAddressLabelField => 'اسم العنوان (مثل المنزل، العمل)';
+
+  @override
+  String get paymentAddressLineField => 'العنوان بالتفصيل';
+
+  @override
+  String get paymentSaveAddress => 'حفظ العنوان';
+
+  @override
+  String get orderSuccessAppBarTitle => 'تأكيد الطلب';
+
+  @override
+  String get orderSuccessReceivedBadge => 'تم استلام وتأكيد الطلب';
+
+  @override
+  String get orderSuccessHeadline => 'تم تأكيد طلبك بنجاح!';
+
+  @override
+  String get orderSuccessSubtitle =>
+      'شكراً لثقتك بريماس لاند. جاري إعداد وتجهيز منتجات الألبان الطازجة بعناية لتصلكم بأعلى معايير الجودة والسلامة.';
+
+  @override
+  String get orderSuccessOrderNumberLabel => 'رقم الطلب الخاص بك';
+
+  @override
+  String get orderSuccessCopy => 'نسخ';
+
+  @override
+  String get orderSuccessCopied => 'تم نسخ رقم الطلب';
+
+  @override
+  String get orderSuccessDeliveryTime => 'وقت التوصيل';
+
+  @override
+  String orderSuccessTodayEta(String eta) {
+    return 'اليوم ($eta)';
+  }
+
+  @override
+  String get orderSuccessPaymentStatus => 'حالة الدفع';
+
+  @override
+  String get orderSuccessPaid => 'مدفوع';
+
+  @override
+  String get orderSuccessCashOnDelivery => 'عند الاستلام';
+
+  @override
+  String get orderSuccessTrackingTitle => 'مراحل التوصيل السريع';
+
+  @override
+  String get orderSuccessTrackingSub => 'من المنفذ لباب بيتك';
+
+  @override
+  String get orderSuccessStagePlaced => 'تأكيد الطلب';
+
+  @override
+  String get orderSuccessStagePreparing => 'التجهيز والتبريد';
+
+  @override
+  String get orderSuccessStageOnWay => 'في الطريق';
+
+  @override
+  String get orderSuccessStageDelivered => 'الاستلام';
+
+  @override
+  String orderSuccessItemsTitle(int count) {
+    return 'المنتجات المطلوبة ($count)';
+  }
+
+  @override
+  String get orderSuccessFreshBadge => 'طازجة 100%';
+
+  @override
+  String orderSuccessQty(int count) {
+    return 'الكمية: $count';
+  }
+
+  @override
+  String get orderSuccessItemsValue => 'قيمة المنتجات';
+
+  @override
+  String get orderSuccessDeliveryFeeLabel => 'رسوم التوصيل السريع المبرد';
+
+  @override
+  String get orderSuccessFreePromo => 'مجاني (عرض ريماس)';
+
+  @override
+  String get orderSuccessDiscountLabel => 'خصم الكوبون';
+
+  @override
+  String get orderSuccessTotalPaid => 'الإجمالي المدفوع';
+
+  @override
+  String get orderSuccessTotalDue => 'الإجمالي عند الاستلام';
+
+  @override
+  String get orderSuccessDeliveryDetails => 'تفاصيل عنوان التوصيل';
+
+  @override
+  String get orderSuccessChilledNote =>
+      'يتم نقل الطلب داخل سيارة مجهزة بنظام تبريد مستمر.';
+
+  @override
+  String get orderSuccessTrackCta => 'تتبع حالة الطلب لحظياً';
+
+  @override
+  String get orderSuccessReturnHome => 'العودة للرئيسية وتسوق المزيد';
+
+  @override
+  String get orderSuccessDownloadInvoice => 'تحميل الفاتورة الإلكترونية (PDF)';
+
+  @override
+  String orderSuccessInvoiceReady(String orderId) {
+    return 'تم تجهيز الفاتورة الإلكترونية للطلب #$orderId';
+  }
+
+  @override
+  String get orderSuccessNeedHelp => 'هل تحتاج لمساعدة في طلبك؟ ';
+
+  @override
+  String get orderSuccessCustomerCare => 'خدمة عملاء ريماس لاند';
+
+  @override
+  String get profileOrdersStat => 'الطلبات';
+
+  @override
+  String get profileWishlistStat => 'المفضلة';
+
+  @override
+  String get profilePointsStat => 'النقاط';
+
+  @override
+  String get profileAccountSection => 'الحساب';
+
+  @override
+  String get profileMyOrders => 'طلباتي';
+
+  @override
+  String get profileDeliveryAddresses => 'عناوين التوصيل';
+
+  @override
+  String get profilePaymentMethods => 'طرق الدفع';
+
+  @override
+  String get profilePreferencesSection => 'التفضيلات';
+
+  @override
+  String get profileDarkMode => 'الوضع الداكن';
+
+  @override
+  String get profileLanguage => 'اللغة';
+
+  @override
+  String get profileCurrentLanguage => 'العربية';
+
+  @override
+  String get profileHelpSupport => 'المساعدة والدعم';
+
+  @override
+  String get profileDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get profileLogout => 'تسجيل الخروج';
+
+  @override
+  String get profileEditTitle => 'تعديل الحساب';
+
+  @override
+  String get profileNameLabel => 'الاسم الكامل';
+
+  @override
+  String get profilePhoneLabel => 'رقم الهاتف';
+
+  @override
+  String get profileSave => 'حفظ التغييرات';
+
+  @override
+  String get profileUpdated => 'تم تحديث البيانات بنجاح';
+
+  @override
+  String get profileLogoutConfirmTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get profileLogoutConfirmBody =>
+      'هل أنت متأكد أنك تريد تسجيل الخروج من حساب ريماس لاند؟';
+
+  @override
+  String get profileDeleteConfirmTitle => 'حذف الحساب؟';
+
+  @override
+  String get profileDeleteConfirmBody =>
+      'سيتم إغلاق جلستك الحالية وحذف بيانات الحساب. هل تريد المتابعة؟';
+
+  @override
+  String get profileCancel => 'إلغاء';
+
+  @override
+  String get profileNoOrdersYet => 'لم تقم بإجراء أي طلبات بعد.';
+
+  @override
+  String get profileSavedCardsTitle => 'طرق الدفع المحفوظة';
+
+  @override
+  String get profileSupportPhone => 'الخط الساخن: 19842 • يومياً 8 ص – 12 ص';
 }

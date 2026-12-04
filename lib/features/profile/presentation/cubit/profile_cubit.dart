@@ -1,0 +1,115 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remas_land/core/session/session_cubit.dart';
+import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
+import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
+
+class ProfileCubit extends Cubit<ProfileState> {
+  ProfileCubit({required this._repository, required this._sessionCubit})
+    : super(const ProfileState());
+
+  final ProfileRepository _repository;
+  final SessionCubit _sessionCubit;
+  CancelToken? _cancelToken;
+
+  Future<void> loadProfile() async {
+    _cancelToken?.cancel('Reloading profile');
+    _cancelToken = CancelToken();
+    if (state.profile == null) {
+      emit(state.copyWith(status: ProfileStatus.loading, clearFailure: true));
+    }
+
+    final result = await _repository.fetchProfile(cancelToken: _cancelToken);
+    if (isClosed) return;
+
+    result.when(
+      success: (profile) {
+        emit(
+          state.copyWith(
+            status: ProfileStatus.success,
+            profile: profile,
+            clearFailure: true,
+          ),
+        );
+      },
+      failure: (failure) {
+        emit(state.copyWith(status: ProfileStatus.failure, failure: failure));
+      },
+    );
+  }
+
+  Future<bool> updateProfile({
+    String? name,
+    String? phone,
+    String? addressLabel,
+    String? addressLine,
+  }) async {
+    if (state.isSaving) return false;
+    emit(state.copyWith(isSaving: true, clearFailure: true));
+
+    final result = await _repository.updateProfile(
+      name: name,
+      phone: phone,
+      addressLabel: addressLabel,
+      addressLine: addressLine,
+      cancelToken: _cancelToken,
+    );
+    if (isClosed) return false;
+
+    final updated = result.when<bool>(
+      success: (profile) {
+        emit(
+          state.copyWith(
+            status: ProfileStatus.success,
+            profile: profile,
+            isSaving: false,
+            clearFailure: true,
+          ),
+        );
+        return true;
+      },
+      failure: (failure) {
+        emit(state.copyWith(isSaving: false, failure: failure));
+        return false;
+      },
+    );
+    return updated;
+  }
+
+  Future<void> loadOrders() async {
+    final result = await _repository.fetchMyOrders(cancelToken: _cancelToken);
+    if (isClosed) return;
+
+    result.when(
+      success: (orders) {
+        emit(state.copyWith(orders: orders, clearFailure: true));
+      },
+      failure: (failure) {
+        emit(state.copyWith(failure: failure));
+      },
+    );
+  }
+
+  Future<void> signOut() async {
+    if (state.isSigningOut) return;
+    emit(state.copyWith(isSigningOut: true, clearFailure: true));
+
+    // Best-effort server token revocation; always clear local session even offline.
+    await _repository.logout();
+    await _sessionCubit.logout();
+  }
+
+  Future<void> deleteAccount() async {
+    if (state.isSigningOut) return;
+    emit(state.copyWith(isSigningOut: true, clearFailure: true));
+
+    await _repository.deleteAccount();
+    await _sessionCubit.logout();
+  }
+
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('ProfileCubit disposed');
+    return super.close();
+  }
+}

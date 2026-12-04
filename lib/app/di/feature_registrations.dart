@@ -12,9 +12,18 @@ import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/categories/data/repositories/categories_repository_impl.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:remas_land/features/checkout/data/datasources/checkout_remote_ds.dart';
+import 'package:remas_land/features/checkout/data/repositories/checkout_repository_impl.dart';
+import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:remas_land/features/checkout/presentation/cubit/order_success_cubit.dart';
+import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.dart';
 import 'package:remas_land/features/home/data/repositories/home_repository_impl.dart';
 import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/profile/data/datasources/profile_remote_ds.dart';
+import 'package:remas_land/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
+import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/wishlist/data/repositories/wishlist_repository_impl.dart';
 import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
 import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
@@ -65,6 +74,35 @@ void registerFeatureDependencies() {
       () => WishlistCubit(
         repository: sl<WishlistRepository>(),
         cartBadgeCubit: sl<CartBadgeCubit>(),
+      ),
+    )
+    // Checkout & Order Confirmation
+    ..registerLazySingleton<CheckoutRemoteDataSource>(
+      () => CheckoutRemoteDataSourceImpl(sl<ApiClient>()),
+    )
+    ..registerLazySingleton<CheckoutRepository>(
+      () => CheckoutRepositoryImpl(sl<CheckoutRemoteDataSource>()),
+    )
+    ..registerFactory<PaymentCubit>(
+      () => PaymentCubit(
+        repository: sl<CheckoutRepository>(),
+        cartBadgeCubit: sl<CartBadgeCubit>(),
+      ),
+    )
+    ..registerFactory<OrderSuccessCubit>(
+      () => OrderSuccessCubit(sl<CheckoutRepository>()),
+    )
+    // Profile
+    ..registerLazySingleton<ProfileRemoteDataSource>(
+      () => ProfileRemoteDataSourceImpl(sl<ApiClient>()),
+    )
+    ..registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(sl<ProfileRemoteDataSource>()),
+    )
+    ..registerFactory<ProfileCubit>(
+      () => ProfileCubit(
+        repository: sl<ProfileRepository>(),
+        sessionCubit: sl<SessionCubit>(),
       ),
     );
 }

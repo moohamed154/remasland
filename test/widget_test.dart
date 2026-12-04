@@ -19,9 +19,15 @@ import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
+import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.dart';
 import 'package:remas_land/features/home/domain/entities/home_product.dart';
 import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
+import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
+import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/wishlist/domain/entities/wishlist_item.dart';
 import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
 import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
@@ -38,6 +44,10 @@ class _MockCartRepository extends Mock implements CartRepository;
 
 class _MockWishlistRepository extends Mock implements WishlistRepository;
 
+class _MockCheckoutRepository extends Mock implements CheckoutRepository;
+
+class _MockProfileRepository extends Mock implements ProfileRepository;
+
 void main() {
   late _MockLocalStorage localStorage;
   late _MockSecureStorage secureStorage;
@@ -51,6 +61,8 @@ void main() {
     final categoriesRepo = _MockCategoriesRepository();
     final cartRepo = _MockCartRepository();
     final wishlistRepo = _MockWishlistRepository();
+    final checkoutRepo = _MockCheckoutRepository();
+    final profileRepo = _MockProfileRepository();
 
     when(() => localStorage.getString(any())).thenReturn(null);
     when(() => localStorage.setString(any(), any()))
@@ -126,6 +138,47 @@ void main() {
       ]),
     );
 
+    when(() => profileRepo.fetchProfile(cancelToken: any(named: 'cancelToken')))
+        .thenAnswer(
+          (_) async => const Success<UserProfile>(
+            UserProfile(
+              id: 1,
+              name: 'Mohamed Ahmed',
+              email: 'demo@remasland.com',
+              phone: '01012345678',
+              points: 350,
+              ordersCount: 4,
+              wishlistCount: 5,
+              addressLabel: 'Home',
+              addressLine: 'New Cairo',
+            ),
+          ),
+        );
+
+    when(
+      () => checkoutRepo.loadCheckoutSummary(
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success<CheckoutSummary>(
+        CheckoutSummary(
+          items: <CheckoutItem>[
+            CheckoutItem(
+              id: 'cart_milk',
+              productKey: 'fullCreamMilk',
+              unitPrice: 42,
+              quantity: 2,
+              imageAsset: AppAssets.catFreshMilk,
+            ),
+          ],
+          addressLabel: 'Home',
+          addressLine: 'New Cairo',
+          recipientName: 'Mohamed Ahmed',
+          recipientPhone: '01012345678',
+        ),
+      ),
+    );
+
     final sessionCubit = SessionCubit(secureStorage);
     await sessionCubit.checkSession();
 
@@ -152,6 +205,20 @@ void main() {
         () => WishlistCubit(
           repository: sl<WishlistRepository>(),
           cartBadgeCubit: sl<CartBadgeCubit>(),
+        ),
+      )
+      ..registerLazySingleton<CheckoutRepository>(() => checkoutRepo)
+      ..registerFactory<PaymentCubit>(
+        () => PaymentCubit(
+          repository: sl<CheckoutRepository>(),
+          cartBadgeCubit: sl<CartBadgeCubit>(),
+        ),
+      )
+      ..registerLazySingleton<ProfileRepository>(() => profileRepo)
+      ..registerFactory<ProfileCubit>(
+        () => ProfileCubit(
+          repository: sl<ProfileRepository>(),
+          sessionCubit: sl<SessionCubit>(),
         ),
       );
   });
@@ -199,19 +266,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Move All to Cart'), findsOneWidget);
 
-      // Profile tab -> toggle AR RTL & Dark Mode
+      // Profile tab -> toggle AR RTL & Dark Mode via real ProfileScreen controls
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
+      expect(find.text('Mohamed Ahmed'), findsOneWidget);
 
-      final languageBtn = find.text('Switch Language');
-      await tester.ensureVisible(languageBtn);
-      await tester.tap(languageBtn);
+      final languageTile = find.byKey(const Key('profile_language_tile'));
+      await tester.ensureVisible(languageTile);
+      await tester.tap(languageTile);
       await tester.pumpAndSettle();
       expect(sl<LocaleCubit>().state.languageCode, 'ar');
 
-      final themeBtn = find.text('تغيير المظهر');
-      await tester.ensureVisible(themeBtn);
-      await tester.tap(themeBtn);
+      final darkModeSwitch = find.byKey(const Key('profile_dark_mode_switch'));
+      await tester.ensureVisible(darkModeSwitch);
+      await tester.tap(darkModeSwitch);
       await tester.pumpAndSettle();
       expect(sl<ThemeCubit>().state, ThemeMode.dark);
     },

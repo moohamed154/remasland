@@ -238,5 +238,166 @@
   "foundationReadyTitle": "Remas Land Foundation Ready",
   "foundationReadySubtitle": "Clean Architecture, Light/Dark Theme, Arabic/English RTL, GoRouter, GetIt, and Dio are configured and ready for UI designs.",
   "toggleTheme": "Switch Theme",
-  "toggleLanguage": "Switch Language"
+  "toggleLanguage": "Switch Language",
+  "paymentTitle": "Payment & Checkout",
+  "paymentSecureSubtitle": "Encrypted & secure checkout",
+  "paymentStepCart": "Cart",
+  "paymentStepPay": "Payment",
+  "paymentStepConfirm": "Confirm",
+  "paymentDeliveryAddress": "Delivery Address",
+  "paymentChange": "Change",
+  "paymentDefaultBadge": "Default",
+  "paymentMethodTitle": "Payment Method",
+  "paymentMethodHint": "Choose your preferred method",
+  "paymentCardTitle": "Credit / Debit Card",
+  "paymentCardSubtitle": "Visa, Mastercard & Meeza",
+  "paymentCardBrand": "REMAS PAY",
+  "paymentCardGoldLabel": "Remas Gold Card",
+  "paymentCardExpires": "Expires",
+  "paymentCardHolder": "Card Holder",
+  "paymentCardCvvHint": "CVV required upon confirmation",
+  "paymentCardUseAnother": "Use another card",
+  "paymentWalletTitle": "Smart Wallets",
+  "paymentWalletBadge": "Fast",
+  "paymentWalletSubtitle": "Vodafone Cash, Orange, Etisalat, Smart Wallet",
+  "paymentCodTitle": "Cash on Delivery",
+  "paymentCodSubtitle": "Pay the Remas Land courier after inspecting products",
+  "paymentOrderedItems": "Ordered Items ({count})",
+  "@paymentOrderedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentViewDetails": "View Details",
+  "paymentBillDetails": "Bill Breakdown",
+  "paymentSubtotalLabel": "Subtotal ({count} fresh items)",
+  "@paymentSubtotalLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentChilledDelivery": "Chilled Delivery Service",
+  "paymentSpecialOffer": "Special Offer",
+  "paymentFree": "Free",
+  "paymentVatLabel": "VAT (14%)",
+  "paymentVatIncluded": "Included in price",
+  "paymentCouponTitle": "Discount Coupon",
+  "paymentCouponActiveHint": "Welcome coupon ready",
+  "paymentCouponPlaceholder": "Enter coupon (e.g. REMAS10)",
+  "paymentCouponApply": "Apply",
+  "paymentCouponAppliedTitle": "Coupon ({code}) applied successfully!",
+  "@paymentCouponAppliedTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCouponAppliedSub": "Welcome discount applied on your dairy order",
+  "paymentAmountDue": "Amount Due",
+  "paymentGrandTotal": "Grand Total",
+  "paymentAllInclusive": "Includes VAT & all fees",
+  "paymentTrustEncryption": "256-bit Security",
+  "paymentTrustQuality": "Dairy Quality Guarantee",
+  "paymentTrustSupport": "Instant Support",
+  "paymentConfirmCta": "Confirm Order & Pay",
+  "paymentTermsNote": "By confirming, you agree to Remas Land's Terms of Service and Return Policy.",
+  "paymentEditAddressTitle": "Edit Delivery Address",
+  "paymentAddressLabelField": "Address Label (e.g. Home, Work)",
+  "paymentAddressLineField": "Full Street Address",
+  "paymentSaveAddress": "Save Address",
+  "orderSuccessAppBarTitle": "Order Confirmation",
+  "orderSuccessReceivedBadge": "Order received & confirmed",
+  "orderSuccessHeadline": "Your order is confirmed!",
+  "orderSuccessSubtitle": "Thank you for trusting Remas Land. Your fresh dairy products are being carefully prepared and chilled.",
+  "orderSuccessOrderNumberLabel": "Your Order Number",
+  "orderSuccessCopy": "Copy",
+  "orderSuccessCopied": "Order ID copied to clipboard",
+  "orderSuccessDeliveryTime": "Delivery Time",
+  "orderSuccessTodayEta": "Today ({eta})",
+  "@orderSuccessTodayEta": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSuccessPaymentStatus": "Payment Status",
+  "orderSuccessPaid": "Paid",
+  "orderSuccessCashOnDelivery": "Cash on Delivery",
+  "orderSuccessTrackingTitle": "Fast Delivery Stages",
+  "orderSuccessTrackingSub": "From outlet to your door",
+  "orderSuccessStagePlaced": "Confirmed",
+  "orderSuccessStagePreparing": "Preparing",
+  "orderSuccessStageOnWay": "On the Way",
+  "orderSuccessStageDelivered": "Delivered",
+  "orderSuccessItemsTitle": "Ordered Products ({count})",
+  "@orderSuccessItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderSuccessFreshBadge": "100% Fresh",
+  "orderSuccessQty": "Qty: {count}",
+  "@orderSuccessQty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderSuccessItemsValue": "Products Value",
+  "orderSuccessDeliveryFeeLabel": "Fast Chilled Delivery",
+  "orderSuccessFreePromo": "Free (Remas Offer)",
+  "orderSuccessDiscountLabel": "Coupon Discount",
+  "orderSuccessTotalPaid": "Total Paid",
+  "orderSuccessTotalDue": "Total Due",
+  "orderSuccessDeliveryDetails": "Delivery Address Details",
+  "orderSuccessChilledNote": "Your order is transported inside a continuously refrigerated vehicle.",
+  "orderSuccessTrackCta": "Track Live Order",
+  "orderSuccessReturnHome": "Back to Home & Shop More",
+  "orderSuccessDownloadInvoice": "Download Electronic Invoice (PDF)",
+  "orderSuccessInvoiceReady": "Electronic invoice prepared for #{orderId}",
+  "@orderSuccessInvoiceReady": {
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSuccessNeedHelp": "Need help with your order? ",
+  "orderSuccessCustomerCare": "Remas Land Support",
+  "profileOrdersStat": "Orders",
+  "profileWishlistStat": "Wishlist",
+  "profilePointsStat": "Points",
+  "profileAccountSection": "Account",
+  "profileMyOrders": "My Orders",
+  "profileDeliveryAddresses": "Delivery Addresses",
+  "profilePaymentMethods": "Payment Methods",
+  "profilePreferencesSection": "Preferences",
+  "profileDarkMode": "Dark Mode",
+  "profileLanguage": "Language",
+  "profileCurrentLanguage": "English",
+  "profileHelpSupport": "Help & Support",
+  "profileDeleteAccount": "Delete Account",
+  "profileLogout": "Sign Out",
+  "profileEditTitle": "Edit Profile",
+  "profileNameLabel": "Full Name",
+  "profilePhoneLabel": "Phone Number",
+  "profileSave": "Save Changes",
+  "profileUpdated": "Profile updated successfully",
+  "profileLogoutConfirmTitle": "Sign Out?",
+  "profileLogoutConfirmBody": "Are you sure you want to sign out of your Remas Land account?",
+  "profileDeleteConfirmTitle": "Delete Account?",
+  "profileDeleteConfirmBody": "This will close your current session and remove account data. Continue?",
+  "profileCancel": "Cancel",
+  "profileNoOrdersYet": "You haven't placed any orders yet.",
+  "profileSavedCardsTitle": "Saved Payment Methods",
+  "profileSupportPhone": "Hotline: 19842 • Daily 8 AM – 12 AM"
 }

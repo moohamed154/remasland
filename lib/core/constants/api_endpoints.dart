@@ -20,6 +20,14 @@ abstract final class ApiEndpoints {
   static String wishlistItem(String id) => '/wishlist/$id';
   static const String wishlistMoveAllToCart = '/wishlist/move-all-to-cart';
 
+  // Orders & Checkout
+  static const String orders = '/orders';
+  static String orderById(String id) => '/orders/$id';
+  static const String validateCoupon = '/orders/validate-coupon';
+
+  // User Profile
+  static const String userProfile = '/profile';
+
   /// Endpoints excluded from automatic 401 session-expiration interception.
   static const Set<String> authExcludedPaths = <String>{
     login,

@@ -238,5 +238,166 @@
   "foundationReadyTitle": "أساس مشروع ريماس لاند جاهز",
   "foundationReadySubtitle": "تم تأسيس المعمارية والوضع الفاتح والداكن وتعدد اللغات والراوتر والربط الأساسي وجاهزين لتنفيذ الشاشات.",
   "toggleTheme": "تغيير المظهر",
-  "toggleLanguage": "تغيير اللغة"
+  "toggleLanguage": "تغيير اللغة",
+  "paymentTitle": "الدفع وإتمام الطلب",
+  "paymentSecureSubtitle": "عملية دفع آمنة ومشفرة",
+  "paymentStepCart": "السلة",
+  "paymentStepPay": "الدفع",
+  "paymentStepConfirm": "التأكيد",
+  "paymentDeliveryAddress": "عنوان التوصيل",
+  "paymentChange": "تغيير",
+  "paymentDefaultBadge": "افتراضي",
+  "paymentMethodTitle": "طريقة الدفع",
+  "paymentMethodHint": "اختر الطريقة المفضلة",
+  "paymentCardTitle": "البطاقة البنكية",
+  "paymentCardSubtitle": "فيزا، ماستركارد، وميزة الوطنية",
+  "paymentCardBrand": "REMAS PAY",
+  "paymentCardGoldLabel": "بطاقة ريماس الذهبية",
+  "paymentCardExpires": "تنتهي في",
+  "paymentCardHolder": "حامل البطاقة",
+  "paymentCardCvvHint": "CVV مطلوب عند التأكيد",
+  "paymentCardUseAnother": "استخدام بطاقة أخرى جديدة",
+  "paymentWalletTitle": "المحافظ الإلكترونية الذكية",
+  "paymentWalletBadge": "سريع",
+  "paymentWalletSubtitle": "فودافون كاش، أورنج، اتصالات، المحفظة الذكية",
+  "paymentCodTitle": "الدفع نقداً عند الاستلام",
+  "paymentCodSubtitle": "سدد لمندوب ريماس لاند بعد فحص المنتجات",
+  "paymentOrderedItems": "الأصناف المطلوبة ({count})",
+  "@paymentOrderedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentViewDetails": "عرض التفاصيل",
+  "paymentBillDetails": "تفاصيل الفاتورة",
+  "paymentSubtotalLabel": "المجموع الفرعي ({count} منتجات طازجة)",
+  "@paymentSubtotalLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentChilledDelivery": "خدمة التوصيل المبرد",
+  "paymentSpecialOffer": "عرض خاص",
+  "paymentFree": "مجاناً",
+  "paymentVatLabel": "ضريبة القيمة المضافة (14%)",
+  "paymentVatIncluded": "مشمولة بالسعر",
+  "paymentCouponTitle": "كوبون الخصم",
+  "paymentCouponActiveHint": "كوبون ترحيبي نشط",
+  "paymentCouponPlaceholder": "أدخل الكود (مثل REMAS10)",
+  "paymentCouponApply": "تطبيق",
+  "paymentCouponAppliedTitle": "تم تفعيل كود الخصم ({code}) بنجاح!",
+  "@paymentCouponAppliedTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCouponAppliedSub": "خصم ترحيبي على إجمالي طلب الألبان",
+  "paymentAmountDue": "المبلغ المستحق للدفع",
+  "paymentGrandTotal": "المجموع الإجمالي",
+  "paymentAllInclusive": "شامل الضريبة وكافة المصاريف",
+  "paymentTrustEncryption": "حماية بيانات 256-bit",
+  "paymentTrustQuality": "ضمان جودة الألبان",
+  "paymentTrustSupport": "دعم فوري",
+  "paymentConfirmCta": "تأكيد الطلب والدفع",
+  "paymentTermsNote": "بالضغط على \"تأكيد الطلب والدفع\"، فإنك توافق على شروط الخدمة وسياسة الاسترجاع الخاصة بريماس لاند.",
+  "paymentEditAddressTitle": "تعديل عنوان التوصيل",
+  "paymentAddressLabelField": "اسم العنوان (مثل المنزل، العمل)",
+  "paymentAddressLineField": "العنوان بالتفصيل",
+  "paymentSaveAddress": "حفظ العنوان",
+  "orderSuccessAppBarTitle": "تأكيد الطلب",
+  "orderSuccessReceivedBadge": "تم استلام وتأكيد الطلب",
+  "orderSuccessHeadline": "تم تأكيد طلبك بنجاح!",
+  "orderSuccessSubtitle": "شكراً لثقتك بريماس لاند. جاري إعداد وتجهيز منتجات الألبان الطازجة بعناية لتصلكم بأعلى معايير الجودة والسلامة.",
+  "orderSuccessOrderNumberLabel": "رقم الطلب الخاص بك",
+  "orderSuccessCopy": "نسخ",
+  "orderSuccessCopied": "تم نسخ رقم الطلب",
+  "orderSuccessDeliveryTime": "وقت التوصيل",
+  "orderSuccessTodayEta": "اليوم ({eta})",
+  "@orderSuccessTodayEta": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSuccessPaymentStatus": "حالة الدفع",
+  "orderSuccessPaid": "مدفوع",
+  "orderSuccessCashOnDelivery": "عند الاستلام",
+  "orderSuccessTrackingTitle": "مراحل التوصيل السريع",
+  "orderSuccessTrackingSub": "من المنفذ لباب بيتك",
+  "orderSuccessStagePlaced": "تأكيد الطلب",
+  "orderSuccessStagePreparing": "التجهيز والتبريد",
+  "orderSuccessStageOnWay": "في الطريق",
+  "orderSuccessStageDelivered": "الاستلام",
+  "orderSuccessItemsTitle": "المنتجات المطلوبة ({count})",
+  "@orderSuccessItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderSuccessFreshBadge": "طازجة 100%",
+  "orderSuccessQty": "الكمية: {count}",
+  "@orderSuccessQty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderSuccessItemsValue": "قيمة المنتجات",
+  "orderSuccessDeliveryFeeLabel": "رسوم التوصيل السريع المبرد",
+  "orderSuccessFreePromo": "مجاني (عرض ريماس)",
+  "orderSuccessDiscountLabel": "خصم الكوبون",
+  "orderSuccessTotalPaid": "الإجمالي المدفوع",
+  "orderSuccessTotalDue": "الإجمالي عند الاستلام",
+  "orderSuccessDeliveryDetails": "تفاصيل عنوان التوصيل",
+  "orderSuccessChilledNote": "يتم نقل الطلب داخل سيارة مجهزة بنظام تبريد مستمر.",
+  "orderSuccessTrackCta": "تتبع حالة الطلب لحظياً",
+  "orderSuccessReturnHome": "العودة للرئيسية وتسوق المزيد",
+  "orderSuccessDownloadInvoice": "تحميل الفاتورة الإلكترونية (PDF)",
+  "orderSuccessInvoiceReady": "تم تجهيز الفاتورة الإلكترونية للطلب #{orderId}",
+  "@orderSuccessInvoiceReady": {
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSuccessNeedHelp": "هل تحتاج لمساعدة في طلبك؟ ",
+  "orderSuccessCustomerCare": "خدمة عملاء ريماس لاند",
+  "profileOrdersStat": "الطلبات",
+  "profileWishlistStat": "المفضلة",
+  "profilePointsStat": "النقاط",
+  "profileAccountSection": "الحساب",
+  "profileMyOrders": "طلباتي",
+  "profileDeliveryAddresses": "عناوين التوصيل",
+  "profilePaymentMethods": "طرق الدفع",
+  "profilePreferencesSection": "التفضيلات",
+  "profileDarkMode": "الوضع الداكن",
+  "profileLanguage": "اللغة",
+  "profileCurrentLanguage": "العربية",
+  "profileHelpSupport": "المساعدة والدعم",
+  "profileDeleteAccount": "حذف الحساب",
+  "profileLogout": "تسجيل الخروج",
+  "profileEditTitle": "تعديل الحساب",
+  "profileNameLabel": "الاسم الكامل",
+  "profilePhoneLabel": "رقم الهاتف",
+  "profileSave": "حفظ التغييرات",
+  "profileUpdated": "تم تحديث البيانات بنجاح",
+  "profileLogoutConfirmTitle": "تسجيل الخروج؟",
+  "profileLogoutConfirmBody": "هل أنت متأكد أنك تريد تسجيل الخروج من حساب ريماس لاند؟",
+  "profileDeleteConfirmTitle": "حذف الحساب؟",
+  "profileDeleteConfirmBody": "سيتم إغلاق جلستك الحالية وحذف بيانات الحساب. هل تريد المتابعة؟",
+  "profileCancel": "إلغاء",
+  "profileNoOrdersYet": "لم تقم بإجراء أي طلبات بعد.",
+  "profileSavedCardsTitle": "طرق الدفع المحفوظة",
+  "profileSupportPhone": "الخط الساخن: 19842 • يومياً 8 ص – 12 ص"
 }

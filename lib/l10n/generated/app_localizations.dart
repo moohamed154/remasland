@@ -1069,6 +1069,678 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch Language'**
   String get toggleLanguage;
+
+  /// No description provided for @paymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment & Checkout'**
+  String get paymentTitle;
+
+  /// No description provided for @paymentSecureSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted & secure checkout'**
+  String get paymentSecureSubtitle;
+
+  /// No description provided for @paymentStepCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get paymentStepCart;
+
+  /// No description provided for @paymentStepPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentStepPay;
+
+  /// No description provided for @paymentStepConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get paymentStepConfirm;
+
+  /// No description provided for @paymentDeliveryAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Address'**
+  String get paymentDeliveryAddress;
+
+  /// No description provided for @paymentChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get paymentChange;
+
+  /// No description provided for @paymentDefaultBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get paymentDefaultBadge;
+
+  /// No description provided for @paymentMethodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get paymentMethodTitle;
+
+  /// No description provided for @paymentMethodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your preferred method'**
+  String get paymentMethodHint;
+
+  /// No description provided for @paymentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit / Debit Card'**
+  String get paymentCardTitle;
+
+  /// No description provided for @paymentCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa, Mastercard & Meeza'**
+  String get paymentCardSubtitle;
+
+  /// No description provided for @paymentCardBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'REMAS PAY'**
+  String get paymentCardBrand;
+
+  /// No description provided for @paymentCardGoldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remas Gold Card'**
+  String get paymentCardGoldLabel;
+
+  /// No description provided for @paymentCardExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get paymentCardExpires;
+
+  /// No description provided for @paymentCardHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Holder'**
+  String get paymentCardHolder;
+
+  /// No description provided for @paymentCardCvvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CVV required upon confirmation'**
+  String get paymentCardCvvHint;
+
+  /// No description provided for @paymentCardUseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another card'**
+  String get paymentCardUseAnother;
+
+  /// No description provided for @paymentWalletTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Wallets'**
+  String get paymentWalletTitle;
+
+  /// No description provided for @paymentWalletBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get paymentWalletBadge;
+
+  /// No description provided for @paymentWalletSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vodafone Cash, Orange, Etisalat, Smart Wallet'**
+  String get paymentWalletSubtitle;
+
+  /// No description provided for @paymentCodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on Delivery'**
+  String get paymentCodTitle;
+
+  /// No description provided for @paymentCodSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the Remas Land courier after inspecting products'**
+  String get paymentCodSubtitle;
+
+  /// No description provided for @paymentOrderedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered Items ({count})'**
+  String paymentOrderedItems(int count);
+
+  /// No description provided for @paymentViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get paymentViewDetails;
+
+  /// No description provided for @paymentBillDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Breakdown'**
+  String get paymentBillDetails;
+
+  /// No description provided for @paymentSubtotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal ({count} fresh items)'**
+  String paymentSubtotalLabel(int count);
+
+  /// No description provided for @paymentChilledDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Chilled Delivery Service'**
+  String get paymentChilledDelivery;
+
+  /// No description provided for @paymentSpecialOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Special Offer'**
+  String get paymentSpecialOffer;
+
+  /// No description provided for @paymentFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get paymentFree;
+
+  /// No description provided for @paymentVatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT (14%)'**
+  String get paymentVatLabel;
+
+  /// No description provided for @paymentVatIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included in price'**
+  String get paymentVatIncluded;
+
+  /// No description provided for @paymentCouponTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount Coupon'**
+  String get paymentCouponTitle;
+
+  /// No description provided for @paymentCouponActiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome coupon ready'**
+  String get paymentCouponActiveHint;
+
+  /// No description provided for @paymentCouponPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter coupon (e.g. REMAS10)'**
+  String get paymentCouponPlaceholder;
+
+  /// No description provided for @paymentCouponApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get paymentCouponApply;
+
+  /// No description provided for @paymentCouponAppliedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon ({code}) applied successfully!'**
+  String paymentCouponAppliedTitle(String code);
+
+  /// No description provided for @paymentCouponAppliedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome discount applied on your dairy order'**
+  String get paymentCouponAppliedSub;
+
+  /// No description provided for @paymentAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount Due'**
+  String get paymentAmountDue;
+
+  /// No description provided for @paymentGrandTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Total'**
+  String get paymentGrandTotal;
+
+  /// No description provided for @paymentAllInclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes VAT & all fees'**
+  String get paymentAllInclusive;
+
+  /// No description provided for @paymentTrustEncryption.
+  ///
+  /// In en, this message translates to:
+  /// **'256-bit Security'**
+  String get paymentTrustEncryption;
+
+  /// No description provided for @paymentTrustQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy Quality Guarantee'**
+  String get paymentTrustQuality;
+
+  /// No description provided for @paymentTrustSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant Support'**
+  String get paymentTrustSupport;
+
+  /// No description provided for @paymentConfirmCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Order & Pay'**
+  String get paymentConfirmCta;
+
+  /// No description provided for @paymentTermsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'By confirming, you agree to Remas Land\'s Terms of Service and Return Policy.'**
+  String get paymentTermsNote;
+
+  /// No description provided for @paymentEditAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Delivery Address'**
+  String get paymentEditAddressTitle;
+
+  /// No description provided for @paymentAddressLabelField.
+  ///
+  /// In en, this message translates to:
+  /// **'Address Label (e.g. Home, Work)'**
+  String get paymentAddressLabelField;
+
+  /// No description provided for @paymentAddressLineField.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Street Address'**
+  String get paymentAddressLineField;
+
+  /// No description provided for @paymentSaveAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Address'**
+  String get paymentSaveAddress;
+
+  /// No description provided for @orderSuccessAppBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Confirmation'**
+  String get orderSuccessAppBarTitle;
+
+  /// No description provided for @orderSuccessReceivedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Order received & confirmed'**
+  String get orderSuccessReceivedBadge;
+
+  /// No description provided for @orderSuccessHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is confirmed!'**
+  String get orderSuccessHeadline;
+
+  /// No description provided for @orderSuccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for trusting Remas Land. Your fresh dairy products are being carefully prepared and chilled.'**
+  String get orderSuccessSubtitle;
+
+  /// No description provided for @orderSuccessOrderNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Order Number'**
+  String get orderSuccessOrderNumberLabel;
+
+  /// No description provided for @orderSuccessCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get orderSuccessCopy;
+
+  /// No description provided for @orderSuccessCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Order ID copied to clipboard'**
+  String get orderSuccessCopied;
+
+  /// No description provided for @orderSuccessDeliveryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Time'**
+  String get orderSuccessDeliveryTime;
+
+  /// No description provided for @orderSuccessTodayEta.
+  ///
+  /// In en, this message translates to:
+  /// **'Today ({eta})'**
+  String orderSuccessTodayEta(String eta);
+
+  /// No description provided for @orderSuccessPaymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get orderSuccessPaymentStatus;
+
+  /// No description provided for @orderSuccessPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get orderSuccessPaid;
+
+  /// No description provided for @orderSuccessCashOnDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on Delivery'**
+  String get orderSuccessCashOnDelivery;
+
+  /// No description provided for @orderSuccessTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Delivery Stages'**
+  String get orderSuccessTrackingTitle;
+
+  /// No description provided for @orderSuccessTrackingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'From outlet to your door'**
+  String get orderSuccessTrackingSub;
+
+  /// No description provided for @orderSuccessStagePlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get orderSuccessStagePlaced;
+
+  /// No description provided for @orderSuccessStagePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get orderSuccessStagePreparing;
+
+  /// No description provided for @orderSuccessStageOnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the Way'**
+  String get orderSuccessStageOnWay;
+
+  /// No description provided for @orderSuccessStageDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orderSuccessStageDelivered;
+
+  /// No description provided for @orderSuccessItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered Products ({count})'**
+  String orderSuccessItemsTitle(int count);
+
+  /// No description provided for @orderSuccessFreshBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Fresh'**
+  String get orderSuccessFreshBadge;
+
+  /// No description provided for @orderSuccessQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty: {count}'**
+  String orderSuccessQty(int count);
+
+  /// No description provided for @orderSuccessItemsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Products Value'**
+  String get orderSuccessItemsValue;
+
+  /// No description provided for @orderSuccessDeliveryFeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Chilled Delivery'**
+  String get orderSuccessDeliveryFeeLabel;
+
+  /// No description provided for @orderSuccessFreePromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Free (Remas Offer)'**
+  String get orderSuccessFreePromo;
+
+  /// No description provided for @orderSuccessDiscountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon Discount'**
+  String get orderSuccessDiscountLabel;
+
+  /// No description provided for @orderSuccessTotalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Paid'**
+  String get orderSuccessTotalPaid;
+
+  /// No description provided for @orderSuccessTotalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Due'**
+  String get orderSuccessTotalDue;
+
+  /// No description provided for @orderSuccessDeliveryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Address Details'**
+  String get orderSuccessDeliveryDetails;
+
+  /// No description provided for @orderSuccessChilledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is transported inside a continuously refrigerated vehicle.'**
+  String get orderSuccessChilledNote;
+
+  /// No description provided for @orderSuccessTrackCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Live Order'**
+  String get orderSuccessTrackCta;
+
+  /// No description provided for @orderSuccessReturnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home & Shop More'**
+  String get orderSuccessReturnHome;
+
+  /// No description provided for @orderSuccessDownloadInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Electronic Invoice (PDF)'**
+  String get orderSuccessDownloadInvoice;
+
+  /// No description provided for @orderSuccessInvoiceReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronic invoice prepared for #{orderId}'**
+  String orderSuccessInvoiceReady(String orderId);
+
+  /// No description provided for @orderSuccessNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help with your order? '**
+  String get orderSuccessNeedHelp;
+
+  /// No description provided for @orderSuccessCustomerCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Remas Land Support'**
+  String get orderSuccessCustomerCare;
+
+  /// No description provided for @profileOrdersStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get profileOrdersStat;
+
+  /// No description provided for @profileWishlistStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist'**
+  String get profileWishlistStat;
+
+  /// No description provided for @profilePointsStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get profilePointsStat;
+
+  /// No description provided for @profileAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileAccountSection;
+
+  /// No description provided for @profileMyOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My Orders'**
+  String get profileMyOrders;
+
+  /// No description provided for @profileDeliveryAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Addresses'**
+  String get profileDeliveryAddresses;
+
+  /// No description provided for @profilePaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Methods'**
+  String get profilePaymentMethods;
+
+  /// No description provided for @profilePreferencesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profilePreferencesSection;
+
+  /// No description provided for @profileDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Mode'**
+  String get profileDarkMode;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileCurrentLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get profileCurrentLanguage;
+
+  /// No description provided for @profileHelpSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get profileHelpSupport;
+
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get profileDeleteAccount;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get profileLogout;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get profileNameLabel;
+
+  /// No description provided for @profilePhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get profilePhoneLabel;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get profileSave;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully'**
+  String get profileUpdated;
+
+  /// No description provided for @profileLogoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out?'**
+  String get profileLogoutConfirmTitle;
+
+  /// No description provided for @profileLogoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out of your Remas Land account?'**
+  String get profileLogoutConfirmBody;
+
+  /// No description provided for @profileDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account?'**
+  String get profileDeleteConfirmTitle;
+
+  /// No description provided for @profileDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will close your current session and remove account data. Continue?'**
+  String get profileDeleteConfirmBody;
+
+  /// No description provided for @profileCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get profileCancel;
+
+  /// No description provided for @profileNoOrdersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t placed any orders yet.'**
+  String get profileNoOrdersYet;
+
+  /// No description provided for @profileSavedCardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Payment Methods'**
+  String get profileSavedCardsTitle;
+
+  /// No description provided for @profileSupportPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotline: 19842 • Daily 8 AM – 12 AM'**
+  String get profileSupportPhone;
 }
 
 class _AppLocalizationsDelegate

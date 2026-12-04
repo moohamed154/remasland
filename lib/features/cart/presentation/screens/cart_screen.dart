@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -326,7 +328,7 @@ class CartScreen extends StatelessWidget {
                           label: l10n.cartProceedToCheckout,
                           trailingIcon: Icons.arrow_forward,
                           onPressed: () {
-                            // TODO: Navigate to Payment screen in Batch 4
+                            unawaited(context.push(AppRoutes.payment));
                           },
                         ),
                       ),

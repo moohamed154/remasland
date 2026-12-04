@@ -1,0 +1,98 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:remas_land/core/network/api_result.dart';
+import 'package:remas_land/core/session/session_cubit.dart';
+import 'package:remas_land/core/storage/secure_storage.dart';
+import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
+import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
+import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
+
+class _MockProfileRepository extends Mock implements ProfileRepository;
+
+class _MockSecureStorage extends Mock implements SecureStorage;
+
+void main() {
+  late _MockProfileRepository repository;
+  late _MockSecureStorage secureStorage;
+  late SessionCubit sessionCubit;
+
+  setUp(() async {
+    repository = _MockProfileRepository();
+    secureStorage = _MockSecureStorage();
+    when(() => secureStorage.readAccessToken())
+        .thenAnswer((_) async => 'token');
+    when(() => secureStorage.clearAll()).thenAnswer((_) async {});
+    sessionCubit = SessionCubit(secureStorage);
+    await sessionCubit.checkSession();
+  });
+
+  tearDown(() async {
+    await sessionCubit.close();
+  });
+
+  test(
+    'ProfileCubit loads profile, updates name, and signs out cleanly',
+    () async {
+      const initial = UserProfile(
+        id: 1,
+        name: 'Mohamed Ahmed',
+        email: 'demo@remasland.com',
+        phone: '01012345678',
+        points: 350,
+        ordersCount: 2,
+        wishlistCount: 5,
+        addressLabel: 'Home',
+        addressLine: 'New Cairo',
+      );
+      const updated = UserProfile(
+        id: 1,
+        name: 'Ahmed Ali',
+        email: 'demo@remasland.com',
+        phone: '01099999999',
+        points: 350,
+        ordersCount: 2,
+        wishlistCount: 5,
+        addressLabel: 'Home',
+        addressLine: 'New Cairo',
+      );
+
+      when(
+        () => repository.fetchProfile(cancelToken: any(named: 'cancelToken')),
+      ).thenAnswer((_) async => const Success<UserProfile>(initial));
+
+      when(
+        () => repository.updateProfile(
+          name: 'Ahmed Ali',
+          phone: '01099999999',
+          addressLabel: any(named: 'addressLabel'),
+          addressLine: any(named: 'addressLine'),
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) async => const Success<UserProfile>(updated));
+
+      when(() => repository.logout())
+          .thenAnswer((_) async => const Success<void>(null));
+
+      final cubit = ProfileCubit(
+        repository: repository,
+        sessionCubit: sessionCubit,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.loadProfile();
+      expect(cubit.state.status, ProfileStatus.success);
+      expect(cubit.state.profile?.name, 'Mohamed Ahmed');
+
+      final ok = await cubit.updateProfile(
+        name: 'Ahmed Ali',
+        phone: '01099999999',
+      );
+      expect(ok, isTrue);
+      expect(cubit.state.profile?.name, 'Ahmed Ali');
+
+      await cubit.signOut();
+      expect(sessionCubit.state.isAuthenticated, isFalse);
+    },
+  );
+}

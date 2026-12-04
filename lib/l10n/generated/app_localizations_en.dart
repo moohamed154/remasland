@@ -531,4 +531,362 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toggleLanguage => 'Switch Language';
+
+  @override
+  String get paymentTitle => 'Payment & Checkout';
+
+  @override
+  String get paymentSecureSubtitle => 'Encrypted & secure checkout';
+
+  @override
+  String get paymentStepCart => 'Cart';
+
+  @override
+  String get paymentStepPay => 'Payment';
+
+  @override
+  String get paymentStepConfirm => 'Confirm';
+
+  @override
+  String get paymentDeliveryAddress => 'Delivery Address';
+
+  @override
+  String get paymentChange => 'Change';
+
+  @override
+  String get paymentDefaultBadge => 'Default';
+
+  @override
+  String get paymentMethodTitle => 'Payment Method';
+
+  @override
+  String get paymentMethodHint => 'Choose your preferred method';
+
+  @override
+  String get paymentCardTitle => 'Credit / Debit Card';
+
+  @override
+  String get paymentCardSubtitle => 'Visa, Mastercard & Meeza';
+
+  @override
+  String get paymentCardBrand => 'REMAS PAY';
+
+  @override
+  String get paymentCardGoldLabel => 'Remas Gold Card';
+
+  @override
+  String get paymentCardExpires => 'Expires';
+
+  @override
+  String get paymentCardHolder => 'Card Holder';
+
+  @override
+  String get paymentCardCvvHint => 'CVV required upon confirmation';
+
+  @override
+  String get paymentCardUseAnother => 'Use another card';
+
+  @override
+  String get paymentWalletTitle => 'Smart Wallets';
+
+  @override
+  String get paymentWalletBadge => 'Fast';
+
+  @override
+  String get paymentWalletSubtitle =>
+      'Vodafone Cash, Orange, Etisalat, Smart Wallet';
+
+  @override
+  String get paymentCodTitle => 'Cash on Delivery';
+
+  @override
+  String get paymentCodSubtitle =>
+      'Pay the Remas Land courier after inspecting products';
+
+  @override
+  String paymentOrderedItems(int count) {
+    return 'Ordered Items ($count)';
+  }
+
+  @override
+  String get paymentViewDetails => 'View Details';
+
+  @override
+  String get paymentBillDetails => 'Bill Breakdown';
+
+  @override
+  String paymentSubtotalLabel(int count) {
+    return 'Subtotal ($count fresh items)';
+  }
+
+  @override
+  String get paymentChilledDelivery => 'Chilled Delivery Service';
+
+  @override
+  String get paymentSpecialOffer => 'Special Offer';
+
+  @override
+  String get paymentFree => 'Free';
+
+  @override
+  String get paymentVatLabel => 'VAT (14%)';
+
+  @override
+  String get paymentVatIncluded => 'Included in price';
+
+  @override
+  String get paymentCouponTitle => 'Discount Coupon';
+
+  @override
+  String get paymentCouponActiveHint => 'Welcome coupon ready';
+
+  @override
+  String get paymentCouponPlaceholder => 'Enter coupon (e.g. REMAS10)';
+
+  @override
+  String get paymentCouponApply => 'Apply';
+
+  @override
+  String paymentCouponAppliedTitle(String code) {
+    return 'Coupon ($code) applied successfully!';
+  }
+
+  @override
+  String get paymentCouponAppliedSub =>
+      'Welcome discount applied on your dairy order';
+
+  @override
+  String get paymentAmountDue => 'Amount Due';
+
+  @override
+  String get paymentGrandTotal => 'Grand Total';
+
+  @override
+  String get paymentAllInclusive => 'Includes VAT & all fees';
+
+  @override
+  String get paymentTrustEncryption => '256-bit Security';
+
+  @override
+  String get paymentTrustQuality => 'Dairy Quality Guarantee';
+
+  @override
+  String get paymentTrustSupport => 'Instant Support';
+
+  @override
+  String get paymentConfirmCta => 'Confirm Order & Pay';
+
+  @override
+  String get paymentTermsNote =>
+      'By confirming, you agree to Remas Land\'s Terms of Service and Return Policy.';
+
+  @override
+  String get paymentEditAddressTitle => 'Edit Delivery Address';
+
+  @override
+  String get paymentAddressLabelField => 'Address Label (e.g. Home, Work)';
+
+  @override
+  String get paymentAddressLineField => 'Full Street Address';
+
+  @override
+  String get paymentSaveAddress => 'Save Address';
+
+  @override
+  String get orderSuccessAppBarTitle => 'Order Confirmation';
+
+  @override
+  String get orderSuccessReceivedBadge => 'Order received & confirmed';
+
+  @override
+  String get orderSuccessHeadline => 'Your order is confirmed!';
+
+  @override
+  String get orderSuccessSubtitle =>
+      'Thank you for trusting Remas Land. Your fresh dairy products are being carefully prepared and chilled.';
+
+  @override
+  String get orderSuccessOrderNumberLabel => 'Your Order Number';
+
+  @override
+  String get orderSuccessCopy => 'Copy';
+
+  @override
+  String get orderSuccessCopied => 'Order ID copied to clipboard';
+
+  @override
+  String get orderSuccessDeliveryTime => 'Delivery Time';
+
+  @override
+  String orderSuccessTodayEta(String eta) {
+    return 'Today ($eta)';
+  }
+
+  @override
+  String get orderSuccessPaymentStatus => 'Payment Status';
+
+  @override
+  String get orderSuccessPaid => 'Paid';
+
+  @override
+  String get orderSuccessCashOnDelivery => 'Cash on Delivery';
+
+  @override
+  String get orderSuccessTrackingTitle => 'Fast Delivery Stages';
+
+  @override
+  String get orderSuccessTrackingSub => 'From outlet to your door';
+
+  @override
+  String get orderSuccessStagePlaced => 'Confirmed';
+
+  @override
+  String get orderSuccessStagePreparing => 'Preparing';
+
+  @override
+  String get orderSuccessStageOnWay => 'On the Way';
+
+  @override
+  String get orderSuccessStageDelivered => 'Delivered';
+
+  @override
+  String orderSuccessItemsTitle(int count) {
+    return 'Ordered Products ($count)';
+  }
+
+  @override
+  String get orderSuccessFreshBadge => '100% Fresh';
+
+  @override
+  String orderSuccessQty(int count) {
+    return 'Qty: $count';
+  }
+
+  @override
+  String get orderSuccessItemsValue => 'Products Value';
+
+  @override
+  String get orderSuccessDeliveryFeeLabel => 'Fast Chilled Delivery';
+
+  @override
+  String get orderSuccessFreePromo => 'Free (Remas Offer)';
+
+  @override
+  String get orderSuccessDiscountLabel => 'Coupon Discount';
+
+  @override
+  String get orderSuccessTotalPaid => 'Total Paid';
+
+  @override
+  String get orderSuccessTotalDue => 'Total Due';
+
+  @override
+  String get orderSuccessDeliveryDetails => 'Delivery Address Details';
+
+  @override
+  String get orderSuccessChilledNote =>
+      'Your order is transported inside a continuously refrigerated vehicle.';
+
+  @override
+  String get orderSuccessTrackCta => 'Track Live Order';
+
+  @override
+  String get orderSuccessReturnHome => 'Back to Home & Shop More';
+
+  @override
+  String get orderSuccessDownloadInvoice => 'Download Electronic Invoice (PDF)';
+
+  @override
+  String orderSuccessInvoiceReady(String orderId) {
+    return 'Electronic invoice prepared for #$orderId';
+  }
+
+  @override
+  String get orderSuccessNeedHelp => 'Need help with your order? ';
+
+  @override
+  String get orderSuccessCustomerCare => 'Remas Land Support';
+
+  @override
+  String get profileOrdersStat => 'Orders';
+
+  @override
+  String get profileWishlistStat => 'Wishlist';
+
+  @override
+  String get profilePointsStat => 'Points';
+
+  @override
+  String get profileAccountSection => 'Account';
+
+  @override
+  String get profileMyOrders => 'My Orders';
+
+  @override
+  String get profileDeliveryAddresses => 'Delivery Addresses';
+
+  @override
+  String get profilePaymentMethods => 'Payment Methods';
+
+  @override
+  String get profilePreferencesSection => 'Preferences';
+
+  @override
+  String get profileDarkMode => 'Dark Mode';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileCurrentLanguage => 'English';
+
+  @override
+  String get profileHelpSupport => 'Help & Support';
+
+  @override
+  String get profileDeleteAccount => 'Delete Account';
+
+  @override
+  String get profileLogout => 'Sign Out';
+
+  @override
+  String get profileEditTitle => 'Edit Profile';
+
+  @override
+  String get profileNameLabel => 'Full Name';
+
+  @override
+  String get profilePhoneLabel => 'Phone Number';
+
+  @override
+  String get profileSave => 'Save Changes';
+
+  @override
+  String get profileUpdated => 'Profile updated successfully';
+
+  @override
+  String get profileLogoutConfirmTitle => 'Sign Out?';
+
+  @override
+  String get profileLogoutConfirmBody =>
+      'Are you sure you want to sign out of your Remas Land account?';
+
+  @override
+  String get profileDeleteConfirmTitle => 'Delete Account?';
+
+  @override
+  String get profileDeleteConfirmBody =>
+      'This will close your current session and remove account data. Continue?';
+
+  @override
+  String get profileCancel => 'Cancel';
+
+  @override
+  String get profileNoOrdersYet => 'You haven\'t placed any orders yet.';
+
+  @override
+  String get profileSavedCardsTitle => 'Saved Payment Methods';
+
+  @override
+  String get profileSupportPhone => 'Hotline: 19842 • Daily 8 AM – 12 AM';
 }
