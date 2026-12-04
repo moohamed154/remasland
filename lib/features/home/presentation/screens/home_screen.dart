@@ -139,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onPageChanged: (index) =>
                               context.read<HomeCubit>().setBannerIndex(index),
                           onShopNow: () => context.go(AppRoutes.categories),
+                          onSlideAction: _openCategory,
                         );
                       },
                     ),
