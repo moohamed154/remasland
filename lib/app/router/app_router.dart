@@ -10,11 +10,15 @@ import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:remas_land/features/auth/presentation/screens/login_screen.dart';
+import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:remas_land/features/cart/presentation/screens/cart_screen.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/categories/presentation/screens/categories_screen.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
 import 'package:remas_land/features/home/presentation/screens/home_screen.dart';
 import 'package:remas_land/features/splash/presentation/screens/splash_screen.dart';
+import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
+import 'package:remas_land/features/wishlist/presentation/screens/wishlist_screen.dart';
 
 /// Creates the application [GoRouter] bound to [SessionCubit] with
 /// `StatefulShellRoute.indexedStack` preserving all 5 main tab states.
@@ -89,27 +93,39 @@ GoRouter createAppRouter(
               ),
             ],
           ),
-          // Branch 2: Cart (placeholder until Cart Figma batch)
+          // Branch 2: Cart
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.cart,
-                builder: (context, state) =>
-                    const FoundationPlaceholderScreen(),
+                builder: (context, state) => BlocProvider<CartCubit>(
+                  create: (_) {
+                    final cubit = sl<CartCubit>();
+                    unawaited(cubit.loadCart());
+                    return cubit;
+                  },
+                  child: const CartScreen(),
+                ),
               ),
             ],
           ),
-          // Branch 3: Wishlist (placeholder until Wishlist Figma batch)
+          // Branch 3: Wishlist
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.wishlist,
-                builder: (context, state) =>
-                    const FoundationPlaceholderScreen(),
+                builder: (context, state) => BlocProvider<WishlistCubit>(
+                  create: (_) {
+                    final cubit = sl<WishlistCubit>();
+                    unawaited(cubit.loadWishlist());
+                    return cubit;
+                  },
+                  child: const WishlistScreen(),
+                ),
               ),
             ],
           ),
-          // Branch 4: Profile (placeholder with live Theme/Language toggle until Profile Figma batch)
+          // Branch 4: Profile (placeholder until Batch 4: Payment + Order Success + Profile)
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(

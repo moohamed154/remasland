@@ -686,6 +686,360 @@ abstract class AppLocalizations {
   /// **'250g premium'**
   String get prodBaladiCreamSub;
 
+  /// No description provided for @cartClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get cartClear;
+
+  /// No description provided for @cartItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Items'**
+  String cartItemsCount(int count);
+
+  /// No description provided for @cartSingleItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Item'**
+  String cartSingleItemCount(int count);
+
+  /// No description provided for @cartFreeShippingQualified.
+  ///
+  /// In en, this message translates to:
+  /// **'Free shipping unlocked!'**
+  String get cartFreeShippingQualified;
+
+  /// No description provided for @cartFreeShippingAlmost.
+  ///
+  /// In en, this message translates to:
+  /// **'Free shipping eligible!'**
+  String get cartFreeShippingAlmost;
+
+  /// No description provided for @cartAddMoreForFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} EGP more'**
+  String cartAddMoreForFree(int amount);
+
+  /// No description provided for @cartFreeShippingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there! Save 20 EGP and enjoy fast chilled delivery to your door'**
+  String get cartFreeShippingHint;
+
+  /// No description provided for @cartFreeShippingUnlockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Awesome! You unlocked free chilled delivery to your door'**
+  String get cartFreeShippingUnlockedHint;
+
+  /// No description provided for @cartSelectedByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Items by Category ({count})'**
+  String cartSelectedByCategory(int count);
+
+  /// No description provided for @cartSectionMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh Milk & Dairy'**
+  String get cartSectionMilk;
+
+  /// No description provided for @cartSectionCheese.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural Cheeses'**
+  String get cartSectionCheese;
+
+  /// No description provided for @cartSectionButter.
+  ///
+  /// In en, this message translates to:
+  /// **'Baladi Butter & Cream'**
+  String get cartSectionButter;
+
+  /// No description provided for @cartUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'({price} EGP / pack)'**
+  String cartUnitPrice(int price);
+
+  /// No description provided for @cartTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get cartTotal;
+
+  /// No description provided for @cartProceedToCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Proceed to Checkout'**
+  String get cartProceedToCheckout;
+
+  /// No description provided for @cartEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get cartEmptyTitle;
+
+  /// No description provided for @cartEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add fresh dairy products from Remas Land to start your order.'**
+  String get cartEmptySubtitle;
+
+  /// No description provided for @cartBrowseProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Products'**
+  String get cartBrowseProducts;
+
+  /// No description provided for @cartRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get cartRemoveItem;
+
+  /// No description provided for @cartIncreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get cartIncreaseQty;
+
+  /// No description provided for @cartDecreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get cartDecreaseQty;
+
+  /// No description provided for @cartMilkName.
+  ///
+  /// In en, this message translates to:
+  /// **'Remas Land Full Cream Milk'**
+  String get cartMilkName;
+
+  /// No description provided for @cartMilkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Pack • 1L'**
+  String get cartMilkSub;
+
+  /// No description provided for @cartFetaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Natural Feta Cheese'**
+  String get cartFetaName;
+
+  /// No description provided for @cartFetaSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Salt • 500g'**
+  String get cartFetaSub;
+
+  /// No description provided for @cartButterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure Natural Farm Butter'**
+  String get cartButterName;
+
+  /// No description provided for @cartButterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Buffalo Cream • 1kg'**
+  String get cartButterSub;
+
+  /// No description provided for @wishlistMoveAllToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Move All to Cart'**
+  String get wishlistMoveAllToCart;
+
+  /// No description provided for @wishlistMovedAllToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'All wishlist items moved to cart'**
+  String get wishlistMovedAllToCart;
+
+  /// No description provided for @wishlistPriceAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant Price Alerts'**
+  String get wishlistPriceAlertTitle;
+
+  /// No description provided for @wishlistPriceAlertSub.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you as soon as new deals drop on your favorites'**
+  String get wishlistPriceAlertSub;
+
+  /// No description provided for @wishlistFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get wishlistFilterAll;
+
+  /// No description provided for @wishlistFilterCheese.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheeses'**
+  String get wishlistFilterCheese;
+
+  /// No description provided for @wishlistFilterMilkCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk & Cream'**
+  String get wishlistFilterMilkCream;
+
+  /// No description provided for @wishlistFilterOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers'**
+  String get wishlistFilterOffers;
+
+  /// No description provided for @wishlistAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Cart'**
+  String get wishlistAddToCart;
+
+  /// No description provided for @wishlistRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from wishlist'**
+  String get wishlistRemove;
+
+  /// No description provided for @wishlistEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wishlist is empty'**
+  String get wishlistEmptyTitle;
+
+  /// No description provided for @wishlistEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your favorite dairy items here for quick reordering.'**
+  String get wishlistEmptySubtitle;
+
+  /// No description provided for @wishlistInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In Stock'**
+  String get wishlistInStock;
+
+  /// No description provided for @wishlistLimitedStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited Stock'**
+  String get wishlistLimitedStock;
+
+  /// No description provided for @wishlistReadyToShip.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to Ship'**
+  String get wishlistReadyToShip;
+
+  /// No description provided for @wishlistMostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Seller'**
+  String get wishlistMostPopular;
+
+  /// No description provided for @wishlistFreshToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh Today'**
+  String get wishlistFreshToday;
+
+  /// No description provided for @wishlistBaramiliName.
+  ///
+  /// In en, this message translates to:
+  /// **'Baladi Pepper Baramili Cheese'**
+  String get wishlistBaramiliName;
+
+  /// No description provided for @wishlistBaramiliSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight 500g'**
+  String get wishlistBaramiliSub;
+
+  /// No description provided for @wishlistBaramiliNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Chilled delivery in 60 mins'**
+  String get wishlistBaramiliNote;
+
+  /// No description provided for @wishlistMilkName.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Natural Pasteurized Milk'**
+  String get wishlistMilkName;
+
+  /// No description provided for @wishlistMilkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'1L Full Cream'**
+  String get wishlistMilkSub;
+
+  /// No description provided for @wishlistMilkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Preservative-free'**
+  String get wishlistMilkNote;
+
+  /// No description provided for @wishlistGheeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure Baladi Farm Ghee'**
+  String get wishlistGheeName;
+
+  /// No description provided for @wishlistGheeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'900g Glass Jar'**
+  String get wishlistGheeSub;
+
+  /// No description provided for @wishlistGheeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentic baladi aroma & taste'**
+  String get wishlistGheeNote;
+
+  /// No description provided for @wishlistYogurtName.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural Yogurt — 6-Pack'**
+  String get wishlistYogurtName;
+
+  /// No description provided for @wishlistYogurtSub.
+  ///
+  /// In en, this message translates to:
+  /// **'6 x 105g Full Cream'**
+  String get wishlistYogurtSub;
+
+  /// No description provided for @wishlistYogurtNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich in natural probiotics'**
+  String get wishlistYogurtNote;
+
+  /// No description provided for @wishlistCreamName.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Baladi Milk Cream'**
+  String get wishlistCreamName;
+
+  /// No description provided for @wishlistCreamSub.
+  ///
+  /// In en, this message translates to:
+  /// **'250g Fresh Pack'**
+  String get wishlistCreamSub;
+
+  /// No description provided for @wishlistCreamNote.
+  ///
+  /// In en, this message translates to:
+  /// **'100% pure natural cream'**
+  String get wishlistCreamNote;
+
   /// No description provided for @comingSoonTitle.
   ///
   /// In en, this message translates to:

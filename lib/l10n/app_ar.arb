@@ -140,6 +140,100 @@
   "prodFarmButterSub": "وزن 1 كجم صافي",
   "prodBaladiCream": "قشطة حليب بلدي",
   "prodBaladiCreamSub": "250 جم فاخرة",
+  "cartClear": "تفريغ",
+  "cartItemsCount": "{count} منتجات",
+  "@cartItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartSingleItemCount": "{count} منتج",
+  "@cartSingleItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartFreeShippingQualified": "الشحن المجاني مفعّل!",
+  "cartFreeShippingAlmost": "شحن مجاني مؤهل!",
+  "cartAddMoreForFree": "أضف {amount} ج.م للإعفاء",
+  "@cartAddMoreForFree": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "cartFreeShippingHint": "متبقي قليل جداً! وفر 20 ج.م واحصل على توصيل سريع مجاني لباب البيت",
+  "cartFreeShippingUnlockedHint": "رائع! حصلت على توصيل سريع ومبرد مجاني لباب البيت",
+  "cartSelectedByCategory": "المنتجات المختارة حسب القسم ({count})",
+  "@cartSelectedByCategory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartSectionMilk": "قسم الحليب والألبان الطازجة",
+  "cartSectionCheese": "قسم الأجبان الطبيعية",
+  "cartSectionButter": "قسم الزبدة والقشطة البلدي",
+  "cartUnitPrice": "({price} ج.م / عبوة)",
+  "@cartUnitPrice": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTotal": "الإجمالي",
+  "cartProceedToCheckout": "إتمام الطلب",
+  "cartEmptyTitle": "سلة المشتريات فارغة",
+  "cartEmptySubtitle": "أضف منتجات ريماس لاند الطازجة لتبدأ طلبك.",
+  "cartBrowseProducts": "تصفح المنتجات",
+  "cartRemoveItem": "حذف المنتج",
+  "cartIncreaseQty": "زيادة الكمية",
+  "cartDecreaseQty": "تقليل الكمية",
+  "cartMilkName": "حليب ريماس لاند كامل الدسم",
+  "cartMilkSub": "عبوة عائلية • 1 لتر",
+  "cartFetaName": "جبنة فيتا طبيعية فاخرة",
+  "cartFetaSub": "قليلة الملح • 500 جم",
+  "cartButterName": "زبدة فلاحي طبيعية نقية",
+  "cartButterSub": "قشطة جاموسي • 1 كجم",
+  "wishlistMoveAllToCart": "نقل الكل للسلة",
+  "wishlistMovedAllToCart": "تم نقل كل المنتجات المفضلة للسلة",
+  "wishlistPriceAlertTitle": "تنبيه فوري بالأسعار",
+  "wishlistPriceAlertSub": "سنرسل لك إشعاراً فور تطبيق عروض جديدة على أطعمتك المفضلة",
+  "wishlistFilterAll": "الكل",
+  "wishlistFilterCheese": "أجبان",
+  "wishlistFilterMilkCream": "حليب وقشطة",
+  "wishlistFilterOffers": "عروض",
+  "wishlistAddToCart": "أضف للسلة",
+  "wishlistRemove": "إزالة من المفضلة",
+  "wishlistEmptyTitle": "قائمة المفضلة فارغة",
+  "wishlistEmptySubtitle": "احفظ منتجاتك المفضلة هنا لطلبها بسرعة في أي وقت.",
+  "wishlistInStock": "متوفر بالمخزون",
+  "wishlistLimitedStock": "الكمية محدودة",
+  "wishlistReadyToShip": "جاهز للشحن الفوري",
+  "wishlistMostPopular": "الأكثر طلباً",
+  "wishlistFreshToday": "طازج اليوم",
+  "wishlistBaramiliName": "جبنة براميلي فلفل بلدي",
+  "wishlistBaramiliSub": "وزن 500 جم",
+  "wishlistBaramiliNote": "توصيل مبرد خلال 60 دقيقة",
+  "wishlistMilkName": "حليب طبيعي مبستر 100%",
+  "wishlistMilkSub": "حجم 1 لتر كامل الدسم",
+  "wishlistMilkNote": "خالي من المواد الحافظة",
+  "wishlistGheeName": "سمن بلدي فلاحي نقي",
+  "wishlistGheeSub": "برطمان زجاجي 900 جم",
+  "wishlistGheeNote": "طعم ورائحة فلاحي أصيلة",
+  "wishlistYogurtName": "زبادي طبيعي - باقة 6 عبوات",
+  "wishlistYogurtSub": "6 × 105 جم كامل الدسم",
+  "wishlistYogurtNote": "غني بالبروبيوتيك الطبيعي",
+  "wishlistCreamName": "قشطة حليب بلدي فاخر",
+  "wishlistCreamSub": "علبة طازجة 250 جم",
+  "wishlistCreamNote": "دسم طبيعي نقي 100%",
   "comingSoonTitle": "قريباً",
   "foundationReadyTitle": "أساس مشروع ريماس لاند جاهز",
   "foundationReadySubtitle": "تم تأسيس المعمارية والوضع الفاتح والداكن وتعدد اللغات والراوتر والربط الأساسي وجاهزين لتنفيذ الشاشات.",

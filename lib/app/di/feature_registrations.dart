@@ -1,16 +1,23 @@
 import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/network/api_client.dart';
+import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/data/datasources/auth_remote_ds.dart';
 import 'package:remas_land/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:remas_land/features/auth/domain/repositories/auth_repository.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:remas_land/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:remas_land/features/cart/domain/repositories/cart_repository.dart';
+import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/categories/data/repositories/categories_repository_impl.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/home/data/repositories/home_repository_impl.dart';
 import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/wishlist/data/repositories/wishlist_repository_impl.dart';
+import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
+import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
 /// Registers feature-level dependencies in `app/` to keep `core/` strictly acyclic.
 void registerFeatureDependencies() {
@@ -35,5 +42,21 @@ void registerFeatureDependencies() {
     ..registerLazySingleton<CategoriesRepository>(CategoriesRepositoryImpl.new)
     ..registerFactory<CategoriesCubit>(
       () => CategoriesCubit(sl<CategoriesRepository>()),
+    )
+    // Cart
+    ..registerLazySingleton<CartRepository>(CartRepositoryImpl.new)
+    ..registerFactory<CartCubit>(
+      () => CartCubit(
+        repository: sl<CartRepository>(),
+        cartBadgeCubit: sl<CartBadgeCubit>(),
+      ),
+    )
+    // Wishlist
+    ..registerLazySingleton<WishlistRepository>(WishlistRepositoryImpl.new)
+    ..registerFactory<WishlistCubit>(
+      () => WishlistCubit(
+        repository: sl<WishlistRepository>(),
+        cartBadgeCubit: sl<CartBadgeCubit>(),
+      ),
     );
 }

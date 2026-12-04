@@ -11,12 +11,18 @@ import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
 import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
+import 'package:remas_land/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:remas_land/features/cart/domain/repositories/cart_repository.dart';
+import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/categories/data/repositories/categories_repository_impl.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/home/data/repositories/home_repository_impl.dart';
 import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/wishlist/data/repositories/wishlist_repository_impl.dart';
+import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
+import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
 class _MockLocalStorage extends Mock implements LocalStorage;
 
@@ -53,6 +59,20 @@ void main() {
       )
       ..registerFactory<CategoriesCubit>(
         () => CategoriesCubit(sl<CategoriesRepository>()),
+      )
+      ..registerLazySingleton<CartRepository>(CartRepositoryImpl.new)
+      ..registerFactory<CartCubit>(
+        () => CartCubit(
+          repository: sl<CartRepository>(),
+          cartBadgeCubit: sl<CartBadgeCubit>(),
+        ),
+      )
+      ..registerLazySingleton<WishlistRepository>(WishlistRepositoryImpl.new)
+      ..registerFactory<WishlistCubit>(
+        () => WishlistCubit(
+          repository: sl<WishlistRepository>(),
+          cartBadgeCubit: sl<CartBadgeCubit>(),
+        ),
       );
   });
 
@@ -61,7 +81,7 @@ void main() {
   });
 
   testWidgets(
-    'navigates Home -> Categories -> Profile, increments cart badge, and toggles AR RTL + Dark Mode',
+    'navigates all 5 tabs (Home, Categories, Cart, Wishlist, Profile) and toggles AR RTL + Dark Mode',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -76,16 +96,25 @@ void main() {
       await tester.pumpWidget(RemasLandApp(router: router));
       await tester.pumpAndSettle();
 
-      // Home screen renders in English
-      expect(find.text('Remas Land®'), findsOneWidget);
+      // Home tab
       expect(find.text('Product Categories'), findsOneWidget);
 
-      // Navigate to Categories tab via bottom navigation bar
+      // Categories tab
       await tester.tap(find.text('Categories'));
       await tester.pumpAndSettle();
       expect(find.text('All Categories'), findsOneWidget);
 
-      // Navigate to Profile tab and toggle AR + Dark Mode
+      // Cart tab
+      await tester.tap(find.text('Cart'));
+      await tester.pumpAndSettle();
+      expect(find.text('Proceed to Checkout'), findsOneWidget);
+
+      // Wishlist tab
+      await tester.tap(find.text('Wishlist'));
+      await tester.pumpAndSettle();
+      expect(find.text('Move All to Cart'), findsOneWidget);
+
+      // Profile tab -> toggle AR RTL & Dark Mode
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
 

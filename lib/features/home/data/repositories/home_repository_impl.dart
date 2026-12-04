@@ -26,6 +26,7 @@ class HomeRepositoryImpl implements HomeRepository {
       badgeType: ProductBadgeType.discount,
       discountAmount: 10,
       emoji: '🧀',
+      imageAsset: AppAssets.prodFetaCheese,
     ),
     HomeProduct(
       id: 'prod_butter_1kg',

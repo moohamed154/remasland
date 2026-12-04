@@ -140,6 +140,100 @@
   "prodFarmButterSub": "1kg net weight",
   "prodBaladiCream": "Baladi Milk Cream",
   "prodBaladiCreamSub": "250g premium",
+  "cartClear": "Clear",
+  "cartItemsCount": "{count} Items",
+  "@cartItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartSingleItemCount": "{count} Item",
+  "@cartSingleItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartFreeShippingQualified": "Free shipping unlocked!",
+  "cartFreeShippingAlmost": "Free shipping eligible!",
+  "cartAddMoreForFree": "Add {amount} EGP more",
+  "@cartAddMoreForFree": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "cartFreeShippingHint": "Almost there! Save 20 EGP and enjoy fast chilled delivery to your door",
+  "cartFreeShippingUnlockedHint": "Awesome! You unlocked free chilled delivery to your door",
+  "cartSelectedByCategory": "Selected Items by Category ({count})",
+  "@cartSelectedByCategory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartSectionMilk": "Fresh Milk & Dairy",
+  "cartSectionCheese": "Natural Cheeses",
+  "cartSectionButter": "Baladi Butter & Cream",
+  "cartUnitPrice": "({price} EGP / pack)",
+  "@cartUnitPrice": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTotal": "Total",
+  "cartProceedToCheckout": "Proceed to Checkout",
+  "cartEmptyTitle": "Your cart is empty",
+  "cartEmptySubtitle": "Add fresh dairy products from Remas Land to start your order.",
+  "cartBrowseProducts": "Browse Products",
+  "cartRemoveItem": "Remove item",
+  "cartIncreaseQty": "Increase quantity",
+  "cartDecreaseQty": "Decrease quantity",
+  "cartMilkName": "Remas Land Full Cream Milk",
+  "cartMilkSub": "Family Pack • 1L",
+  "cartFetaName": "Premium Natural Feta Cheese",
+  "cartFetaSub": "Low Salt • 500g",
+  "cartButterName": "Pure Natural Farm Butter",
+  "cartButterSub": "Buffalo Cream • 1kg",
+  "wishlistMoveAllToCart": "Move All to Cart",
+  "wishlistMovedAllToCart": "All wishlist items moved to cart",
+  "wishlistPriceAlertTitle": "Instant Price Alerts",
+  "wishlistPriceAlertSub": "We'll notify you as soon as new deals drop on your favorites",
+  "wishlistFilterAll": "All",
+  "wishlistFilterCheese": "Cheeses",
+  "wishlistFilterMilkCream": "Milk & Cream",
+  "wishlistFilterOffers": "Offers",
+  "wishlistAddToCart": "Add to Cart",
+  "wishlistRemove": "Remove from wishlist",
+  "wishlistEmptyTitle": "Your wishlist is empty",
+  "wishlistEmptySubtitle": "Save your favorite dairy items here for quick reordering.",
+  "wishlistInStock": "In Stock",
+  "wishlistLimitedStock": "Limited Stock",
+  "wishlistReadyToShip": "Ready to Ship",
+  "wishlistMostPopular": "Best Seller",
+  "wishlistFreshToday": "Fresh Today",
+  "wishlistBaramiliName": "Baladi Pepper Baramili Cheese",
+  "wishlistBaramiliSub": "Weight 500g",
+  "wishlistBaramiliNote": "Chilled delivery in 60 mins",
+  "wishlistMilkName": "100% Natural Pasteurized Milk",
+  "wishlistMilkSub": "1L Full Cream",
+  "wishlistMilkNote": "Preservative-free",
+  "wishlistGheeName": "Pure Baladi Farm Ghee",
+  "wishlistGheeSub": "900g Glass Jar",
+  "wishlistGheeNote": "Authentic baladi aroma & taste",
+  "wishlistYogurtName": "Natural Yogurt — 6-Pack",
+  "wishlistYogurtSub": "6 x 105g Full Cream",
+  "wishlistYogurtNote": "Rich in natural probiotics",
+  "wishlistCreamName": "Premium Baladi Milk Cream",
+  "wishlistCreamSub": "250g Fresh Pack",
+  "wishlistCreamNote": "100% pure natural cream",
   "comingSoonTitle": "Coming Next",
   "foundationReadyTitle": "Remas Land Foundation Ready",
   "foundationReadySubtitle": "Clean Architecture, Light/Dark Theme, Arabic/English RTL, GoRouter, GetIt, and Dio are configured and ready for UI designs.",

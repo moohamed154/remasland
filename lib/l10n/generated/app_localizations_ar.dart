@@ -321,6 +321,197 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prodBaladiCreamSub => '250 جم فاخرة';
 
   @override
+  String get cartClear => 'تفريغ';
+
+  @override
+  String cartItemsCount(int count) {
+    return '$count منتجات';
+  }
+
+  @override
+  String cartSingleItemCount(int count) {
+    return '$count منتج';
+  }
+
+  @override
+  String get cartFreeShippingQualified => 'الشحن المجاني مفعّل!';
+
+  @override
+  String get cartFreeShippingAlmost => 'شحن مجاني مؤهل!';
+
+  @override
+  String cartAddMoreForFree(int amount) {
+    return 'أضف $amount ج.م للإعفاء';
+  }
+
+  @override
+  String get cartFreeShippingHint =>
+      'متبقي قليل جداً! وفر 20 ج.م واحصل على توصيل سريع مجاني لباب البيت';
+
+  @override
+  String get cartFreeShippingUnlockedHint =>
+      'رائع! حصلت على توصيل سريع ومبرد مجاني لباب البيت';
+
+  @override
+  String cartSelectedByCategory(int count) {
+    return 'المنتجات المختارة حسب القسم ($count)';
+  }
+
+  @override
+  String get cartSectionMilk => 'قسم الحليب والألبان الطازجة';
+
+  @override
+  String get cartSectionCheese => 'قسم الأجبان الطبيعية';
+
+  @override
+  String get cartSectionButter => 'قسم الزبدة والقشطة البلدي';
+
+  @override
+  String cartUnitPrice(int price) {
+    return '($price ج.م / عبوة)';
+  }
+
+  @override
+  String get cartTotal => 'الإجمالي';
+
+  @override
+  String get cartProceedToCheckout => 'إتمام الطلب';
+
+  @override
+  String get cartEmptyTitle => 'سلة المشتريات فارغة';
+
+  @override
+  String get cartEmptySubtitle => 'أضف منتجات ريماس لاند الطازجة لتبدأ طلبك.';
+
+  @override
+  String get cartBrowseProducts => 'تصفح المنتجات';
+
+  @override
+  String get cartRemoveItem => 'حذف المنتج';
+
+  @override
+  String get cartIncreaseQty => 'زيادة الكمية';
+
+  @override
+  String get cartDecreaseQty => 'تقليل الكمية';
+
+  @override
+  String get cartMilkName => 'حليب ريماس لاند كامل الدسم';
+
+  @override
+  String get cartMilkSub => 'عبوة عائلية • 1 لتر';
+
+  @override
+  String get cartFetaName => 'جبنة فيتا طبيعية فاخرة';
+
+  @override
+  String get cartFetaSub => 'قليلة الملح • 500 جم';
+
+  @override
+  String get cartButterName => 'زبدة فلاحي طبيعية نقية';
+
+  @override
+  String get cartButterSub => 'قشطة جاموسي • 1 كجم';
+
+  @override
+  String get wishlistMoveAllToCart => 'نقل الكل للسلة';
+
+  @override
+  String get wishlistMovedAllToCart => 'تم نقل كل المنتجات المفضلة للسلة';
+
+  @override
+  String get wishlistPriceAlertTitle => 'تنبيه فوري بالأسعار';
+
+  @override
+  String get wishlistPriceAlertSub =>
+      'سنرسل لك إشعاراً فور تطبيق عروض جديدة على أطعمتك المفضلة';
+
+  @override
+  String get wishlistFilterAll => 'الكل';
+
+  @override
+  String get wishlistFilterCheese => 'أجبان';
+
+  @override
+  String get wishlistFilterMilkCream => 'حليب وقشطة';
+
+  @override
+  String get wishlistFilterOffers => 'عروض';
+
+  @override
+  String get wishlistAddToCart => 'أضف للسلة';
+
+  @override
+  String get wishlistRemove => 'إزالة من المفضلة';
+
+  @override
+  String get wishlistEmptyTitle => 'قائمة المفضلة فارغة';
+
+  @override
+  String get wishlistEmptySubtitle =>
+      'احفظ منتجاتك المفضلة هنا لطلبها بسرعة في أي وقت.';
+
+  @override
+  String get wishlistInStock => 'متوفر بالمخزون';
+
+  @override
+  String get wishlistLimitedStock => 'الكمية محدودة';
+
+  @override
+  String get wishlistReadyToShip => 'جاهز للشحن الفوري';
+
+  @override
+  String get wishlistMostPopular => 'الأكثر طلباً';
+
+  @override
+  String get wishlistFreshToday => 'طازج اليوم';
+
+  @override
+  String get wishlistBaramiliName => 'جبنة براميلي فلفل بلدي';
+
+  @override
+  String get wishlistBaramiliSub => 'وزن 500 جم';
+
+  @override
+  String get wishlistBaramiliNote => 'توصيل مبرد خلال 60 دقيقة';
+
+  @override
+  String get wishlistMilkName => 'حليب طبيعي مبستر 100%';
+
+  @override
+  String get wishlistMilkSub => 'حجم 1 لتر كامل الدسم';
+
+  @override
+  String get wishlistMilkNote => 'خالي من المواد الحافظة';
+
+  @override
+  String get wishlistGheeName => 'سمن بلدي فلاحي نقي';
+
+  @override
+  String get wishlistGheeSub => 'برطمان زجاجي 900 جم';
+
+  @override
+  String get wishlistGheeNote => 'طعم ورائحة فلاحي أصيلة';
+
+  @override
+  String get wishlistYogurtName => 'زبادي طبيعي - باقة 6 عبوات';
+
+  @override
+  String get wishlistYogurtSub => '6 × 105 جم كامل الدسم';
+
+  @override
+  String get wishlistYogurtNote => 'غني بالبروبيوتيك الطبيعي';
+
+  @override
+  String get wishlistCreamName => 'قشطة حليب بلدي فاخر';
+
+  @override
+  String get wishlistCreamSub => 'علبة طازجة 250 جم';
+
+  @override
+  String get wishlistCreamNote => 'دسم طبيعي نقي 100%';
+
+  @override
   String get comingSoonTitle => 'قريباً';
 
   @override

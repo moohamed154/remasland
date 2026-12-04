@@ -8,6 +8,16 @@ abstract final class AppAssets {
   static const String catYogurt = 'assets/images/cat_yogurt.png';
   static const String catButterGhee = 'assets/images/cat_butter_ghee.png';
   static const String catJuices = 'assets/images/cat_juices.png';
+  static const String prodFetaCheese = 'assets/images/prod_feta_cheese.png';
+  static const String prodBaladiButter = 'assets/images/prod_baladi_butter.png';
+  static const String prodBaramiliCheese =
+      'assets/images/prod_baramili_cheese.png';
+  static const String prodPasteurizedMilk =
+      'assets/images/prod_pasteurized_milk.png';
+  static const String prodBaladiGhee = 'assets/images/prod_baladi_ghee.png';
+  static const String prodNaturalYogurt =
+      'assets/images/prod_natural_yogurt.png';
+  static const String prodBaladiCream = 'assets/images/prod_baladi_cream.png';
 
   // Brand & Background SVGs
   static const String splashUnderlineLight =

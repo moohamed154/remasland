@@ -325,6 +325,198 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prodBaladiCreamSub => '250g premium';
 
   @override
+  String get cartClear => 'Clear';
+
+  @override
+  String cartItemsCount(int count) {
+    return '$count Items';
+  }
+
+  @override
+  String cartSingleItemCount(int count) {
+    return '$count Item';
+  }
+
+  @override
+  String get cartFreeShippingQualified => 'Free shipping unlocked!';
+
+  @override
+  String get cartFreeShippingAlmost => 'Free shipping eligible!';
+
+  @override
+  String cartAddMoreForFree(int amount) {
+    return 'Add $amount EGP more';
+  }
+
+  @override
+  String get cartFreeShippingHint =>
+      'Almost there! Save 20 EGP and enjoy fast chilled delivery to your door';
+
+  @override
+  String get cartFreeShippingUnlockedHint =>
+      'Awesome! You unlocked free chilled delivery to your door';
+
+  @override
+  String cartSelectedByCategory(int count) {
+    return 'Selected Items by Category ($count)';
+  }
+
+  @override
+  String get cartSectionMilk => 'Fresh Milk & Dairy';
+
+  @override
+  String get cartSectionCheese => 'Natural Cheeses';
+
+  @override
+  String get cartSectionButter => 'Baladi Butter & Cream';
+
+  @override
+  String cartUnitPrice(int price) {
+    return '($price EGP / pack)';
+  }
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get cartProceedToCheckout => 'Proceed to Checkout';
+
+  @override
+  String get cartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get cartEmptySubtitle =>
+      'Add fresh dairy products from Remas Land to start your order.';
+
+  @override
+  String get cartBrowseProducts => 'Browse Products';
+
+  @override
+  String get cartRemoveItem => 'Remove item';
+
+  @override
+  String get cartIncreaseQty => 'Increase quantity';
+
+  @override
+  String get cartDecreaseQty => 'Decrease quantity';
+
+  @override
+  String get cartMilkName => 'Remas Land Full Cream Milk';
+
+  @override
+  String get cartMilkSub => 'Family Pack • 1L';
+
+  @override
+  String get cartFetaName => 'Premium Natural Feta Cheese';
+
+  @override
+  String get cartFetaSub => 'Low Salt • 500g';
+
+  @override
+  String get cartButterName => 'Pure Natural Farm Butter';
+
+  @override
+  String get cartButterSub => 'Buffalo Cream • 1kg';
+
+  @override
+  String get wishlistMoveAllToCart => 'Move All to Cart';
+
+  @override
+  String get wishlistMovedAllToCart => 'All wishlist items moved to cart';
+
+  @override
+  String get wishlistPriceAlertTitle => 'Instant Price Alerts';
+
+  @override
+  String get wishlistPriceAlertSub =>
+      'We\'ll notify you as soon as new deals drop on your favorites';
+
+  @override
+  String get wishlistFilterAll => 'All';
+
+  @override
+  String get wishlistFilterCheese => 'Cheeses';
+
+  @override
+  String get wishlistFilterMilkCream => 'Milk & Cream';
+
+  @override
+  String get wishlistFilterOffers => 'Offers';
+
+  @override
+  String get wishlistAddToCart => 'Add to Cart';
+
+  @override
+  String get wishlistRemove => 'Remove from wishlist';
+
+  @override
+  String get wishlistEmptyTitle => 'Your wishlist is empty';
+
+  @override
+  String get wishlistEmptySubtitle =>
+      'Save your favorite dairy items here for quick reordering.';
+
+  @override
+  String get wishlistInStock => 'In Stock';
+
+  @override
+  String get wishlistLimitedStock => 'Limited Stock';
+
+  @override
+  String get wishlistReadyToShip => 'Ready to Ship';
+
+  @override
+  String get wishlistMostPopular => 'Best Seller';
+
+  @override
+  String get wishlistFreshToday => 'Fresh Today';
+
+  @override
+  String get wishlistBaramiliName => 'Baladi Pepper Baramili Cheese';
+
+  @override
+  String get wishlistBaramiliSub => 'Weight 500g';
+
+  @override
+  String get wishlistBaramiliNote => 'Chilled delivery in 60 mins';
+
+  @override
+  String get wishlistMilkName => '100% Natural Pasteurized Milk';
+
+  @override
+  String get wishlistMilkSub => '1L Full Cream';
+
+  @override
+  String get wishlistMilkNote => 'Preservative-free';
+
+  @override
+  String get wishlistGheeName => 'Pure Baladi Farm Ghee';
+
+  @override
+  String get wishlistGheeSub => '900g Glass Jar';
+
+  @override
+  String get wishlistGheeNote => 'Authentic baladi aroma & taste';
+
+  @override
+  String get wishlistYogurtName => 'Natural Yogurt — 6-Pack';
+
+  @override
+  String get wishlistYogurtSub => '6 x 105g Full Cream';
+
+  @override
+  String get wishlistYogurtNote => 'Rich in natural probiotics';
+
+  @override
+  String get wishlistCreamName => 'Premium Baladi Milk Cream';
+
+  @override
+  String get wishlistCreamSub => '250g Fresh Pack';
+
+  @override
+  String get wishlistCreamNote => '100% pure natural cream';
+
+  @override
   String get comingSoonTitle => 'Coming Next';
 
   @override
