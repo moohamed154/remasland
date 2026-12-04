@@ -28,6 +28,10 @@ class WishlistItem extends Equatable {
     this.oldPrice,
     this.discountAmount,
     this.overlayBadge = WishlistOverlayBadge.none,
+    this.nameEn,
+    this.nameAr,
+    this.subtitleEn,
+    this.subtitleAr,
   });
 
   final String id;
@@ -41,6 +45,20 @@ class WishlistItem extends Equatable {
   final WishlistStockTag stockTag;
   final WishlistOverlayBadge overlayBadge;
   final String imageAsset;
+  final String? nameEn;
+  final String? nameAr;
+  final String? subtitleEn;
+  final String? subtitleAr;
+
+  String? customName(String languageCode) {
+    final value = languageCode == 'ar' ? nameAr : nameEn;
+    return (value == null || value.trim().isEmpty) ? null : value.trim();
+  }
+
+  String? customSubtitle(String languageCode) {
+    final value = languageCode == 'ar' ? subtitleAr : subtitleEn;
+    return (value == null || value.trim().isEmpty) ? null : value.trim();
+  }
 
   bool get isOffer => oldPrice != null || discountAmount != null;
 
@@ -91,5 +109,9 @@ class WishlistItem extends Equatable {
     stockTag,
     overlayBadge,
     imageAsset,
+    nameEn,
+    nameAr,
+    subtitleEn,
+    subtitleAr,
   ];
 }

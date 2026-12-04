@@ -9,6 +9,7 @@ import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
+import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
@@ -65,278 +66,281 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
     final appColors = context.appColors;
     final langCode = Localizations.localeOf(context).languageCode;
 
-    return Scaffold(
-      body: SafeArea(
-        child: ResponsiveCenter(
-          child: Column(
-            children: <Widget>[
-              // Top Bar
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  border: Border(
-                    bottom: BorderSide(color: appColors.cardBorder),
+    return BlocListener<CatalogSyncCubit, CatalogSyncState>(
+      listenWhen: (prev, curr) => prev.wishlistVersion != curr.wishlistVersion,
+      listener: (context, _) {
+        unawaited(
+          context.read<CategoryProductsCubit>().loadProducts(
+            widget.categoryKey,
+          ),
+        );
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: ResponsiveCenter(
+            child: Column(
+              children: <Widget>[
+                // Top Bar
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
                   ),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: IconButton(
-                        onPressed: () {
-                          if (context.canPop()) {
-                            context.pop();
-                          } else {
-                            context.go(AppRoutes.categories);
-                          }
-                        },
-                        style: IconButton.styleFrom(
-                          backgroundColor: appColors.tileSurfaceAlt,
-                        ),
-                        icon: Icon(
-                          Icons.arrow_back_rounded,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    border: Border(
+                      bottom: BorderSide(color: appColors.cardBorder),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    if (widget.heroTag != null &&
-                        widget.iconAsset != null) ...<Widget>[
-                      Hero(
-                        tag: widget.heroTag!,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: appColors.tileSurfaceAlt,
-                            borderRadius: AppRadius.smBorder,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: IconButton(
+                          onPressed: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go(AppRoutes.categories);
+                            }
+                          },
+                          style: IconButton.styleFrom(
+                            backgroundColor: appColors.tileSurfaceAlt,
                           ),
-                          alignment: Alignment.center,
-                          child: SvgPicture.asset(
-                            widget.iconAsset!,
-                            width: 19,
-                            height: 19,
-                            colorFilter: ColorFilter.mode(
-                              context.isDarkMode
-                                  ? appColors.linkAccent
-                                  : colorScheme.onSurface,
-                              BlendMode.srcIn,
-                            ),
+                          icon: Icon(
+                            Icons.arrow_back_rounded,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
+                      if (widget.heroTag != null &&
+                          widget.iconAsset != null) ...<Widget>[
+                        Hero(
+                          tag: widget.heroTag!,
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: appColors.tileSurfaceAlt,
+                              borderRadius: AppRadius.smBorder,
+                            ),
+                            alignment: Alignment.center,
+                            child: SvgPicture.asset(
+                              widget.iconAsset!,
+                              width: 19,
+                              height: 19,
+                              colorFilter: ColorFilter.mode(
+                                context.isDarkMode
+                                    ? appColors.linkAccent
+                                    : colorScheme.onSurface,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
+                      Expanded(
+                        child: Text(
+                          _resolveTitle(l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: IconButton(
+                          onPressed: () => context.go(AppRoutes.cart),
+                          icon: Icon(
+                            Icons.shopping_cart_outlined,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
                     ],
-                    Expanded(
-                      child: Text(
-                        _resolveTitle(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: IconButton(
-                        onPressed: () => context.go(AppRoutes.cart),
-                        icon: Icon(
-                          Icons.shopping_cart_outlined,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Search Bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (q) => context
-                      .read<CategoryProductsCubit>()
-                      .updateSearchQuery(q),
-                  decoration: InputDecoration(
-                    hintText: l10n.categorySearchProductsHint,
-                    prefixIcon: const Icon(Icons.search_rounded),
                   ),
                 ),
-              ),
-              Expanded(
-                child:
-                    BlocConsumer<CategoryProductsCubit, CategoryProductsState>(
-                      listenWhen: (prev, curr) => prev.failure != curr.failure,
-                      listener: (context, state) {
-                        final err = state.failure;
-                        if (err != null && state.products.isNotEmpty) {
-                          AppFeedback.showFailure(context, err);
-                        }
-                      },
-                      builder: (context, state) {
-                        final isLoading =
-                            state.status == CategoryProductsStatus.initial ||
-                            state.status == CategoryProductsStatus.loading;
-                        if (state.status == CategoryProductsStatus.failure &&
-                            state.products.isEmpty) {
-                          return AppErrorView(
-                            failure: state.failure,
-                            onRetry: () => context
+                // Search Bar
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (q) => context
+                        .read<CategoryProductsCubit>()
+                        .updateSearchQuery(q),
+                    decoration: InputDecoration(
+                      hintText: l10n.categorySearchProductsHint,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: BlocConsumer<CategoryProductsCubit, CategoryProductsState>(
+                    listenWhen: (prev, curr) => prev.failure != curr.failure,
+                    listener: (context, state) {
+                      final err = state.failure;
+                      if (err != null && state.products.isNotEmpty) {
+                        AppFeedback.showFailure(context, err);
+                      }
+                    },
+                    builder: (context, state) {
+                      final isLoading =
+                          state.status == CategoryProductsStatus.initial ||
+                          state.status == CategoryProductsStatus.loading;
+                      if (state.status == CategoryProductsStatus.failure &&
+                          state.products.isEmpty) {
+                        return AppErrorView(
+                          failure: state.failure,
+                          onRetry: () => context
+                              .read<CategoryProductsCubit>()
+                              .loadProducts(widget.categoryKey),
+                        );
+                      }
+
+                      final query = state.searchQuery.toLowerCase();
+                      final source = isLoading
+                          ? CategoryProduct.placeholders
+                          : state.products;
+                      final items = query.isEmpty || isLoading
+                          ? source
+                          : source
+                                .where(
+                                  (p) =>
+                                      p.nameEn.toLowerCase().contains(query) ||
+                                      p.nameAr.toLowerCase().contains(query) ||
+                                      p.subtitleEn.toLowerCase().contains(
+                                        query,
+                                      ) ||
+                                      p.subtitleAr.toLowerCase().contains(
+                                        query,
+                                      ),
+                                )
+                                .toList(growable: false);
+
+                      if (items.isEmpty) {
+                        return Center(
+                          child: Text(
+                            l10n.categoriesEmptySearch,
+                            style: TextStyle(color: appColors.textSecondary),
+                          ),
+                        );
+                      }
+
+                      return LayoutBuilder(
+                        builder: (context, constraints) {
+                          final width = constraints.maxWidth;
+                          final cols = AppBreakpoints.isDesktop(width)
+                              ? 4
+                              : AppBreakpoints.isTablet(width)
+                              ? 3
+                              : 2;
+                          return RefreshIndicator(
+                            onRefresh: () => context
                                 .read<CategoryProductsCubit>()
                                 .loadProducts(widget.categoryKey),
-                          );
-                        }
-
-                        final query = state.searchQuery.toLowerCase();
-                        final source = isLoading
-                            ? CategoryProduct.placeholders
-                            : state.products;
-                        final items = query.isEmpty || isLoading
-                            ? source
-                            : source
-                                  .where(
-                                    (p) =>
-                                        p.nameEn.toLowerCase().contains(
-                                          query,
-                                        ) ||
-                                        p.nameAr.toLowerCase().contains(
-                                          query,
-                                        ) ||
-                                        p.subtitleEn.toLowerCase().contains(
-                                          query,
-                                        ) ||
-                                        p.subtitleAr.toLowerCase().contains(
-                                          query,
-                                        ),
-                                  )
-                                  .toList(growable: false);
-
-                        if (items.isEmpty) {
-                          return Center(
-                            child: Text(
-                              l10n.categoriesEmptySearch,
-                              style: TextStyle(color: appColors.textSecondary),
+                            child: AppSkeletonizer(
+                              enabled: isLoading,
+                              child: GridView.builder(
+                                physics: isLoading
+                                    ? const NeverScrollableScrollPhysics()
+                                    : const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.lg,
+                                  AppSpacing.sm,
+                                  AppSpacing.lg,
+                                  AppSpacing.xxl,
+                                ),
+                                itemCount: items.length,
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: cols,
+                                      crossAxisSpacing: AppSpacing.md - 2,
+                                      mainAxisSpacing: AppSpacing.md - 2,
+                                      childAspectRatio: 0.72,
+                                    ),
+                                itemBuilder: (context, index) {
+                                  final product = items[index];
+                                  final title = product.localizedName(langCode);
+                                  final prodHeroTag = isLoading
+                                      ? null
+                                      : AppHeroTags.categoryProduct(
+                                          widget.categoryKey,
+                                          product.id,
+                                        );
+                                  return _CategoryProductCard(
+                                    product: product,
+                                    langCode: langCode,
+                                    heroTag: prodHeroTag,
+                                    onTap: isLoading
+                                        ? null
+                                        : () {
+                                            unawaited(
+                                              context.push(
+                                                AppRoutes.productDetailsPath(
+                                                  product.id,
+                                                ),
+                                                extra: ProductHeroArgs(
+                                                  heroTag: prodHeroTag!,
+                                                  previewImageAsset:
+                                                      product.imageAsset,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                    onAddToCart: () async {
+                                      final ok = await context
+                                          .read<CategoryProductsCubit>()
+                                          .addToCart(product);
+                                      if (ok && context.mounted) {
+                                        AppFeedback.showSuccess(
+                                          context,
+                                          l10n.homeAddedToCart(title),
+                                        );
+                                      }
+                                    },
+                                    onToggleWishlist: () async {
+                                      final isNowWished = await context
+                                          .read<CategoryProductsCubit>()
+                                          .toggleWishlist(product);
+                                      if (isNowWished != null &&
+                                          context.mounted) {
+                                        AppFeedback.showInfo(
+                                          context,
+                                          isNowWished
+                                              ? l10n.wishlistAddedFeedback(
+                                                  title,
+                                                )
+                                              : l10n.wishlistRemovedFeedback(
+                                                  title,
+                                                ),
+                                        );
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
                             ),
                           );
-                        }
-
-                        return LayoutBuilder(
-                          builder: (context, constraints) {
-                            final width = constraints.maxWidth;
-                            final cols = AppBreakpoints.isDesktop(width)
-                                ? 4
-                                : AppBreakpoints.isTablet(width)
-                                ? 3
-                                : 2;
-                            return RefreshIndicator(
-                              onRefresh: () => context
-                                  .read<CategoryProductsCubit>()
-                                  .loadProducts(widget.categoryKey),
-                              child: AppSkeletonizer(
-                                enabled: isLoading,
-                                child: GridView.builder(
-                                  physics: isLoading
-                                      ? const NeverScrollableScrollPhysics()
-                                      : const AlwaysScrollableScrollPhysics(),
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.lg,
-                                    AppSpacing.sm,
-                                    AppSpacing.lg,
-                                    AppSpacing.xxl,
-                                  ),
-                                  itemCount: items.length,
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: cols,
-                                        crossAxisSpacing: AppSpacing.md - 2,
-                                        mainAxisSpacing: AppSpacing.md - 2,
-                                        childAspectRatio: 0.72,
-                                      ),
-                                  itemBuilder: (context, index) {
-                                    final product = items[index];
-                                    final title = product.localizedName(
-                                      langCode,
-                                    );
-                                    final prodHeroTag = isLoading
-                                        ? null
-                                        : AppHeroTags.categoryProduct(
-                                            widget.categoryKey,
-                                            product.id,
-                                          );
-                                    return _CategoryProductCard(
-                                      product: product,
-                                      langCode: langCode,
-                                      heroTag: prodHeroTag,
-                                      onTap: isLoading
-                                          ? null
-                                          : () {
-                                              unawaited(
-                                                context.push(
-                                                  AppRoutes.productDetailsPath(
-                                                    product.id,
-                                                  ),
-                                                  extra: ProductHeroArgs(
-                                                    heroTag: prodHeroTag!,
-                                                    previewImageAsset:
-                                                        product.imageAsset,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                      onAddToCart: () async {
-                                        final ok = await context
-                                            .read<CategoryProductsCubit>()
-                                            .addToCart(product);
-                                        if (ok && context.mounted) {
-                                          AppFeedback.showSuccess(
-                                            context,
-                                            l10n.homeAddedToCart(title),
-                                          );
-                                        }
-                                      },
-                                      onToggleWishlist: () async {
-                                        final isNowWished = await context
-                                            .read<CategoryProductsCubit>()
-                                            .toggleWishlist(product);
-                                        if (isNowWished != null &&
-                                            context.mounted) {
-                                          AppFeedback.showInfo(
-                                            context,
-                                            isNowWished
-                                                ? l10n.wishlistAddedFeedback(
-                                                    title,
-                                                  )
-                                                : l10n.wishlistRemovedFeedback(
-                                                    title,
-                                                  ),
-                                          );
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-              ),
-            ],
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

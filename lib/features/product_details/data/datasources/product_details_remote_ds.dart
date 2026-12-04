@@ -59,9 +59,9 @@ class ProductDetailsRemoteDataSourceImpl
   @override
   Future<bool> toggleWishlist(ProductDetail product) async {
     final categoryFilter = switch (product.categoryKey) {
-      'cheese' => 'cheese',
-      'savings' => 'offers',
-      _ => product.discountAmount != null ? 'offers' : 'milkCream',
+      'artisanCheese' || 'cheese' => 'cheese',
+      'valueBoxes' || 'savings' => 'offers',
+      _ => product.discountAmount != null ? 'offers' : 'milkAndCream',
     };
     final response = await _apiClient.post<Map<String, dynamic>>(
       ApiEndpoints.wishlistToggle,
@@ -82,7 +82,7 @@ class ProductDetailsRemoteDataSourceImpl
       },
     );
     final data = response.data?['data'] as Map<String, dynamic>?;
-    return data?['wishlisted'] as bool? ?? !product.isWishlisted;
+    return (data?['is_wishlisted'] as bool?) ?? !product.isWishlisted;
   }
 
   ProductDetail _fromJson(Map<String, dynamic> json) {

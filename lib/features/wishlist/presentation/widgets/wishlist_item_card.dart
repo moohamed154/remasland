@@ -80,8 +80,10 @@ class WishlistItemCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
 
-    final title = localizedTitle(item.key, l10n);
-    final subtitle = localizedSubtitle(item.key, l10n);
+    final lang = Localizations.localeOf(context).languageCode;
+    final title = item.customName(lang) ?? localizedTitle(item.key, l10n);
+    final subtitle =
+        item.customSubtitle(lang) ?? localizedSubtitle(item.key, l10n);
     final (highlightText, highlightIcon) = localizedHighlight(item.key, l10n);
 
     final (stockLabel, stockColor) = switch (item.stockTag) {

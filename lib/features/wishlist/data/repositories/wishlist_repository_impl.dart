@@ -89,15 +89,26 @@ class WishlistRepositoryImpl implements WishlistRepository {
     final stockKey = (json['stock_tag'] ?? 'inStock') as String;
     final overlayKey = (json['overlay_badge'] ?? 'none') as String;
 
+    final resolvedKey = switch (productKey) {
+      'baramiliCheese' ||
+      'naturalFeta' ||
+      'premiumFeta' => WishlistProductKey.baramiliCheese,
+      'pasteurizedMilk' ||
+      'fullCreamMilk' => WishlistProductKey.pasteurizedMilk,
+      'baladiGhee' ||
+      'baladiButter' ||
+      'farmButter' => WishlistProductKey.baladiGhee,
+      'naturalYogurt' => WishlistProductKey.naturalYogurt,
+      'baladiCream' => WishlistProductKey.baladiCream,
+      _ => WishlistProductKey.pasteurizedMilk,
+    };
+
     return WishlistItem(
       id: (json['id'] ?? '').toString(),
-      key: WishlistProductKey.values.firstWhere(
-        (e) => e.name == productKey,
-        orElse: () => WishlistProductKey.baramiliCheese,
-      ),
+      key: resolvedKey,
       category: WishlistFilter.values.firstWhere(
         (e) => e.name == categoryKey,
-        orElse: () => WishlistFilter.cheese,
+        orElse: () => WishlistFilter.milkAndCream,
       ),
       price: (json['price'] as num?)?.toInt() ?? 0,
       oldPrice: (json['old_price'] as num?)?.toInt(),
@@ -115,6 +126,10 @@ class WishlistRepositoryImpl implements WishlistRepository {
       imageAsset:
           AppAssets.resolveKey(json['image_key'] as String?) ??
           AppAssets.prodBaramiliCheese,
+      nameEn: json['name_en'] as String?,
+      nameAr: json['name_ar'] as String?,
+      subtitleEn: json['subtitle_en'] as String?,
+      subtitleAr: json['subtitle_ar'] as String?,
     );
   }
 }

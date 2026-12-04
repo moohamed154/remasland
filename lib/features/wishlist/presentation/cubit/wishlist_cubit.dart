@@ -22,10 +22,11 @@ class WishlistCubit extends Cubit<WishlistState> {
   CancelToken? _cancelToken;
 
   Future<void> loadWishlist() async {
-    if (state.status == WishlistStatus.loading) return;
-
+    _cancelToken?.cancel('Reloading wishlist');
     _cancelToken = CancelToken();
-    emit(state.copyWith(status: WishlistStatus.loading, clearFailure: true));
+    if (state.items.isEmpty) {
+      emit(state.copyWith(status: WishlistStatus.loading, clearFailure: true));
+    }
 
     final result = await _repository.fetchWishlist(cancelToken: _cancelToken);
     if (isClosed) return;
