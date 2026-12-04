@@ -50,3 +50,5 @@ app.*.map.json
 # Environment secrets (commit .env.example.json only)
 .env.*.json
 !.env.example.json
+
+android/.kotlin/
