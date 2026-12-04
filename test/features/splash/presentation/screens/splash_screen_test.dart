@@ -7,6 +7,7 @@ import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
 import 'package:remas_land/core/theme/app_theme.dart';
+import 'package:remas_land/core/widgets/remas_land_logo.dart';
 import 'package:remas_land/features/splash/presentation/screens/splash_screen.dart';
 import 'package:remas_land/l10n/generated/app_localizations.dart';
 
@@ -63,7 +64,7 @@ void main() {
         ),
       );
 
-      expect(find.text('ريماس لاند'), findsOneWidget);
+      expect(find.byType(RemasLandLogo), findsOneWidget);
       expect(find.text('متتنسيش'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 250));
