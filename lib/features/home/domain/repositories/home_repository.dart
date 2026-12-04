@@ -6,4 +6,8 @@ abstract interface class HomeRepository {
   Future<Result<List<HomeProduct>>> fetchFeaturedProducts({
     Object? cancelToken,
   });
+
+  Future<Result<int>> addProductToCart(HomeProduct product);
+
+  Future<Result<bool>> toggleProductWishlist(HomeProduct product);
 }

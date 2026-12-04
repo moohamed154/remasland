@@ -14,6 +14,8 @@ class HomeProduct extends Equatable {
     required this.emoji,
     this.discountAmount,
     this.imageAsset,
+    this.imageKey,
+    this.isWishlisted = false,
   });
 
   final String id;
@@ -23,6 +25,22 @@ class HomeProduct extends Equatable {
   final String emoji;
   final int? discountAmount;
   final String? imageAsset;
+  final String? imageKey;
+  final bool isWishlisted;
+
+  HomeProduct copyWith({bool? isWishlisted}) {
+    return HomeProduct(
+      id: id,
+      key: key,
+      price: price,
+      badgeType: badgeType,
+      emoji: emoji,
+      discountAmount: discountAmount,
+      imageAsset: imageAsset,
+      imageKey: imageKey,
+      isWishlisted: isWishlisted ?? this.isWishlisted,
+    );
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -33,5 +51,7 @@ class HomeProduct extends Equatable {
     emoji,
     discountAmount,
     imageAsset,
+    imageKey,
+    isWishlisted,
   ];
 }

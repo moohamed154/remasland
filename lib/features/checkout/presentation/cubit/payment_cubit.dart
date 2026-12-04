@@ -1,16 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
+import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/payment_state.dart';
 
 class PaymentCubit extends Cubit<PaymentState> {
-  PaymentCubit({required this._repository, required this._cartBadgeCubit})
-    : super(const PaymentState());
+  PaymentCubit({
+    required this._repository,
+    required this._cartBadgeCubit,
+    this._catalogSyncCubit,
+  }) : super(const PaymentState());
 
   final CheckoutRepository _repository;
   final CartBadgeCubit _cartBadgeCubit;
+  final CatalogSyncCubit? _catalogSyncCubit;
   CancelToken? _cancelToken;
 
   Future<void> loadCheckout() async {
@@ -110,6 +115,7 @@ class PaymentCubit extends Cubit<PaymentState> {
     result.when(
       success: (order) {
         _cartBadgeCubit.setCount(0);
+        _catalogSyncCubit?.notifyAllChanged();
         emit(
           state.copyWith(
             status: PaymentStatus.success,

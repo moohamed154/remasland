@@ -1,6 +1,7 @@
 import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/network/api_client.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
+import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/data/datasources/auth_remote_ds.dart';
 import 'package:remas_land/features/auth/data/repositories/auth_repository_impl.dart';
@@ -12,6 +13,7 @@ import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/categories/data/repositories/categories_repository_impl.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
 import 'package:remas_land/features/checkout/data/datasources/checkout_remote_ds.dart';
 import 'package:remas_land/features/checkout/data/repositories/checkout_repository_impl.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
@@ -48,13 +50,26 @@ void registerFeatureDependencies() {
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(sl<ApiClient>()),
     )
-    ..registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()))
-    // Categories
+    ..registerFactory<HomeCubit>(
+      () => HomeCubit(
+        sl<HomeRepository>(),
+        cartBadgeCubit: sl<CartBadgeCubit>(),
+        catalogSyncCubit: sl<CatalogSyncCubit>(),
+      ),
+    )
+    // Categories & Category Products
     ..registerLazySingleton<CategoriesRepository>(
       () => CategoriesRepositoryImpl(sl<ApiClient>()),
     )
     ..registerFactory<CategoriesCubit>(
       () => CategoriesCubit(sl<CategoriesRepository>()),
+    )
+    ..registerFactory<CategoryProductsCubit>(
+      () => CategoryProductsCubit(
+        repository: sl<CategoriesRepository>(),
+        cartBadgeCubit: sl<CartBadgeCubit>(),
+        catalogSyncCubit: sl<CatalogSyncCubit>(),
+      ),
     )
     // Cart
     ..registerLazySingleton<CartRepository>(
@@ -74,6 +89,7 @@ void registerFeatureDependencies() {
       () => WishlistCubit(
         repository: sl<WishlistRepository>(),
         cartBadgeCubit: sl<CartBadgeCubit>(),
+        catalogSyncCubit: sl<CatalogSyncCubit>(),
       ),
     )
     // Checkout & Order Confirmation
@@ -87,6 +103,7 @@ void registerFeatureDependencies() {
       () => PaymentCubit(
         repository: sl<CheckoutRepository>(),
         cartBadgeCubit: sl<CartBadgeCubit>(),
+        catalogSyncCubit: sl<CatalogSyncCubit>(),
       ),
     )
     ..registerFactory<OrderSuccessCubit>(
@@ -103,6 +120,7 @@ void registerFeatureDependencies() {
       () => ProfileCubit(
         repository: sl<ProfileRepository>(),
         sessionCubit: sl<SessionCubit>(),
+        cartBadgeCubit: sl<CartBadgeCubit>(),
       ),
     );
 }

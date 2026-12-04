@@ -30,9 +30,67 @@ class HomeRepositoryImpl implements HomeRepository {
     });
   }
 
+  @override
+  Future<Result<int>> addProductToCart(HomeProduct product) {
+    return safeApiCall<int>(() async {
+      final (cartProductKey, sectionKey) = switch (product.key) {
+        HomeProductKey.fullCreamMilk => ('fullCreamMilk', 'milk'),
+        HomeProductKey.premiumFeta => ('naturalFeta', 'cheese'),
+        HomeProductKey.farmButter => ('baladiButter', 'butter'),
+        HomeProductKey.baladiCream => ('baladiCream', 'butter'),
+      };
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        ApiEndpoints.cartItems,
+        data: <String, dynamic>{
+          'id': product.id,
+          'product_key': cartProductKey,
+          'section_key': sectionKey,
+          'unit_price': product.price,
+          'quantity': 1,
+          'badge_type': product.badgeType.name,
+          'image_key': product.imageKey ?? 'catFreshMilk',
+        },
+      );
+      final meta = response.data?['meta'] as Map<String, dynamic>?;
+      return (meta?['total_units'] as num?)?.toInt() ?? 1;
+    });
+  }
+
+  @override
+  Future<Result<bool>> toggleProductWishlist(HomeProduct product) {
+    return safeApiCall<bool>(() async {
+      final (wishProductKey, categoryFilter) = switch (product.key) {
+        HomeProductKey.fullCreamMilk => ('pasteurizedMilk', 'milkAndCream'),
+        HomeProductKey.premiumFeta => ('baramiliCheese', 'cheese'),
+        HomeProductKey.farmButter => ('baladiGhee', 'cheese'),
+        HomeProductKey.baladiCream => ('baladiCream', 'milkAndCream'),
+      };
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        ApiEndpoints.wishlistToggle,
+        data: <String, dynamic>{
+          'id': product.id,
+          'product_key': wishProductKey,
+          'category_filter': categoryFilter,
+          'price': product.price,
+          'discount_amount': product.discountAmount,
+          'rating': 4.9,
+          'review_count': 120,
+          'stock_tag': 'inStock',
+          'overlay_badge': product.discountAmount != null
+              ? 'discount'
+              : 'freshToday',
+          'image_key': product.imageKey ?? 'catFreshMilk',
+        },
+      );
+      final data = response.data?['data'] as Map<String, dynamic>?;
+      return (data?['is_wishlisted'] as bool?) ?? false;
+    });
+  }
+
   HomeProduct _fromJson(Map<String, dynamic> json) {
     final keyStr = (json['key'] ?? '') as String;
     final badgeStr = (json['badge_type'] ?? 'fresh') as String;
+    final imageKey = json['image_key'] as String?;
 
     return HomeProduct(
       id: (json['id'] ?? '').toString(),
@@ -47,7 +105,9 @@ class HomeRepositoryImpl implements HomeRepository {
       ),
       discountAmount: (json['discount_amount'] as num?)?.toInt(),
       emoji: (json['emoji'] ?? '🥛') as String,
-      imageAsset: AppAssets.resolveKey(json['image_key'] as String?),
+      imageKey: imageKey,
+      imageAsset: AppAssets.resolveKey(imageKey),
+      isWishlisted: (json['is_wishlisted'] as bool?) ?? false,
     );
   }
 }

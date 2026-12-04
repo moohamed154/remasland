@@ -399,5 +399,25 @@
   "profileCancel": "Cancel",
   "profileNoOrdersYet": "You haven't placed any orders yet.",
   "profileSavedCardsTitle": "Saved Payment Methods",
-  "profileSupportPhone": "Hotline: 19842 • Daily 8 AM – 12 AM"
+  "profileSupportPhone": "Hotline: 19842 • Daily 8 AM – 12 AM",
+  "wishlistAddedFeedback": "Added \"{productName}\" to wishlist",
+  "@wishlistAddedFeedback": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "wishlistRemovedFeedback": "Removed \"{productName}\" from wishlist",
+  "@wishlistRemovedFeedback": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryAllProductsTitle": "All Dairy Products",
+  "categoryOffersTitle": "Weekly Offers",
+  "categorySearchProductsHint": "Search products in this category...",
+  "categoryToggleWishlist": "Toggle wishlist"
 }

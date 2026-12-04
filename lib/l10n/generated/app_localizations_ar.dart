@@ -882,4 +882,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileSupportPhone => 'الخط الساخن: 19842 • يومياً 8 ص – 12 ص';
+
+  @override
+  String wishlistAddedFeedback(String productName) {
+    return 'تمت إضافة \"$productName\" للمفضلة';
+  }
+
+  @override
+  String wishlistRemovedFeedback(String productName) {
+    return 'تمت إزالة \"$productName\" من المفضلة';
+  }
+
+  @override
+  String get categoryAllProductsTitle => 'كل منتجات الألبان';
+
+  @override
+  String get categoryOffersTitle => 'عروض الأسبوع';
+
+  @override
+  String get categorySearchProductsHint => 'ابحث داخل هذا القسم...';
+
+  @override
+  String get categoryToggleWishlist => 'إضافة أو إزالة من المفضلة';
 }

@@ -4,11 +4,14 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String home = '/';
   static const String categories = '/categories';
+  static const String categoryProducts = '/categories/:categoryKey';
   static const String cart = '/cart';
   static const String wishlist = '/wishlist';
   static const String profile = '/profile';
   static const String payment = '/payment';
   static const String orderSuccess = '/order-success/:orderId';
 
+  static String categoryProductsPath(String categoryKey) =>
+      '/categories/$categoryKey';
   static String orderSuccessPath(String orderId) => '/order-success/$orderId';
 }

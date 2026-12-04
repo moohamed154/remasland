@@ -12,7 +12,9 @@ import 'package:remas_land/features/auth/presentation/screens/login_screen.dart'
 import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/cart/presentation/screens/cart_screen.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
 import 'package:remas_land/features/categories/presentation/screens/categories_screen.dart';
+import 'package:remas_land/features/categories/presentation/screens/category_products_screen.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/order_success_cubit.dart';
@@ -62,6 +64,20 @@ GoRouter createAppRouter(
           create: (_) => sl<LoginCubit>(),
           child: const LoginScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.categoryProducts,
+        builder: (context, state) {
+          final categoryKey = state.pathParameters['categoryKey'] ?? 'all';
+          return BlocProvider<CategoryProductsCubit>(
+            create: (_) {
+              final cubit = sl<CategoryProductsCubit>();
+              unawaited(cubit.loadProducts(categoryKey));
+              return cubit;
+            },
+            child: CategoryProductsScreen(categoryKey: categoryKey),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.payment,

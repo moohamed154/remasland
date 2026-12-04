@@ -1,15 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit({required this._repository, required this._sessionCubit})
-    : super(const ProfileState());
+  ProfileCubit({
+    required this._repository,
+    required this._sessionCubit,
+    this._cartBadgeCubit,
+  }) : super(const ProfileState());
 
   final ProfileRepository _repository;
   final SessionCubit _sessionCubit;
+  final CartBadgeCubit? _cartBadgeCubit;
   CancelToken? _cancelToken;
 
   Future<void> loadProfile() async {
@@ -95,16 +100,24 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(state.copyWith(isSigningOut: true, clearFailure: true));
 
     // Best-effort server token revocation; always clear local session even offline.
-    await _repository.logout();
-    await _sessionCubit.logout();
+    try {
+      await _repository.logout();
+    } finally {
+      _cartBadgeCubit?.setCount(0);
+      await _sessionCubit.logout();
+    }
   }
 
   Future<void> deleteAccount() async {
     if (state.isSigningOut) return;
     emit(state.copyWith(isSigningOut: true, clearFailure: true));
 
-    await _repository.deleteAccount();
-    await _sessionCubit.logout();
+    try {
+      await _repository.deleteAccount();
+    } finally {
+      _cartBadgeCubit?.setCount(0);
+      await _sessionCubit.logout();
+    }
   }
 
   @override

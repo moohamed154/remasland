@@ -1741,6 +1741,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hotline: 19842 • Daily 8 AM – 12 AM'**
   String get profileSupportPhone;
+
+  /// No description provided for @wishlistAddedFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Added \"{productName}\" to wishlist'**
+  String wishlistAddedFeedback(String productName);
+
+  /// No description provided for @wishlistRemovedFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed \"{productName}\" from wishlist'**
+  String wishlistRemovedFeedback(String productName);
+
+  /// No description provided for @categoryAllProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All Dairy Products'**
+  String get categoryAllProductsTitle;
+
+  /// No description provided for @categoryOffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Offers'**
+  String get categoryOffersTitle;
+
+  /// No description provided for @categorySearchProductsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products in this category...'**
+  String get categorySearchProductsHint;
+
+  /// No description provided for @categoryToggleWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle wishlist'**
+  String get categoryToggleWishlist;
 }
 
 class _AppLocalizationsDelegate

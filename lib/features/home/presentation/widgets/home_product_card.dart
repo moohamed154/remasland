@@ -10,11 +10,13 @@ class HomeProductCard extends StatelessWidget {
   const HomeProductCard({
     required this.product,
     required this.onAddToCart,
+    this.onToggleWishlist,
     super.key,
   });
 
   final HomeProduct product;
   final VoidCallback onAddToCart;
+  final VoidCallback? onToggleWishlist;
 
   static String localizedTitle(HomeProductKey key, AppLocalizations l10n) {
     return switch (key) {
@@ -109,6 +111,35 @@ class HomeProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (onToggleWishlist != null)
+                  PositionedDirectional(
+                    top: 2,
+                    end: 2,
+                    child: Semantics(
+                      button: true,
+                      label: l10n.categoryToggleWishlist,
+                      child: Material(
+                        color: colorScheme.surface.withValues(alpha: 0.9),
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: onToggleWishlist,
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Icon(
+                              product.isWishlisted
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              size: 17,
+                              color: product.isWishlisted
+                                  ? appColors.badgeDiscount
+                                  : appColors.textMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

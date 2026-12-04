@@ -7,5 +7,7 @@ abstract interface class WishlistRepository {
 
   Future<Result<List<WishlistItem>>> removeItem(String itemId);
 
+  Future<Result<int>> addItemToCart(WishlistItem item);
+
   Future<Result<int>> moveAllToCart();
 }

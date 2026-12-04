@@ -7,7 +7,7 @@ import 'package:remas_land/core/network/safe_api_call.dart';
 import 'package:remas_land/features/wishlist/domain/entities/wishlist_item.dart';
 import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
 
-/// Concrete [WishlistRepository] synced with the live Express + SQLite Wishlist API.
+/// Concrete [WishlistRepository] synced with the live Express + Turso Wishlist API.
 class WishlistRepositoryImpl implements WishlistRepository {
   const WishlistRepositoryImpl(this._apiClient);
 
@@ -31,6 +31,36 @@ class WishlistRepositoryImpl implements WishlistRepository {
         ApiEndpoints.wishlistItem(itemId),
       );
       return _parseList(response.data);
+    });
+  }
+
+  @override
+  Future<Result<int>> addItemToCart(WishlistItem item) {
+    return safeApiCall<int>(() async {
+      final section = item.category == WishlistFilter.cheese
+          ? 'cheese'
+          : 'milk';
+      final imageKey = switch (item.key) {
+        WishlistProductKey.baramiliCheese => 'prodBaramiliCheese',
+        WishlistProductKey.pasteurizedMilk => 'prodPasteurizedMilk',
+        WishlistProductKey.baladiGhee => 'prodBaladiGhee',
+        WishlistProductKey.naturalYogurt => 'prodNaturalYogurt',
+        WishlistProductKey.baladiCream => 'prodBaladiCream',
+      };
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        ApiEndpoints.cartItems,
+        data: <String, dynamic>{
+          'id': 'from_${item.id}',
+          'product_key': item.key.name,
+          'section_key': section,
+          'unit_price': item.price,
+          'quantity': 1,
+          'badge_type': item.discountAmount != null ? 'discount' : 'fresh',
+          'image_key': imageKey,
+        },
+      );
+      final meta = response.data?['meta'] as Map<String, dynamic>?;
+      return (meta?['total_units'] as num?)?.toInt() ?? 1;
     });
   }
 

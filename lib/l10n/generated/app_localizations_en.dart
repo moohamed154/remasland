@@ -889,4 +889,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSupportPhone => 'Hotline: 19842 • Daily 8 AM – 12 AM';
+
+  @override
+  String wishlistAddedFeedback(String productName) {
+    return 'Added \"$productName\" to wishlist';
+  }
+
+  @override
+  String wishlistRemovedFeedback(String productName) {
+    return 'Removed \"$productName\" from wishlist';
+  }
+
+  @override
+  String get categoryAllProductsTitle => 'All Dairy Products';
+
+  @override
+  String get categoryOffersTitle => 'Weekly Offers';
+
+  @override
+  String get categorySearchProductsHint =>
+      'Search products in this category...';
+
+  @override
+  String get categoryToggleWishlist => 'Toggle wishlist';
 }

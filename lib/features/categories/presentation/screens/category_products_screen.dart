@@ -1,0 +1,517 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/errors/failure_l10n.dart';
+import 'package:remas_land/core/extensions/context_extensions.dart';
+import 'package:remas_land/core/responsive/breakpoints.dart';
+import 'package:remas_land/core/responsive/responsive_center.dart';
+import 'package:remas_land/core/theme/tokens/app_radius.dart';
+import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/features/categories/domain/entities/category_product.dart';
+import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
+import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
+import 'package:remas_land/features/categories/presentation/widgets/category_card.dart';
+import 'package:remas_land/l10n/generated/app_localizations.dart';
+
+/// Displays live dairy products for any selected category (`freshMilk`, `artisanCheese`,
+/// `yogurtRayeb`, `creamButter`, `juicesCocktails`, `valueBoxes`, `offers`, or `all`).
+class CategoryProductsScreen extends StatefulWidget {
+  const CategoryProductsScreen({required this.categoryKey, super.key});
+
+  final String categoryKey;
+
+  @override
+  State<CategoryProductsScreen> createState() => _CategoryProductsScreenState();
+}
+
+class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String _resolveTitle(AppLocalizations l10n) {
+    if (widget.categoryKey == 'all') return l10n.categoryAllProductsTitle;
+    if (widget.categoryKey == 'offers') return l10n.categoryOffersTitle;
+    for (final key in DairyCategoryKey.values) {
+      if (key.name == widget.categoryKey) {
+        return CategoryCard.localizedTitle(key, l10n);
+      }
+    }
+    return l10n.categoryAllProductsTitle;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
+    final langCode = Localizations.localeOf(context).languageCode;
+
+    return Scaffold(
+      body: SafeArea(
+        child: ResponsiveCenter(
+          child: Column(
+            children: <Widget>[
+              // Top Bar
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  border: Border(
+                    bottom: BorderSide(color: appColors.cardBorder),
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: IconButton(
+                        onPressed: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go(AppRoutes.categories);
+                          }
+                        },
+                        style: IconButton.styleFrom(
+                          backgroundColor: appColors.tileSurfaceAlt,
+                        ),
+                        icon: Icon(
+                          Icons.arrow_back_rounded,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        _resolveTitle(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: IconButton(
+                        onPressed: () => context.go(AppRoutes.cart),
+                        icon: Icon(
+                          Icons.shopping_cart_outlined,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Search Bar
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (q) => context
+                      .read<CategoryProductsCubit>()
+                      .updateSearchQuery(q),
+                  decoration: InputDecoration(
+                    hintText: l10n.categorySearchProductsHint,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: BlocConsumer<CategoryProductsCubit, CategoryProductsState>(
+                  listenWhen: (prev, curr) => prev.failure != curr.failure,
+                  listener: (context, state) {
+                    final err = state.failure;
+                    if (err != null) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(err.toLocalizedMessage(l10n)),
+                            backgroundColor: colorScheme.error,
+                          ),
+                        );
+                    }
+                  },
+                  builder: (context, state) {
+                    if (state.status == CategoryProductsStatus.initial ||
+                        state.status == CategoryProductsStatus.loading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (state.status == CategoryProductsStatus.failure &&
+                        state.products.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                state.failure?.toLocalizedMessage(l10n) ??
+                                    l10n.errorUnknown,
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              FilledButton(
+                                onPressed: () => context
+                                    .read<CategoryProductsCubit>()
+                                    .loadProducts(widget.categoryKey),
+                                child: Text(l10n.commonRetry),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    final query = state.searchQuery.toLowerCase();
+                    final items = query.isEmpty
+                        ? state.products
+                        : state.products
+                              .where(
+                                (p) =>
+                                    p.nameEn.toLowerCase().contains(query) ||
+                                    p.nameAr.toLowerCase().contains(query) ||
+                                    p.subtitleEn.toLowerCase().contains(
+                                      query,
+                                    ) ||
+                                    p.subtitleAr.toLowerCase().contains(query),
+                              )
+                              .toList(growable: false);
+
+                    if (items.isEmpty) {
+                      return Center(
+                        child: Text(
+                          l10n.categoriesEmptySearch,
+                          style: TextStyle(color: appColors.textSecondary),
+                        ),
+                      );
+                    }
+
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        final cols = AppBreakpoints.isDesktop(width)
+                            ? 4
+                            : AppBreakpoints.isTablet(width)
+                            ? 3
+                            : 2;
+                        return RefreshIndicator(
+                          onRefresh: () => context
+                              .read<CategoryProductsCubit>()
+                              .loadProducts(widget.categoryKey),
+                          child: GridView.builder(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                              AppSpacing.lg,
+                              AppSpacing.xxl,
+                            ),
+                            itemCount: items.length,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: cols,
+                                  crossAxisSpacing: AppSpacing.md - 2,
+                                  mainAxisSpacing: AppSpacing.md - 2,
+                                  childAspectRatio: 0.72,
+                                ),
+                            itemBuilder: (context, index) {
+                              final product = items[index];
+                              final title = product.localizedName(langCode);
+                              return _CategoryProductCard(
+                                product: product,
+                                langCode: langCode,
+                                onAddToCart: () async {
+                                  final ok = await context
+                                      .read<CategoryProductsCubit>()
+                                      .addToCart(product);
+                                  if (ok && context.mounted) {
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            l10n.homeAddedToCart(title),
+                                          ),
+                                          duration: const Duration(seconds: 2),
+                                        ),
+                                      );
+                                  }
+                                },
+                                onToggleWishlist: () async {
+                                  final isNowWished = await context
+                                      .read<CategoryProductsCubit>()
+                                      .toggleWishlist(product);
+                                  if (isNowWished != null && context.mounted) {
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            isNowWished
+                                                ? l10n.wishlistAddedFeedback(
+                                                    title,
+                                                  )
+                                                : l10n.wishlistRemovedFeedback(
+                                                    title,
+                                                  ),
+                                          ),
+                                          duration: const Duration(seconds: 2),
+                                        ),
+                                      );
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryProductCard extends StatelessWidget {
+  const _CategoryProductCard({
+    required this.product,
+    required this.langCode,
+    required this.onAddToCart,
+    required this.onToggleWishlist,
+  });
+
+  final CategoryProduct product;
+  final String langCode;
+  final VoidCallback onAddToCart;
+  final VoidCallback onToggleWishlist;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
+    final title = product.localizedName(langCode);
+    final subtitle = product.localizedSubtitle(langCode);
+
+    final (badgeLabel, badgeColor) = switch (product.badgeType) {
+      'discount' => (
+        l10n.badgeSaveAmount(product.discountAmount ?? 10),
+        appColors.badgeDiscount,
+      ),
+      'baladi' => (l10n.badgeBaladi, appColors.badgeBaladi),
+      _ => (l10n.badgeFresh, appColors.badgeFresh),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: AppRadius.lgBorder,
+        border: Border.all(color: appColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: Stack(
+              children: <Widget>[
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: appColors.tileSurface,
+                    borderRadius: AppRadius.mdBorder,
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(
+                    product.imageAsset,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.cover,
+                    cacheWidth: 320,
+                    semanticLabel: title,
+                  ),
+                ),
+                PositionedDirectional(
+                  top: 6,
+                  start: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeColor,
+                      borderRadius: AppRadius.pillBorder,
+                    ),
+                    child: Text(
+                      badgeLabel,
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: appColors.onBanner,
+                      ),
+                    ),
+                  ),
+                ),
+                PositionedDirectional(
+                  top: 2,
+                  end: 2,
+                  child: Semantics(
+                    button: true,
+                    label: l10n.categoryToggleWishlist,
+                    child: Material(
+                      color: colorScheme.surface.withValues(alpha: 0.9),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: onToggleWishlist,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Icon(
+                            product.isWishlisted
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 18,
+                            color: product.isWishlisted
+                                ? appColors.badgeDiscount
+                                : appColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10.5, color: appColors.textMuted),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: <Widget>[
+              Icon(Icons.star_rounded, size: 13, color: appColors.warning),
+              const SizedBox(width: 2),
+              Text(
+                product.rating.toStringAsFixed(1),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(
+                  '(${product.reviewCount})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 10, color: appColors.textMuted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs + 2),
+          Divider(height: 1, color: appColors.cardBorder),
+          const SizedBox(height: AppSpacing.xs + 2),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (product.oldPrice != null)
+                      Text(
+                        '${product.oldPrice} ${l10n.commonCurrency}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: appColors.textMuted,
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                    Text(
+                      '${product.price} ${l10n.commonCurrency}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              Material(
+                color: colorScheme.primary,
+                borderRadius: AppRadius.smBorder,
+                child: InkWell(
+                  onTap: onAddToCart,
+                  borderRadius: AppRadius.smBorder,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm + 2,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      l10n.commonAdd,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

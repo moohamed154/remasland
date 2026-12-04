@@ -4,10 +4,11 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/network/api_client.dart';
 import 'package:remas_land/core/network/api_result.dart';
 import 'package:remas_land/core/network/safe_api_call.dart';
+import 'package:remas_land/features/categories/domain/entities/category_product.dart';
 import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 
-/// Concrete [CategoriesRepository] fetching dairy categories from the live API.
+/// Concrete [CategoriesRepository] fetching dairy categories & products from the live API.
 class CategoriesRepositoryImpl implements CategoriesRepository {
   const CategoriesRepositoryImpl(this._apiClient);
 
@@ -28,6 +29,73 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     });
   }
 
+  @override
+  Future<Result<List<CategoryProduct>>> fetchProductsByCategory(
+    String categoryKey, {
+    Object? cancelToken,
+  }) {
+    return safeApiCall<List<CategoryProduct>>(() async {
+      final response = await _apiClient.get<Map<String, dynamic>>(
+        ApiEndpoints.categoryProducts(categoryKey),
+        cancelToken: cancelToken is CancelToken ? cancelToken : null,
+      );
+      final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
+      return rawList
+          .whereType<Map<String, dynamic>>()
+          .map(_productFromJson)
+          .toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<int>> addProductToCart(CategoryProduct product) {
+    return safeApiCall<int>(() async {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        ApiEndpoints.cartItems,
+        data: <String, dynamic>{
+          'id': product.id,
+          'product_key': product.productKey,
+          'section_key': product.sectionKey,
+          'unit_price': product.price,
+          'quantity': 1,
+          'badge_type': product.badgeType,
+          'image_key': product.imageKey,
+        },
+      );
+      final meta = response.data?['meta'] as Map<String, dynamic>?;
+      return (meta?['total_units'] as num?)?.toInt() ?? 1;
+    });
+  }
+
+  @override
+  Future<Result<bool>> toggleProductWishlist(CategoryProduct product) {
+    return safeApiCall<bool>(() async {
+      final categoryFilter = product.sectionKey == 'cheese'
+          ? 'cheese'
+          : 'milkAndCream';
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        ApiEndpoints.wishlistToggle,
+        data: <String, dynamic>{
+          'id': product.id,
+          'product_key': product.productKey,
+          'category_filter': categoryFilter,
+          'price': product.price,
+          'old_price': product.oldPrice,
+          'discount_amount': product.discountAmount,
+          'rating': product.rating,
+          'review_count': product.reviewCount,
+          'stock_tag': 'inStock',
+          'overlay_badge': product.discountAmount != null
+              ? 'discount'
+              : 'freshToday',
+          'image_key': product.imageKey,
+        },
+      );
+      final data = response.data?['data'] as Map<String, dynamic>?;
+      return (data?['is_wishlisted'] as bool?) ?? false;
+    });
+  }
+
   DairyCategory _fromJson(Map<String, dynamic> json) {
     final keyStr = (json['key'] ?? '') as String;
     return DairyCategory(
@@ -42,6 +110,29 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
           AppAssets.icCatMilkDrop,
       imageAsset: AppAssets.resolveKey(json['image_key'] as String?),
       isBundleOffer: (json['is_bundle_offer'] as bool?) ?? false,
+    );
+  }
+
+  CategoryProduct _productFromJson(Map<String, dynamic> json) {
+    final imageKey = (json['image_key'] ?? 'catFreshMilk').toString();
+    return CategoryProduct(
+      id: (json['id'] ?? '').toString(),
+      categoryKey: (json['category_key'] ?? 'freshMilk').toString(),
+      productKey: (json['product_key'] ?? 'fullCreamMilk').toString(),
+      sectionKey: (json['section_key'] ?? 'milk').toString(),
+      nameEn: (json['name_en'] ?? '').toString(),
+      nameAr: (json['name_ar'] ?? '').toString(),
+      subtitleEn: (json['subtitle_en'] ?? '').toString(),
+      subtitleAr: (json['subtitle_ar'] ?? '').toString(),
+      price: (json['price'] as num?)?.toInt() ?? 0,
+      oldPrice: (json['old_price'] as num?)?.toInt(),
+      discountAmount: (json['discount_amount'] as num?)?.toInt(),
+      badgeType: (json['badge_type'] ?? 'fresh').toString(),
+      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
+      reviewCount: (json['review_count'] as num?)?.toInt() ?? 90,
+      imageKey: imageKey,
+      imageAsset: AppAssets.resolveKey(imageKey) ?? AppAssets.catFreshMilk,
+      isWishlisted: (json['is_wishlisted'] as bool?) ?? false,
     );
   }
 }

@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
@@ -137,7 +141,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                               borderRadius: AppRadius.mdBorder,
                               child: InkWell(
                                 onTap: () {
-                                  // TODO: Show category filter bottom sheet
+                                  unawaited(
+                                    context.push(
+                                      AppRoutes.categoryProductsPath('all'),
+                                    ),
+                                  );
                                 },
                                 borderRadius: AppRadius.mdBorder,
                                 child: SizedBox(
@@ -173,7 +181,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 sliver: SliverToBoxAdapter(
                   child: _SeasonalHeroCard(
                     onTap: () {
-                      // TODO: Open featured offers
+                      unawaited(
+                        context.push(AppRoutes.categoryProductsPath('offers')),
+                      );
                     },
                   ),
                 ),
@@ -298,7 +308,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         return CategoryCard(
                           category: category,
                           onTap: () {
-                            // TODO: Navigate to Category Products list
+                            unawaited(
+                              context.push(
+                                AppRoutes.categoryProductsPath(
+                                  category.key.name,
+                                ),
+                              ),
+                            );
                           },
                         );
                       },

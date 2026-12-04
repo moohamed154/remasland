@@ -10,13 +10,16 @@ abstract final class ApiEndpoints {
   // Home & Catalog
   static const String homeFeatured = '/home/featured';
   static const String categories = '/categories';
+  static String categoryProducts(String key) => '/categories/$key/products';
 
   // Cart
   static const String cart = '/cart';
+  static const String cartItems = '/cart/items';
   static String cartItem(String id) => '/cart/items/$id';
 
   // Wishlist
   static const String wishlist = '/wishlist';
+  static const String wishlistToggle = '/wishlist/toggle';
   static String wishlistItem(String id) => '/wishlist/$id';
   static const String wishlistMoveAllToCart = '/wishlist/move-all-to-cart';
 

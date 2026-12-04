@@ -399,5 +399,25 @@
   "profileCancel": "إلغاء",
   "profileNoOrdersYet": "لم تقم بإجراء أي طلبات بعد.",
   "profileSavedCardsTitle": "طرق الدفع المحفوظة",
-  "profileSupportPhone": "الخط الساخن: 19842 • يومياً 8 ص – 12 ص"
+  "profileSupportPhone": "الخط الساخن: 19842 • يومياً 8 ص – 12 ص",
+  "wishlistAddedFeedback": "تمت إضافة \"{productName}\" للمفضلة",
+  "@wishlistAddedFeedback": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "wishlistRemovedFeedback": "تمت إزالة \"{productName}\" من المفضلة",
+  "@wishlistRemovedFeedback": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryAllProductsTitle": "كل منتجات الألبان",
+  "categoryOffersTitle": "عروض الأسبوع",
+  "categorySearchProductsHint": "ابحث داخل هذا القسم...",
+  "categoryToggleWishlist": "إضافة أو إزالة من المفضلة"
 }

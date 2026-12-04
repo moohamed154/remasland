@@ -9,6 +9,7 @@ import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/network/api_result.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
+import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
@@ -16,9 +17,11 @@ import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
 import 'package:remas_land/features/cart/domain/entities/cart_item.dart';
 import 'package:remas_land/features/cart/domain/repositories/cart_repository.dart';
 import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:remas_land/features/categories/domain/entities/category_product.dart';
 import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.dart';
@@ -99,6 +102,32 @@ void main() {
           key: DairyCategoryKey.freshMilk,
           itemCount: 12,
           iconAsset: AppAssets.icCatMilkDrop,
+          imageAsset: AppAssets.catFreshMilk,
+        ),
+      ]),
+    );
+
+    when(
+      () => categoriesRepo.fetchProductsByCategory(
+        any(),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success<List<CategoryProduct>>(<CategoryProduct>[
+        CategoryProduct(
+          id: 'cp_milk_full',
+          categoryKey: 'freshMilk',
+          productKey: 'fullCreamMilk',
+          sectionKey: 'milk',
+          nameEn: 'Remas Full Cream Milk 1L',
+          nameAr: 'حليب ريماس كامل الدسم 1 لتر',
+          subtitleEn: '100% Natural Pasteurized',
+          subtitleAr: 'طبيعي مبستر 100%',
+          price: 42,
+          badgeType: 'fresh',
+          rating: 4.9,
+          reviewCount: 210,
+          imageKey: 'catFreshMilk',
           imageAsset: AppAssets.catFreshMilk,
         ),
       ]),
@@ -187,11 +216,25 @@ void main() {
       ..registerSingleton<LocaleCubit>(LocaleCubit(localStorage))
       ..registerSingleton<SessionCubit>(sessionCubit)
       ..registerSingleton<CartBadgeCubit>(CartBadgeCubit())
+      ..registerSingleton<CatalogSyncCubit>(CatalogSyncCubit())
       ..registerLazySingleton<HomeRepository>(() => homeRepo)
-      ..registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()))
+      ..registerFactory<HomeCubit>(
+        () => HomeCubit(
+          sl<HomeRepository>(),
+          cartBadgeCubit: sl<CartBadgeCubit>(),
+          catalogSyncCubit: sl<CatalogSyncCubit>(),
+        ),
+      )
       ..registerLazySingleton<CategoriesRepository>(() => categoriesRepo)
       ..registerFactory<CategoriesCubit>(
         () => CategoriesCubit(sl<CategoriesRepository>()),
+      )
+      ..registerFactory<CategoryProductsCubit>(
+        () => CategoryProductsCubit(
+          repository: sl<CategoriesRepository>(),
+          cartBadgeCubit: sl<CartBadgeCubit>(),
+          catalogSyncCubit: sl<CatalogSyncCubit>(),
+        ),
       )
       ..registerLazySingleton<CartRepository>(() => cartRepo)
       ..registerFactory<CartCubit>(
