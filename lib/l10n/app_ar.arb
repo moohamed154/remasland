@@ -7,6 +7,17 @@
   "commonConfirm": "تأكيد",
   "commonLoading": "جاري التحميل...",
   "commonOk": "حسناً",
+  "commonCurrency": "ج.م",
+  "commonAdd": "+ أضف",
+  "commonViewAll": "عرض الكل",
+  "commonMore": "المزيد",
+  "commonNotifications": "الإشعارات",
+  "commonFilter": "تصفية",
+  "navHome": "الرئيسية",
+  "navCategories": "الأقسام",
+  "navCart": "السلة",
+  "navWishlist": "المفضلة",
+  "navProfile": "حسابي",
   "themeLight": "الوضع الفاتح",
   "themeDark": "الوضع الداكن",
   "themeSystem": "تلقائي (النظام)",
@@ -48,6 +59,88 @@
   "authContinueWithGoogle": "المتابعة باستخدام جوجل",
   "authContinueWithApple": "المتابعة باستخدام أبل",
   "authContinueWithFacebook": "المتابعة باستخدام فيسبوك",
+  "homeSearchHint": "ابحث عن الحليب، الأجبان، الزبدة...",
+  "homeNaturalBadge": "طبيعي 100%",
+  "homeHeroTitle": "ريماس لاند...ده الطبيعي",
+  "homeHeroSubtitle": "منتجات ألبان نقية وصحية بأعلى معايير الجودة",
+  "homeShopNow": "تسوق الآن",
+  "homeQaFreshDaily": "طازج يومياً",
+  "homeQaWeeklyOffers": "عروض الأسبوع",
+  "homeQaBestSellers": "الأكثر طلباً",
+  "homeQaValueBoxes": "كرتون التوفير",
+  "homeCategoriesTitle": "أقسام المنتجات",
+  "homeDeliveryBadge": "توصيل مبرد",
+  "homeDeliveryTitle": "توصيل سريع ومبرد",
+  "homeDeliverySubtitle": "من مصانعنا لباب بيتك طازجاً",
+  "homeFeaturedTitle": "منتجات ريماس لاند المميزة",
+  "homeAddedToCart": "تمت إضافة {productName} إلى السلة",
+  "@homeAddedToCart": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeFresh": "طازج",
+  "badgeBaladi": "بلدي 100%",
+  "badgeSaveAmount": "وفر {amount} ج.م",
+  "@badgeSaveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesSearchHint": "ابحث عن قسم أو منتج...",
+  "categoriesHeroCta": "اكتشف العروض الحصرية",
+  "categoriesAllTitle": "جميع الأقسام",
+  "categoriesMainCount": "{count} أقسام رئيسية",
+  "@categoriesMainCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesProductCount": "{count} منتج",
+  "@categoriesProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesBundleCount": "{count} باقات",
+  "@categoriesBundleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesBrowse": "تصفح القسم",
+  "categoriesEmptySearch": "لا توجد أقسام مطابقة لبحثك",
+  "catFreshMilkTitle": "الحليب الطازج",
+  "catFreshMilkSub": "كامل الدسم، معقم، منكه",
+  "catCheeseTitle": "الأجبان الفاخرة",
+  "catCheeseSub": "براميلي، فيتا، موتزاريلا",
+  "catYogurtTitle": "الزبادي والرايب",
+  "catYogurtSub": "يوناني، طبيعي، رايب هاضم",
+  "catCreamButterTitle": "القشطة والزبدة",
+  "catCreamButterSub": "زبدة فلاحي، سمن بلدي نقية",
+  "catJuicesTitle": "العصائر والكوكتيل",
+  "catJuicesSub": "عصائر طبيعية، حليب بالفواكه",
+  "catSavingsTitle": "بوكسات التوفير",
+  "catSavingsSub": "عروض التوفير للبيت المصري",
+  "prodFullCreamMilk": "حليب كامل الدسم",
+  "prodFullCreamMilkSub": "عبوة 1 لتر طبيعي",
+  "prodPremiumFeta": "جبنة فيتا فاخرة",
+  "prodPremiumFetaSub": "500 جم طبيعية",
+  "prodFarmButter": "زبدة فلاحي نقية",
+  "prodFarmButterSub": "وزن 1 كجم صافي",
+  "prodBaladiCream": "قشطة حليب بلدي",
+  "prodBaladiCreamSub": "250 جم فاخرة",
+  "comingSoonTitle": "قريباً",
   "foundationReadyTitle": "أساس مشروع ريماس لاند جاهز",
   "foundationReadySubtitle": "تم تأسيس المعمارية والوضع الفاتح والداكن وتعدد اللغات والراوتر والربط الأساسي وجاهزين لتنفيذ الشاشات.",
   "toggleTheme": "تغيير المظهر",

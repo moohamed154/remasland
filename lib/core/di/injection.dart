@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:remas_land/core/config/env_config.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/network/api_client.dart';
+import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
@@ -22,6 +23,7 @@ Future<void> initDependencies(EnvConfig config) async {
     ..registerSingleton<ThemeCubit>(ThemeCubit(sl<LocalStorage>()))
     ..registerSingleton<LocaleCubit>(LocaleCubit(sl<LocalStorage>()))
     ..registerSingleton<SessionCubit>(SessionCubit(sl<SecureStorage>()))
+    ..registerSingleton<CartBadgeCubit>(CartBadgeCubit())
     ..registerLazySingleton<ApiClient>(
       () => ApiClient(
         config: sl<EnvConfig>(),

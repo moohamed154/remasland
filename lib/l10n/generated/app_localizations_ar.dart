@@ -31,6 +31,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonOk => 'حسناً';
 
   @override
+  String get commonCurrency => 'ج.م';
+
+  @override
+  String get commonAdd => '+ أضف';
+
+  @override
+  String get commonViewAll => 'عرض الكل';
+
+  @override
+  String get commonMore => 'المزيد';
+
+  @override
+  String get commonNotifications => 'الإشعارات';
+
+  @override
+  String get commonFilter => 'تصفية';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navCategories => 'الأقسام';
+
+  @override
+  String get navCart => 'السلة';
+
+  @override
+  String get navWishlist => 'المفضلة';
+
+  @override
+  String get navProfile => 'حسابي';
+
+  @override
   String get themeLight => 'الوضع الفاتح';
 
   @override
@@ -138,6 +171,157 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authContinueWithFacebook => 'المتابعة باستخدام فيسبوك';
+
+  @override
+  String get homeSearchHint => 'ابحث عن الحليب، الأجبان، الزبدة...';
+
+  @override
+  String get homeNaturalBadge => 'طبيعي 100%';
+
+  @override
+  String get homeHeroTitle => 'ريماس لاند...ده الطبيعي';
+
+  @override
+  String get homeHeroSubtitle => 'منتجات ألبان نقية وصحية بأعلى معايير الجودة';
+
+  @override
+  String get homeShopNow => 'تسوق الآن';
+
+  @override
+  String get homeQaFreshDaily => 'طازج يومياً';
+
+  @override
+  String get homeQaWeeklyOffers => 'عروض الأسبوع';
+
+  @override
+  String get homeQaBestSellers => 'الأكثر طلباً';
+
+  @override
+  String get homeQaValueBoxes => 'كرتون التوفير';
+
+  @override
+  String get homeCategoriesTitle => 'أقسام المنتجات';
+
+  @override
+  String get homeDeliveryBadge => 'توصيل مبرد';
+
+  @override
+  String get homeDeliveryTitle => 'توصيل سريع ومبرد';
+
+  @override
+  String get homeDeliverySubtitle => 'من مصانعنا لباب بيتك طازجاً';
+
+  @override
+  String get homeFeaturedTitle => 'منتجات ريماس لاند المميزة';
+
+  @override
+  String homeAddedToCart(String productName) {
+    return 'تمت إضافة $productName إلى السلة';
+  }
+
+  @override
+  String get badgeFresh => 'طازج';
+
+  @override
+  String get badgeBaladi => 'بلدي 100%';
+
+  @override
+  String badgeSaveAmount(int amount) {
+    return 'وفر $amount ج.م';
+  }
+
+  @override
+  String get categoriesSearchHint => 'ابحث عن قسم أو منتج...';
+
+  @override
+  String get categoriesHeroCta => 'اكتشف العروض الحصرية';
+
+  @override
+  String get categoriesAllTitle => 'جميع الأقسام';
+
+  @override
+  String categoriesMainCount(int count) {
+    return '$count أقسام رئيسية';
+  }
+
+  @override
+  String categoriesProductCount(int count) {
+    return '$count منتج';
+  }
+
+  @override
+  String categoriesBundleCount(int count) {
+    return '$count باقات';
+  }
+
+  @override
+  String get categoriesBrowse => 'تصفح القسم';
+
+  @override
+  String get categoriesEmptySearch => 'لا توجد أقسام مطابقة لبحثك';
+
+  @override
+  String get catFreshMilkTitle => 'الحليب الطازج';
+
+  @override
+  String get catFreshMilkSub => 'كامل الدسم، معقم، منكه';
+
+  @override
+  String get catCheeseTitle => 'الأجبان الفاخرة';
+
+  @override
+  String get catCheeseSub => 'براميلي، فيتا، موتزاريلا';
+
+  @override
+  String get catYogurtTitle => 'الزبادي والرايب';
+
+  @override
+  String get catYogurtSub => 'يوناني، طبيعي، رايب هاضم';
+
+  @override
+  String get catCreamButterTitle => 'القشطة والزبدة';
+
+  @override
+  String get catCreamButterSub => 'زبدة فلاحي، سمن بلدي نقية';
+
+  @override
+  String get catJuicesTitle => 'العصائر والكوكتيل';
+
+  @override
+  String get catJuicesSub => 'عصائر طبيعية، حليب بالفواكه';
+
+  @override
+  String get catSavingsTitle => 'بوكسات التوفير';
+
+  @override
+  String get catSavingsSub => 'عروض التوفير للبيت المصري';
+
+  @override
+  String get prodFullCreamMilk => 'حليب كامل الدسم';
+
+  @override
+  String get prodFullCreamMilkSub => 'عبوة 1 لتر طبيعي';
+
+  @override
+  String get prodPremiumFeta => 'جبنة فيتا فاخرة';
+
+  @override
+  String get prodPremiumFetaSub => '500 جم طبيعية';
+
+  @override
+  String get prodFarmButter => 'زبدة فلاحي نقية';
+
+  @override
+  String get prodFarmButterSub => 'وزن 1 كجم صافي';
+
+  @override
+  String get prodBaladiCream => 'قشطة حليب بلدي';
+
+  @override
+  String get prodBaladiCreamSub => '250 جم فاخرة';
+
+  @override
+  String get comingSoonTitle => 'قريباً';
 
   @override
   String get foundationReadyTitle => 'أساس مشروع ريماس لاند جاهز';

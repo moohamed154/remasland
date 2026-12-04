@@ -31,6 +31,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonOk => 'OK';
 
   @override
+  String get commonCurrency => 'EGP';
+
+  @override
+  String get commonAdd => '+ Add';
+
+  @override
+  String get commonViewAll => 'View All';
+
+  @override
+  String get commonMore => 'More';
+
+  @override
+  String get commonNotifications => 'Notifications';
+
+  @override
+  String get commonFilter => 'Filter';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navCategories => 'Categories';
+
+  @override
+  String get navCart => 'Cart';
+
+  @override
+  String get navWishlist => 'Wishlist';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
   String get themeLight => 'Light Mode';
 
   @override
@@ -140,6 +173,159 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authContinueWithFacebook => 'Continue with Facebook';
+
+  @override
+  String get homeSearchHint => 'Search milk, cheese, butter...';
+
+  @override
+  String get homeNaturalBadge => '100% Natural';
+
+  @override
+  String get homeHeroTitle => 'Remas Land... Purely Natural';
+
+  @override
+  String get homeHeroSubtitle =>
+      'Pure, healthy dairy crafted to the highest quality standards';
+
+  @override
+  String get homeShopNow => 'Shop Now';
+
+  @override
+  String get homeQaFreshDaily => 'Daily Fresh';
+
+  @override
+  String get homeQaWeeklyOffers => 'Weekly Offers';
+
+  @override
+  String get homeQaBestSellers => 'Best Sellers';
+
+  @override
+  String get homeQaValueBoxes => 'Value Boxes';
+
+  @override
+  String get homeCategoriesTitle => 'Product Categories';
+
+  @override
+  String get homeDeliveryBadge => 'Chilled Delivery';
+
+  @override
+  String get homeDeliveryTitle => 'Fast & Chilled Delivery';
+
+  @override
+  String get homeDeliverySubtitle =>
+      'Fresh from our dairy straight to your door';
+
+  @override
+  String get homeFeaturedTitle => 'Remas Land Featured Products';
+
+  @override
+  String homeAddedToCart(String productName) {
+    return '$productName added to cart';
+  }
+
+  @override
+  String get badgeFresh => 'Fresh';
+
+  @override
+  String get badgeBaladi => '100% Farm';
+
+  @override
+  String badgeSaveAmount(int amount) {
+    return 'Save $amount EGP';
+  }
+
+  @override
+  String get categoriesSearchHint => 'Search category or product...';
+
+  @override
+  String get categoriesHeroCta => 'Discover Exclusive Offers';
+
+  @override
+  String get categoriesAllTitle => 'All Categories';
+
+  @override
+  String categoriesMainCount(int count) {
+    return '$count Main Categories';
+  }
+
+  @override
+  String categoriesProductCount(int count) {
+    return '$count Products';
+  }
+
+  @override
+  String categoriesBundleCount(int count) {
+    return '$count Bundles';
+  }
+
+  @override
+  String get categoriesBrowse => 'Browse';
+
+  @override
+  String get categoriesEmptySearch => 'No matching categories found';
+
+  @override
+  String get catFreshMilkTitle => 'Fresh Milk';
+
+  @override
+  String get catFreshMilkSub => 'Full cream, UHT, flavored';
+
+  @override
+  String get catCheeseTitle => 'Artisan Cheese';
+
+  @override
+  String get catCheeseSub => 'Baramili, Feta, Mozzarella';
+
+  @override
+  String get catYogurtTitle => 'Yogurt & Rayeb';
+
+  @override
+  String get catYogurtSub => 'Greek, natural, digestive rayeb';
+
+  @override
+  String get catCreamButterTitle => 'Cream & Butter';
+
+  @override
+  String get catCreamButterSub => 'Farm butter, pure baladi ghee';
+
+  @override
+  String get catJuicesTitle => 'Juices & Cocktails';
+
+  @override
+  String get catJuicesSub => 'Natural juices, fruit milk';
+
+  @override
+  String get catSavingsTitle => 'Value Boxes';
+
+  @override
+  String get catSavingsSub => 'Family savings bundles';
+
+  @override
+  String get prodFullCreamMilk => 'Full Cream Milk';
+
+  @override
+  String get prodFullCreamMilkSub => '1L natural carton';
+
+  @override
+  String get prodPremiumFeta => 'Premium Feta Cheese';
+
+  @override
+  String get prodPremiumFetaSub => '500g natural';
+
+  @override
+  String get prodFarmButter => 'Pure Farm Butter';
+
+  @override
+  String get prodFarmButterSub => '1kg net weight';
+
+  @override
+  String get prodBaladiCream => 'Baladi Milk Cream';
+
+  @override
+  String get prodBaladiCreamSub => '250g premium';
+
+  @override
+  String get comingSoonTitle => 'Coming Next';
 
   @override
   String get foundationReadyTitle => 'Remas Land Foundation Ready';

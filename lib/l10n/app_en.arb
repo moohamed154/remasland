@@ -7,6 +7,17 @@
   "commonConfirm": "Confirm",
   "commonLoading": "Loading...",
   "commonOk": "OK",
+  "commonCurrency": "EGP",
+  "commonAdd": "+ Add",
+  "commonViewAll": "View All",
+  "commonMore": "More",
+  "commonNotifications": "Notifications",
+  "commonFilter": "Filter",
+  "navHome": "Home",
+  "navCategories": "Categories",
+  "navCart": "Cart",
+  "navWishlist": "Wishlist",
+  "navProfile": "Profile",
   "themeLight": "Light Mode",
   "themeDark": "Dark Mode",
   "themeSystem": "System",
@@ -48,6 +59,88 @@
   "authContinueWithGoogle": "Continue with Google",
   "authContinueWithApple": "Continue with Apple",
   "authContinueWithFacebook": "Continue with Facebook",
+  "homeSearchHint": "Search milk, cheese, butter...",
+  "homeNaturalBadge": "100% Natural",
+  "homeHeroTitle": "Remas Land... Purely Natural",
+  "homeHeroSubtitle": "Pure, healthy dairy crafted to the highest quality standards",
+  "homeShopNow": "Shop Now",
+  "homeQaFreshDaily": "Daily Fresh",
+  "homeQaWeeklyOffers": "Weekly Offers",
+  "homeQaBestSellers": "Best Sellers",
+  "homeQaValueBoxes": "Value Boxes",
+  "homeCategoriesTitle": "Product Categories",
+  "homeDeliveryBadge": "Chilled Delivery",
+  "homeDeliveryTitle": "Fast & Chilled Delivery",
+  "homeDeliverySubtitle": "Fresh from our dairy straight to your door",
+  "homeFeaturedTitle": "Remas Land Featured Products",
+  "homeAddedToCart": "{productName} added to cart",
+  "@homeAddedToCart": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeFresh": "Fresh",
+  "badgeBaladi": "100% Farm",
+  "badgeSaveAmount": "Save {amount} EGP",
+  "@badgeSaveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesSearchHint": "Search category or product...",
+  "categoriesHeroCta": "Discover Exclusive Offers",
+  "categoriesAllTitle": "All Categories",
+  "categoriesMainCount": "{count} Main Categories",
+  "@categoriesMainCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesProductCount": "{count} Products",
+  "@categoriesProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesBundleCount": "{count} Bundles",
+  "@categoriesBundleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesBrowse": "Browse",
+  "categoriesEmptySearch": "No matching categories found",
+  "catFreshMilkTitle": "Fresh Milk",
+  "catFreshMilkSub": "Full cream, UHT, flavored",
+  "catCheeseTitle": "Artisan Cheese",
+  "catCheeseSub": "Baramili, Feta, Mozzarella",
+  "catYogurtTitle": "Yogurt & Rayeb",
+  "catYogurtSub": "Greek, natural, digestive rayeb",
+  "catCreamButterTitle": "Cream & Butter",
+  "catCreamButterSub": "Farm butter, pure baladi ghee",
+  "catJuicesTitle": "Juices & Cocktails",
+  "catJuicesSub": "Natural juices, fruit milk",
+  "catSavingsTitle": "Value Boxes",
+  "catSavingsSub": "Family savings bundles",
+  "prodFullCreamMilk": "Full Cream Milk",
+  "prodFullCreamMilkSub": "1L natural carton",
+  "prodPremiumFeta": "Premium Feta Cheese",
+  "prodPremiumFetaSub": "500g natural",
+  "prodFarmButter": "Pure Farm Butter",
+  "prodFarmButterSub": "1kg net weight",
+  "prodBaladiCream": "Baladi Milk Cream",
+  "prodBaladiCreamSub": "250g premium",
+  "comingSoonTitle": "Coming Next",
   "foundationReadyTitle": "Remas Land Foundation Ready",
   "foundationReadySubtitle": "Clean Architecture, Light/Dark Theme, Arabic/English RTL, GoRouter, GetIt, and Dio are configured and ready for UI designs.",
   "toggleTheme": "Switch Theme",

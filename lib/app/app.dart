@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/app_router.dart';
 import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
+import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/theme/app_theme.dart';
 import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
@@ -44,6 +45,7 @@ class _RemasLandAppState extends State<RemasLandApp> {
         BlocProvider<ThemeCubit>.value(value: sl<ThemeCubit>()),
         BlocProvider<LocaleCubit>.value(value: sl<LocaleCubit>()),
         BlocProvider<SessionCubit>.value(value: sl<SessionCubit>()),
+        BlocProvider<CartBadgeCubit>.value(value: sl<CartBadgeCubit>()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {

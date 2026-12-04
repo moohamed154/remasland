@@ -1,15 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/foundation_placeholder_screen.dart';
 import 'package:remas_land/app/router/go_router_refresh_stream.dart';
 import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/app/shell/main_shell_screen.dart';
 import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:remas_land/features/auth/presentation/screens/login_screen.dart';
+import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:remas_land/features/categories/presentation/screens/categories_screen.dart';
+import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/home/presentation/screens/home_screen.dart';
 import 'package:remas_land/features/splash/presentation/screens/splash_screen.dart';
 
-/// Creates the application [GoRouter] bound to [SessionCubit] for auth guards.
+/// Creates the application [GoRouter] bound to [SessionCubit] with
+/// `StatefulShellRoute.indexedStack` preserving all 5 main tab states.
 GoRouter createAppRouter(
   SessionCubit sessionCubit, {
   String initialLocation = AppRoutes.splash,
@@ -44,9 +52,74 @@ GoRouter createAppRouter(
           child: const LoginScreen(),
         ),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const FoundationPlaceholderScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainShellScreen(navigationShell: navigationShell);
+        },
+        branches: <StatefulShellBranch>[
+          // Branch 0: Home
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (context, state) => BlocProvider<HomeCubit>(
+                  create: (_) {
+                    final cubit = sl<HomeCubit>();
+                    unawaited(cubit.loadHome());
+                    return cubit;
+                  },
+                  child: const HomeScreen(),
+                ),
+              ),
+            ],
+          ),
+          // Branch 1: Categories
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.categories,
+                builder: (context, state) => BlocProvider<CategoriesCubit>(
+                  create: (_) {
+                    final cubit = sl<CategoriesCubit>();
+                    unawaited(cubit.loadCategories());
+                    return cubit;
+                  },
+                  child: const CategoriesScreen(),
+                ),
+              ),
+            ],
+          ),
+          // Branch 2: Cart (placeholder until Cart Figma batch)
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.cart,
+                builder: (context, state) =>
+                    const FoundationPlaceholderScreen(),
+              ),
+            ],
+          ),
+          // Branch 3: Wishlist (placeholder until Wishlist Figma batch)
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.wishlist,
+                builder: (context, state) =>
+                    const FoundationPlaceholderScreen(),
+              ),
+            ],
+          ),
+          // Branch 4: Profile (placeholder with live Theme/Language toggle until Profile Figma batch)
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) =>
+                    const FoundationPlaceholderScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );

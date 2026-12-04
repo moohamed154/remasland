@@ -1,0 +1,561 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/extensions/context_extensions.dart';
+import 'package:remas_land/core/responsive/breakpoints.dart';
+import 'package:remas_land/core/session/cart_badge_cubit.dart';
+import 'package:remas_land/core/theme/tokens/app_radius.dart';
+import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/utils/app_debouncer.dart';
+import 'package:remas_land/core/widgets/app_brand_header.dart';
+import 'package:remas_land/features/home/domain/entities/home_product.dart';
+import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/home/presentation/cubit/home_state.dart';
+import 'package:remas_land/features/home/presentation/widgets/home_delivery_banner.dart';
+import 'package:remas_land/features/home/presentation/widgets/home_hero_carousel.dart';
+import 'package:remas_land/features/home/presentation/widgets/home_product_card.dart';
+
+/// Remas Land Dairy Home Screen matching Figma `1:799` (Light) & `1:2514` (Dark).
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _searchController = TextEditingController();
+  final _debouncer = AppDebouncer(delay: const Duration(milliseconds: 400));
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _debouncer.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _debouncer.run(() {
+      if (mounted) context.read<HomeCubit>().setSearchQuery(value);
+    });
+  }
+
+  void _onAddToCart(HomeProduct product) {
+    final l10n = context.l10n;
+    final title = HomeProductCard.localizedTitle(product.key, l10n);
+    context.read<CartBadgeCubit>().increment();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.homeAddedToCart(title)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final appColors = context.appColors;
+    final colorScheme = context.colorScheme;
+
+    return SafeArea(
+      bottom: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final gridColumns = AppBreakpoints.isDesktop(width)
+              ? 4
+              : AppBreakpoints.isTablet(width)
+              ? 3
+              : 2;
+
+          return CustomScrollView(
+            slivers: <Widget>[
+              // Top Brand Header + Search Pill
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg + 4,
+                  AppSpacing.sm,
+                  AppSpacing.lg + 4,
+                  AppSpacing.md,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      AppBrandHeader(
+                        onNotificationTap: () {
+                          // TODO: Navigate to Notifications screen
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _HomeSearchPill(
+                        controller: _searchController,
+                        hintText: l10n.homeSearchHint,
+                        onChanged: _onSearchChanged,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Hero Promotional Carousel
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg + 4,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: BlocSelector<HomeCubit, HomeState, int>(
+                    selector: (state) => state.activeBannerIndex,
+                    builder: (context, activeIndex) {
+                      return HomeHeroCarousel(
+                        activeIndex: activeIndex,
+                        onPageChanged: (index) =>
+                            context.read<HomeCubit>().setBannerIndex(index),
+                        onShopNow: () => context.go(AppRoutes.categories),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              // 4 Quick Action Feature Tiles
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg + 4,
+                  AppSpacing.lg,
+                  AppSpacing.lg + 4,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _QuickActionRow(
+                    onTap: () => context.go(AppRoutes.categories),
+                  ),
+                ),
+              ),
+
+              // Product Categories Preview Row
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg + 4,
+                  AppSpacing.xl,
+                  AppSpacing.lg + 4,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: <Widget>[
+                      _SectionHeader(
+                        title: l10n.homeCategoriesTitle,
+                        actionLabel: l10n.commonViewAll,
+                        onActionTap: () => context.go(AppRoutes.categories),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _HomeCategoryStrip(
+                        onCategoryTap: () => context.go(AppRoutes.categories),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Fast Chilled Delivery Banner
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg + 4,
+                  AppSpacing.lg,
+                  AppSpacing.lg + 4,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: HomeDeliveryBanner(
+                    onTap: () => context.go(AppRoutes.categories),
+                  ),
+                ),
+              ),
+
+              // Featured Products Section Header
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg + 4,
+                  AppSpacing.xl,
+                  AppSpacing.lg + 4,
+                  AppSpacing.md,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _SectionHeader(
+                    title: l10n.homeFeaturedTitle,
+                    actionLabel: l10n.commonMore,
+                    showAccentBar: true,
+                    accentColor: context.isDarkMode
+                        ? colorScheme.primary
+                        : colorScheme.primary,
+                    onActionTap: () => context.go(AppRoutes.categories),
+                  ),
+                ),
+              ),
+
+              // Featured Products Lazy SliverGrid (120 FPS)
+              BlocBuilder<HomeCubit, HomeState>(
+                buildWhen: (prev, curr) =>
+                    prev.products != curr.products ||
+                    prev.searchQuery != curr.searchQuery ||
+                    prev.status != curr.status,
+                builder: (context, state) {
+                  final query = state.searchQuery.toLowerCase();
+                  final items = query.isEmpty
+                      ? state.products
+                      : state.products.where((p) {
+                          final title = HomeProductCard.localizedTitle(
+                            p.key,
+                            l10n,
+                          ).toLowerCase();
+                          final sub = HomeProductCard.localizedSubtitle(
+                            p.key,
+                            l10n,
+                          ).toLowerCase();
+                          return title.contains(query) || sub.contains(query);
+                        }).toList();
+
+                  if (items.isEmpty) {
+                    return SliverPadding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      sliver: SliverToBoxAdapter(
+                        child: Center(
+                          child: Text(
+                            l10n.categoriesEmptySearch,
+                            style: TextStyle(color: appColors.textSecondary),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg + 4,
+                      0,
+                      AppSpacing.lg + 4,
+                      AppSpacing.xxl + AppSpacing.xl,
+                    ),
+                    sliver: SliverGrid.builder(
+                      itemCount: items.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: gridColumns,
+                        crossAxisSpacing: AppSpacing.md - 2,
+                        mainAxisSpacing: AppSpacing.md - 2,
+                        childAspectRatio: 0.78,
+                      ),
+                      itemBuilder: (context, index) {
+                        final product = items[index];
+                        return HomeProductCard(
+                          product: product,
+                          onAddToCart: () => _onAddToCart(product),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _HomeSearchPill extends StatelessWidget {
+  const _HomeSearchPill({
+    required this.controller,
+    required this.hintText,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String hintText;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = context.appColors;
+    final colorScheme = context.colorScheme;
+
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
+      decoration: InputDecoration(
+        hintText: hintText,
+        filled: true,
+        fillColor: context.isDarkMode
+            ? appColors.inputFill
+            : colorScheme.surface,
+        prefixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.lg,
+            end: AppSpacing.sm,
+          ),
+          child: SvgPicture.asset(
+            AppAssets.icSearch,
+            width: 20,
+            height: 20,
+            colorFilter: ColorFilter.mode(appColors.textMuted, BlendMode.srcIn),
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.pillBorder,
+          borderSide: BorderSide(color: appColors.cardBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.pillBorder,
+          borderSide: BorderSide(color: appColors.cardBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: AppRadius.pillBorder,
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.4),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionRow extends StatelessWidget {
+  const _QuickActionRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final appColors = context.appColors;
+    final colorScheme = context.colorScheme;
+
+    final actions = <(String, String)>[
+      (l10n.homeQaValueBoxes, AppAssets.icQaBox),
+      (l10n.homeQaBestSellers, AppAssets.icQaTopRated),
+      (l10n.homeQaWeeklyOffers, AppAssets.icQaOffers),
+      (l10n.homeQaFreshDaily, AppAssets.icQaFreshDaily),
+    ];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final (label, icon) in actions)
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: AppRadius.lgBorder,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: appColors.tileSurface,
+                        borderRadius: AppRadius.lgBorder,
+                        border: context.isDarkMode
+                            ? Border.all(color: appColors.cardBorder)
+                            : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: SvgPicture.asset(
+                        icon,
+                        width: 26,
+                        height: 26,
+                        colorFilter: ColorFilter.mode(
+                          colorScheme.primary,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _HomeCategoryStrip extends StatelessWidget {
+  const _HomeCategoryStrip({required this.onCategoryTap});
+
+  final VoidCallback onCategoryTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final appColors = context.appColors;
+    final colorScheme = context.colorScheme;
+
+    final tiles = <(String, String)>[
+      (l10n.catFreshMilkTitle, AppAssets.icTileMilk),
+      (l10n.catCheeseTitle, AppAssets.icTileCheese),
+      (l10n.catCreamButterTitle, AppAssets.icTileButter),
+      (l10n.catYogurtTitle, AppAssets.icTileYogurt),
+    ];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (var i = 0; i < tiles.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: InkWell(
+              onTap: onCategoryTap,
+              borderRadius: AppRadius.lgBorder,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  AspectRatio(
+                    aspectRatio: 1,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: appColors.tileSurface,
+                        borderRadius: AppRadius.lgBorder,
+                        border: context.isDarkMode
+                            ? Border.all(color: appColors.cardBorder)
+                            : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: SvgPicture.asset(
+                        tiles[i].$2,
+                        width: 34,
+                        height: 34,
+                        colorFilter: ColorFilter.mode(
+                          context.isDarkMode
+                              ? appColors.linkAccent
+                              : colorScheme.onSurface,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    tiles[i].$1,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    required this.actionLabel,
+    required this.onActionTap,
+    this.showAccentBar = false,
+    this.accentColor,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onActionTap;
+  final bool showAccentBar;
+  final Color? accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Flexible(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (showAccentBar) ...<Widget>[
+                Container(
+                  width: 6,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: accentColor ?? colorScheme.primary,
+                    borderRadius: AppRadius.pillBorder,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        TextButton(
+          onPressed: onActionTap,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 40),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                actionLabel,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: appColors.linkAccent,
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 16, color: appColors.linkAccent),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -5,10 +5,17 @@ import 'package:remas_land/features/auth/data/datasources/auth_remote_ds.dart';
 import 'package:remas_land/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:remas_land/features/auth/domain/repositories/auth_repository.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:remas_land/features/categories/data/repositories/categories_repository_impl.dart';
+import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
+import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:remas_land/features/home/data/repositories/home_repository_impl.dart';
+import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
+import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
 
 /// Registers feature-level dependencies in `app/` to keep `core/` strictly acyclic.
 void registerFeatureDependencies() {
   sl
+    // Auth
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(sl<ApiClient>()),
     )
@@ -20,5 +27,13 @@ void registerFeatureDependencies() {
         authRepository: sl<AuthRepository>(),
         sessionCubit: sl<SessionCubit>(),
       ),
+    )
+    // Home
+    ..registerLazySingleton<HomeRepository>(HomeRepositoryImpl.new)
+    ..registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()))
+    // Categories
+    ..registerLazySingleton<CategoriesRepository>(CategoriesRepositoryImpl.new)
+    ..registerFactory<CategoriesCubit>(
+      () => CategoriesCubit(sl<CategoriesRepository>()),
     );
 }

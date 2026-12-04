@@ -140,6 +140,72 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get commonOk;
 
+  /// No description provided for @commonCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
+  String get commonCurrency;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add'**
+  String get commonAdd;
+
+  /// No description provided for @commonViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get commonViewAll;
+
+  /// No description provided for @commonMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get commonMore;
+
+  /// No description provided for @commonNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get commonNotifications;
+
+  /// No description provided for @commonFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get commonFilter;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get navCategories;
+
+  /// No description provided for @navCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get navCart;
+
+  /// No description provided for @navWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist'**
+  String get navWishlist;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
   /// No description provided for @themeLight.
   ///
   /// In en, this message translates to:
@@ -343,6 +409,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue with Facebook'**
   String get authContinueWithFacebook;
+
+  /// No description provided for @homeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search milk, cheese, butter...'**
+  String get homeSearchHint;
+
+  /// No description provided for @homeNaturalBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Natural'**
+  String get homeNaturalBadge;
+
+  /// No description provided for @homeHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remas Land... Purely Natural'**
+  String get homeHeroTitle;
+
+  /// No description provided for @homeHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure, healthy dairy crafted to the highest quality standards'**
+  String get homeHeroSubtitle;
+
+  /// No description provided for @homeShopNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Now'**
+  String get homeShopNow;
+
+  /// No description provided for @homeQaFreshDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Fresh'**
+  String get homeQaFreshDaily;
+
+  /// No description provided for @homeQaWeeklyOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Offers'**
+  String get homeQaWeeklyOffers;
+
+  /// No description provided for @homeQaBestSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Sellers'**
+  String get homeQaBestSellers;
+
+  /// No description provided for @homeQaValueBoxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Value Boxes'**
+  String get homeQaValueBoxes;
+
+  /// No description provided for @homeCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Categories'**
+  String get homeCategoriesTitle;
+
+  /// No description provided for @homeDeliveryBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Chilled Delivery'**
+  String get homeDeliveryBadge;
+
+  /// No description provided for @homeDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast & Chilled Delivery'**
+  String get homeDeliveryTitle;
+
+  /// No description provided for @homeDeliverySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh from our dairy straight to your door'**
+  String get homeDeliverySubtitle;
+
+  /// No description provided for @homeFeaturedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remas Land Featured Products'**
+  String get homeFeaturedTitle;
+
+  /// No description provided for @homeAddedToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} added to cart'**
+  String homeAddedToCart(String productName);
+
+  /// No description provided for @badgeFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh'**
+  String get badgeFresh;
+
+  /// No description provided for @badgeBaladi.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Farm'**
+  String get badgeBaladi;
+
+  /// No description provided for @badgeSaveAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount} EGP'**
+  String badgeSaveAmount(int amount);
+
+  /// No description provided for @categoriesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search category or product...'**
+  String get categoriesSearchHint;
+
+  /// No description provided for @categoriesHeroCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover Exclusive Offers'**
+  String get categoriesHeroCta;
+
+  /// No description provided for @categoriesAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All Categories'**
+  String get categoriesAllTitle;
+
+  /// No description provided for @categoriesMainCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Main Categories'**
+  String categoriesMainCount(int count);
+
+  /// No description provided for @categoriesProductCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Products'**
+  String categoriesProductCount(int count);
+
+  /// No description provided for @categoriesBundleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Bundles'**
+  String categoriesBundleCount(int count);
+
+  /// No description provided for @categoriesBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get categoriesBrowse;
+
+  /// No description provided for @categoriesEmptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching categories found'**
+  String get categoriesEmptySearch;
+
+  /// No description provided for @catFreshMilkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh Milk'**
+  String get catFreshMilkTitle;
+
+  /// No description provided for @catFreshMilkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Full cream, UHT, flavored'**
+  String get catFreshMilkSub;
+
+  /// No description provided for @catCheeseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Artisan Cheese'**
+  String get catCheeseTitle;
+
+  /// No description provided for @catCheeseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Baramili, Feta, Mozzarella'**
+  String get catCheeseSub;
+
+  /// No description provided for @catYogurtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Yogurt & Rayeb'**
+  String get catYogurtTitle;
+
+  /// No description provided for @catYogurtSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Greek, natural, digestive rayeb'**
+  String get catYogurtSub;
+
+  /// No description provided for @catCreamButterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream & Butter'**
+  String get catCreamButterTitle;
+
+  /// No description provided for @catCreamButterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm butter, pure baladi ghee'**
+  String get catCreamButterSub;
+
+  /// No description provided for @catJuicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Juices & Cocktails'**
+  String get catJuicesTitle;
+
+  /// No description provided for @catJuicesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural juices, fruit milk'**
+  String get catJuicesSub;
+
+  /// No description provided for @catSavingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Value Boxes'**
+  String get catSavingsTitle;
+
+  /// No description provided for @catSavingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Family savings bundles'**
+  String get catSavingsSub;
+
+  /// No description provided for @prodFullCreamMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Cream Milk'**
+  String get prodFullCreamMilk;
+
+  /// No description provided for @prodFullCreamMilkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'1L natural carton'**
+  String get prodFullCreamMilkSub;
+
+  /// No description provided for @prodPremiumFeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium Feta Cheese'**
+  String get prodPremiumFeta;
+
+  /// No description provided for @prodPremiumFetaSub.
+  ///
+  /// In en, this message translates to:
+  /// **'500g natural'**
+  String get prodPremiumFetaSub;
+
+  /// No description provided for @prodFarmButter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure Farm Butter'**
+  String get prodFarmButter;
+
+  /// No description provided for @prodFarmButterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'1kg net weight'**
+  String get prodFarmButterSub;
+
+  /// No description provided for @prodBaladiCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Baladi Milk Cream'**
+  String get prodBaladiCream;
+
+  /// No description provided for @prodBaladiCreamSub.
+  ///
+  /// In en, this message translates to:
+  /// **'250g premium'**
+  String get prodBaladiCreamSub;
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming Next'**
+  String get comingSoonTitle;
 
   /// No description provided for @foundationReadyTitle.
   ///
