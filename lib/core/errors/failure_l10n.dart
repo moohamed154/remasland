@@ -7,7 +7,10 @@ extension AppFailureL10n on AppFailure {
     return switch (this) {
       NetworkFailure() => l10n.errorNetwork,
       TimeoutFailure() => l10n.errorTimeout,
-      UnauthorizedFailure() => l10n.errorUnauthorized,
+      UnauthorizedFailure(:final message) =>
+        (message != null && message.isNotEmpty)
+            ? message
+            : l10n.errorUnauthorized,
       ForbiddenFailure() => l10n.errorForbidden,
       NotFoundFailure() => l10n.errorNotFound,
       RateLimitFailure() => l10n.errorRateLimit,

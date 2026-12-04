@@ -24,8 +24,9 @@ class SocialLoginButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: semanticLabel,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 56, minHeight: 48),
+      child: SizedBox(
+        width: 56,
+        height: 48,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colorScheme.surface,

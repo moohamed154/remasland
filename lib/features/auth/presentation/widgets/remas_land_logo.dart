@@ -34,11 +34,17 @@ class RemasLandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      AppAssets.logo,
-      height: height,
-      fit: BoxFit.contain,
-      semanticLabel: context.l10n.appName,
+    final image = ClipRect(
+      child: Align(
+        widthFactor: 0.92,
+        heightFactor: 0.92,
+        child: Image.asset(
+          AppAssets.logo,
+          height: height,
+          fit: BoxFit.contain,
+          semanticLabel: context.l10n.appName,
+        ),
+      ),
     );
 
     if (!context.isDarkMode) return image;

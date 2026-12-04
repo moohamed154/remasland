@@ -111,7 +111,7 @@ class _AppButtonState extends State<AppButton> {
               ),
               child: Center(
                 child: _buildContent(
-                  isEnabled ? colorScheme.onSecondary : appColors.textMuted,
+                  isEnabled ? appColors.onBanner : appColors.textMuted,
                 ),
               ),
             ),

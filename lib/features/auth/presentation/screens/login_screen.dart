@@ -196,7 +196,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       height: 18,
                                       matchTextDirection: true,
                                       colorFilter: ColorFilter.mode(
-                                        colorScheme.onSecondary,
+                                        appColors.onBanner,
                                         BlendMode.srcIn,
                                       ),
                                     ),
