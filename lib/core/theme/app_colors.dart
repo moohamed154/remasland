@@ -28,22 +28,22 @@ abstract final class AppColors {
   static const Color lightOfferPillBg = Color(0xFFFEE2E2);
   static const Color lightOfferPillText = Color(0xFFB91C1C);
 
-  // Dark Mode Palette (Figma: 1:3067, 1:2433, 1:2514, 1:2830)
-  static const Color darkBackground = Color(0xFF0C1421);
-  static const Color darkSurface = Color(0xFF141C29);
-  static const Color darkInputFill = Color(0xFF141C29);
-  static const Color darkTileSurface = Color(0xFF141C29);
-  static const Color darkTileSurfaceAlt = Color(0xFF1E293B);
+  // Dark Mode Palette (True AMOLED Neutral Zinc + Brand Blue Accents)
+  static const Color darkBackground = Color(0xFF000000);
+  static const Color darkSurface = Color(0xFF111113);
+  static const Color darkInputFill = Color(0xFF141416);
+  static const Color darkTileSurface = Color(0xFF18181B);
+  static const Color darkTileSurfaceAlt = Color(0xFF1F1F23);
   static const Color darkPrimary = Color(0xFF3B82F6);
   static const Color darkLinkAccent = Color(0xFFA4C9FF);
-  static const Color darkBorder = Color(0xFF2D3543);
-  static const Color darkCheckboxBorder = Color(0xFF424754);
-  static const Color darkTextPrimary = Color(0xFFF7F9FD);
-  static const Color darkTextSecondary = Color(0xFF94A3B8);
-  static const Color darkTextMuted = Color(0xFF94A3B8);
-  static const Color darkDividerDash = Color(0x4D94A3B8);
-  static const Color darkSplashCircleTop = Color(0xFF132238);
-  static const Color darkSplashCircleBorder = Color(0xFF1A2B45);
+  static const Color darkBorder = Color(0xFF27272A);
+  static const Color darkCheckboxBorder = Color(0xFF3F3F46);
+  static const Color darkTextPrimary = Color(0xFFFAFAFA);
+  static const Color darkTextSecondary = Color(0xFFA1A1AA);
+  static const Color darkTextMuted = Color(0xFF71717A);
+  static const Color darkDividerDash = Color(0x4D71717A);
+  static const Color darkSplashCircleTop = Color(0xFF0E0E10);
+  static const Color darkSplashCircleBorder = Color(0xFF27272A);
   static const Color darkSplashGlow = Color(0x404D8EFF);
   static const Color darkSpinnerTrack = Color(0x334D8EFF);
   static const Color darkSpinnerActive = Color(0xFF60A5FA);
