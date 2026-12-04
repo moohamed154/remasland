@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
-import 'package:remas_land/core/errors/failure_l10n.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/tokens/app_durations.dart';
@@ -12,6 +11,7 @@ import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/utils/app_validators.dart';
 import 'package:remas_land/core/widgets/app_button.dart';
+import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_text_field.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_state.dart';
@@ -62,14 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
       listener: (context, state) {
         final failure = state.failure;
         if (failure == null) return;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(failure.toLocalizedMessage(context.l10n)),
-              backgroundColor: context.colorScheme.error,
-            ),
-          );
+        AppFeedback.showFailure(context, failure);
       },
       child: Scaffold(
         body: Stack(

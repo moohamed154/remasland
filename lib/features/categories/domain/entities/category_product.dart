@@ -40,6 +40,33 @@ class CategoryProduct extends Equatable {
   final String imageAsset;
   final bool isWishlisted;
 
+  /// Lightweight placeholder used ONLY while loading inside `AppSkeletonizer`.
+  static const CategoryProduct placeholder = CategoryProduct(
+    id: 'placeholder',
+    categoryKey: 'all',
+    productKey: 'fullCreamMilk',
+    sectionKey: 'milk',
+    nameEn: 'Remas Full Cream Milk 1L',
+    nameAr: 'حليب ريماس كامل الدسم',
+    subtitleEn: '100% Natural Pasteurized',
+    subtitleAr: 'طبيعي مبستر 100%',
+    price: 42,
+    badgeType: 'fresh',
+    rating: 4.9,
+    reviewCount: 120,
+    imageKey: 'catFreshMilk',
+    imageAsset: 'assets/images/cat_fresh_milk.png',
+  );
+
+  static const List<CategoryProduct> placeholders = <CategoryProduct>[
+    placeholder,
+    placeholder,
+    placeholder,
+    placeholder,
+    placeholder,
+    placeholder,
+  ];
+
   String localizedName(String languageCode) =>
       languageCode == 'ar' ? nameAr : nameEn;
 

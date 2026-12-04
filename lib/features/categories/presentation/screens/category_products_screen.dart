@@ -2,12 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
-import 'package:remas_land/core/errors/failure_l10n.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/app_error_view.dart';
+import 'package:remas_land/core/widgets/app_feedback.dart';
+import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/features/categories/domain/entities/category_product.dart';
 import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
 import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
@@ -138,136 +140,121 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                 ),
               ),
               Expanded(
-                child: BlocConsumer<CategoryProductsCubit, CategoryProductsState>(
-                  listenWhen: (prev, curr) => prev.failure != curr.failure,
-                  listener: (context, state) {
-                    final err = state.failure;
-                    if (err != null) {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(err.toLocalizedMessage(l10n)),
-                            backgroundColor: colorScheme.error,
-                          ),
-                        );
-                    }
-                  },
-                  builder: (context, state) {
-                    if (state.status == CategoryProductsStatus.initial ||
-                        state.status == CategoryProductsStatus.loading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (state.status == CategoryProductsStatus.failure &&
-                        state.products.isEmpty) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                state.failure?.toLocalizedMessage(l10n) ??
-                                    l10n.errorUnknown,
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              FilledButton(
-                                onPressed: () => context
-                                    .read<CategoryProductsCubit>()
-                                    .loadProducts(widget.categoryKey),
-                                child: Text(l10n.commonRetry),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
+                child:
+                    BlocConsumer<CategoryProductsCubit, CategoryProductsState>(
+                      listenWhen: (prev, curr) => prev.failure != curr.failure,
+                      listener: (context, state) {
+                        final err = state.failure;
+                        if (err != null && state.products.isNotEmpty) {
+                          AppFeedback.showFailure(context, err);
+                        }
+                      },
+                      builder: (context, state) {
+                        final isLoading =
+                            state.status == CategoryProductsStatus.initial ||
+                            state.status == CategoryProductsStatus.loading;
+                        if (state.status == CategoryProductsStatus.failure &&
+                            state.products.isEmpty) {
+                          return AppErrorView(
+                            failure: state.failure,
+                            onRetry: () => context
+                                .read<CategoryProductsCubit>()
+                                .loadProducts(widget.categoryKey),
+                          );
+                        }
 
-                    final query = state.searchQuery.toLowerCase();
-                    final items = query.isEmpty
-                        ? state.products
-                        : state.products
-                              .where(
-                                (p) =>
-                                    p.nameEn.toLowerCase().contains(query) ||
-                                    p.nameAr.toLowerCase().contains(query) ||
-                                    p.subtitleEn.toLowerCase().contains(
-                                      query,
-                                    ) ||
-                                    p.subtitleAr.toLowerCase().contains(query),
-                              )
-                              .toList(growable: false);
-
-                    if (items.isEmpty) {
-                      return Center(
-                        child: Text(
-                          l10n.categoriesEmptySearch,
-                          style: TextStyle(color: appColors.textSecondary),
-                        ),
-                      );
-                    }
-
-                    return LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = constraints.maxWidth;
-                        final cols = AppBreakpoints.isDesktop(width)
-                            ? 4
-                            : AppBreakpoints.isTablet(width)
-                            ? 3
-                            : 2;
-                        return RefreshIndicator(
-                          onRefresh: () => context
-                              .read<CategoryProductsCubit>()
-                              .loadProducts(widget.categoryKey),
-                          child: GridView.builder(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.lg,
-                              AppSpacing.sm,
-                              AppSpacing.lg,
-                              AppSpacing.xxl,
-                            ),
-                            itemCount: items.length,
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: cols,
-                                  crossAxisSpacing: AppSpacing.md - 2,
-                                  mainAxisSpacing: AppSpacing.md - 2,
-                                  childAspectRatio: 0.72,
-                                ),
-                            itemBuilder: (context, index) {
-                              final product = items[index];
-                              final title = product.localizedName(langCode);
-                              return _CategoryProductCard(
-                                product: product,
-                                langCode: langCode,
-                                onAddToCart: () async {
-                                  final ok = await context
-                                      .read<CategoryProductsCubit>()
-                                      .addToCart(product);
-                                  if (ok && context.mounted) {
-                                    ScaffoldMessenger.of(context)
-                                      ..hideCurrentSnackBar()
-                                      ..showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            l10n.homeAddedToCart(title),
-                                          ),
-                                          duration: const Duration(seconds: 2),
+                        final query = state.searchQuery.toLowerCase();
+                        final source = isLoading
+                            ? CategoryProduct.placeholders
+                            : state.products;
+                        final items = query.isEmpty || isLoading
+                            ? source
+                            : source
+                                  .where(
+                                    (p) =>
+                                        p.nameEn.toLowerCase().contains(
+                                          query,
+                                        ) ||
+                                        p.nameAr.toLowerCase().contains(
+                                          query,
+                                        ) ||
+                                        p.subtitleEn.toLowerCase().contains(
+                                          query,
+                                        ) ||
+                                        p.subtitleAr.toLowerCase().contains(
+                                          query,
                                         ),
-                                      );
-                                  }
-                                },
-                                onToggleWishlist: () async {
-                                  final isNowWished = await context
-                                      .read<CategoryProductsCubit>()
-                                      .toggleWishlist(product);
-                                  if (isNowWished != null && context.mounted) {
-                                    ScaffoldMessenger.of(context)
-                                      ..hideCurrentSnackBar()
-                                      ..showSnackBar(
-                                        SnackBar(
-                                          content: Text(
+                                  )
+                                  .toList(growable: false);
+
+                        if (items.isEmpty) {
+                          return Center(
+                            child: Text(
+                              l10n.categoriesEmptySearch,
+                              style: TextStyle(color: appColors.textSecondary),
+                            ),
+                          );
+                        }
+
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            final width = constraints.maxWidth;
+                            final cols = AppBreakpoints.isDesktop(width)
+                                ? 4
+                                : AppBreakpoints.isTablet(width)
+                                ? 3
+                                : 2;
+                            return RefreshIndicator(
+                              onRefresh: () => context
+                                  .read<CategoryProductsCubit>()
+                                  .loadProducts(widget.categoryKey),
+                              child: AppSkeletonizer(
+                                enabled: isLoading,
+                                child: GridView.builder(
+                                  physics: isLoading
+                                      ? const NeverScrollableScrollPhysics()
+                                      : const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.lg,
+                                    AppSpacing.sm,
+                                    AppSpacing.lg,
+                                    AppSpacing.xxl,
+                                  ),
+                                  itemCount: items.length,
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: cols,
+                                        crossAxisSpacing: AppSpacing.md - 2,
+                                        mainAxisSpacing: AppSpacing.md - 2,
+                                        childAspectRatio: 0.72,
+                                      ),
+                                  itemBuilder: (context, index) {
+                                    final product = items[index];
+                                    final title = product.localizedName(
+                                      langCode,
+                                    );
+                                    return _CategoryProductCard(
+                                      product: product,
+                                      langCode: langCode,
+                                      onAddToCart: () async {
+                                        final ok = await context
+                                            .read<CategoryProductsCubit>()
+                                            .addToCart(product);
+                                        if (ok && context.mounted) {
+                                          AppFeedback.showSuccess(
+                                            context,
+                                            l10n.homeAddedToCart(title),
+                                          );
+                                        }
+                                      },
+                                      onToggleWishlist: () async {
+                                        final isNowWished = await context
+                                            .read<CategoryProductsCubit>()
+                                            .toggleWishlist(product);
+                                        if (isNowWished != null &&
+                                            context.mounted) {
+                                          AppFeedback.showInfo(
+                                            context,
                                             isNowWished
                                                 ? l10n.wishlistAddedFeedback(
                                                     title,
@@ -275,20 +262,18 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                                 : l10n.wishlistRemovedFeedback(
                                                     title,
                                                   ),
-                                          ),
-                                          duration: const Duration(seconds: 2),
-                                        ),
-                                      );
-                                  }
-                                },
-                              );
-                            },
-                          ),
+                                          );
+                                        }
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
+                          },
                         );
                       },
-                    );
-                  },
-                ),
+                    ),
               ),
             ],
           ),

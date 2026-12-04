@@ -44,6 +44,40 @@ class WishlistItem extends Equatable {
 
   bool get isOffer => oldPrice != null || discountAmount != null;
 
+  /// Lightweight placeholders used ONLY while loading inside `AppSkeletonizer`.
+  static const List<WishlistItem> placeholders = <WishlistItem>[
+    WishlistItem(
+      id: 'placeholder_1',
+      key: WishlistProductKey.baramiliCheese,
+      category: WishlistFilter.cheese,
+      price: 75,
+      rating: 4.9,
+      reviewCount: 128,
+      stockTag: WishlistStockTag.inStock,
+      imageAsset: 'assets/images/prod_baramili_cheese.png',
+    ),
+    WishlistItem(
+      id: 'placeholder_2',
+      key: WishlistProductKey.pasteurizedMilk,
+      category: WishlistFilter.milkAndCream,
+      price: 44,
+      rating: 4.8,
+      reviewCount: 210,
+      stockTag: WishlistStockTag.natural,
+      imageAsset: 'assets/images/prod_pasteurized_milk.png',
+    ),
+    WishlistItem(
+      id: 'placeholder_3',
+      key: WishlistProductKey.baladiGhee,
+      category: WishlistFilter.cheese,
+      price: 320,
+      rating: 5,
+      reviewCount: 340,
+      stockTag: WishlistStockTag.limited,
+      imageAsset: 'assets/images/prod_baladi_ghee.png',
+    ),
+  ];
+
   @override
   List<Object?> get props => <Object?>[
     id,

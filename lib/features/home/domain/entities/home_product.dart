@@ -28,6 +28,23 @@ class HomeProduct extends Equatable {
   final String? imageKey;
   final bool isWishlisted;
 
+  /// Lightweight placeholder used ONLY while loading inside `AppSkeletonizer`.
+  static const HomeProduct placeholder = HomeProduct(
+    id: 'placeholder',
+    key: HomeProductKey.fullCreamMilk,
+    price: 42,
+    badgeType: ProductBadgeType.fresh,
+    emoji: '🥛',
+    imageAsset: 'assets/images/cat_fresh_milk.png',
+  );
+
+  static const List<HomeProduct> placeholders = <HomeProduct>[
+    placeholder,
+    placeholder,
+    placeholder,
+    placeholder,
+  ];
+
   HomeProduct copyWith({bool? isWishlisted}) {
     return HomeProduct(
       id: id,

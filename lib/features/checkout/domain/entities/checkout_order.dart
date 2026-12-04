@@ -22,6 +22,24 @@ class CheckoutItem extends Equatable {
 
   int get lineTotal => unitPrice * quantity;
 
+  /// Lightweight placeholders used ONLY while loading inside `AppSkeletonizer`.
+  static const List<CheckoutItem> placeholders = <CheckoutItem>[
+    CheckoutItem(
+      id: 'placeholder_1',
+      productKey: 'fullCreamMilk',
+      unitPrice: 42,
+      quantity: 2,
+      imageAsset: 'assets/images/cat_fresh_milk.png',
+    ),
+    CheckoutItem(
+      id: 'placeholder_2',
+      productKey: 'naturalFeta',
+      unitPrice: 68,
+      quantity: 1,
+      imageAsset: 'assets/images/prod_feta_cheese.png',
+    ),
+  ];
+
   @override
   List<Object?> get props => <Object?>[
     id,
@@ -114,6 +132,25 @@ class CheckoutOrder extends Equatable {
   final String estimatedDelivery;
   final List<CheckoutItem> items;
   final String? createdAt;
+
+  /// Lightweight placeholder used ONLY while loading inside `AppSkeletonizer`.
+  static const CheckoutOrder placeholder = CheckoutOrder(
+    id: 'RL-84920',
+    paymentMethod: PaymentMethod.card,
+    paymentLabel: 'Mastercard •• 4242',
+    isPaid: true,
+    addressLabel: 'Home',
+    addressLine: '5th Settlement, Al Narges, Villa 14, New Cairo',
+    recipientName: 'Mohamed Ahmed',
+    recipientPhone: '01012345678',
+    subtotal: 392,
+    discountAmount: 35,
+    deliveryFee: 0,
+    total: 357,
+    stage: OrderStage.preparing,
+    estimatedDelivery: '45-60 min',
+    items: CheckoutItem.placeholders,
+  );
 
   @override
   List<Object?> get props => <Object?>[

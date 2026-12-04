@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
-import 'package:remas_land/core/errors/failure_l10n.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/app_error_view.dart';
+import 'package:remas_land/core/widgets/app_feedback.dart';
+import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/order_success_cubit.dart';
 import 'package:remas_land/features/checkout/presentation/widgets/checkout_product_l10n.dart';
@@ -81,37 +83,24 @@ class OrderSuccessScreen extends StatelessWidget {
               Expanded(
                 child: BlocBuilder<OrderSuccessCubit, OrderSuccessState>(
                   builder: (context, state) {
-                    return switch (state.status) {
-                      OrderSuccessStatus.initial ||
-                      OrderSuccessStatus.loading => const Center(
-                        child: CircularProgressIndicator(),
+                    if (state.status == OrderSuccessStatus.failure) {
+                      return AppErrorView(
+                        failure: state.failure,
+                        onRetry: () => context
+                            .read<OrderSuccessCubit>()
+                            .loadOrder(orderId),
+                      );
+                    }
+                    final isLoading =
+                        state.status == OrderSuccessStatus.initial ||
+                        state.status == OrderSuccessStatus.loading ||
+                        state.order == null;
+                    return AppSkeletonizer(
+                      enabled: isLoading,
+                      child: _OrderSuccessBody(
+                        order: state.order ?? CheckoutOrder.placeholder,
                       ),
-                      OrderSuccessStatus.failure => Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                state.failure?.toLocalizedMessage(l10n) ??
-                                    l10n.errorUnknown,
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              FilledButton(
-                                onPressed: () => context
-                                    .read<OrderSuccessCubit>()
-                                    .loadOrder(orderId),
-                                child: Text(l10n.commonRetry),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      OrderSuccessStatus.success => _OrderSuccessBody(
-                        order: state.order!,
-                      ),
-                    };
+                    );
                   },
                 ),
               ),
@@ -275,11 +264,7 @@ class _OrderSuccessBody extends StatelessWidget {
                       unawaited(
                         Clipboard.setData(ClipboardData(text: order.id)),
                       );
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(content: Text(l10n.orderSuccessCopied)),
-                        );
+                      AppFeedback.showSuccess(context, l10n.orderSuccessCopied);
                     },
                     icon: const Icon(Icons.copy_rounded, size: 15),
                     label: Text(l10n.orderSuccessCopy),
@@ -433,15 +418,10 @@ class _OrderSuccessBody extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: () {
               unawaited(context.read<OrderSuccessCubit>().loadOrder(order.id));
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      '${l10n.orderSuccessStagePreparing} • #${order.id}',
-                    ),
-                  ),
-                );
+              AppFeedback.showInfo(
+                context,
+                '${l10n.orderSuccessStagePreparing} • #${order.id}',
+              );
             },
             icon: const Icon(Icons.near_me_outlined, size: 18),
             label: Text(l10n.orderSuccessTrackCta),
@@ -460,13 +440,10 @@ class _OrderSuccessBody extends StatelessWidget {
         Center(
           child: TextButton.icon(
             onPressed: () {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.orderSuccessInvoiceReady(order.id)),
-                  ),
-                );
+              AppFeedback.showInfo(
+                context,
+                l10n.orderSuccessInvoiceReady(order.id),
+              );
             },
             icon: Icon(
               Icons.picture_as_pdf_outlined,

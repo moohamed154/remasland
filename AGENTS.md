@@ -18,7 +18,8 @@
 7. **Target 120 FPS (8.33ms Budget):** Use `const`, `BlocSelector`/`buildWhen`, lazy builders, `RepaintBoundary` on heavy painters, `memCacheWidth` on network images, and `Isolate.run` only for heavy payloads (`> 50 KB`).
 8. **Secure Auth & Unified API:** All HTTP calls go through `ApiClient` + `safeApiCall<T>` -> `Result<T>`. Tokens live ONLY in `flutter_secure_storage` (never `SharedPreferences`). Phase 1 handles `401` by wiping session & redirecting to Login; `[Phase 2]` upgrades to `QueuedInterceptor` token refresh.
 9. **Server Load Protection:** Cancel `CancelToken` on `Cubit.close()`, lock `AppButton` during loading, debounce search (`400ms`), preserve tab state (`StatefulShellRoute`). `[Phase 2]` adds in-flight `GET` deduplication.
-10. **Verified Before Done:** Pass `dart format`, `flutter analyze --fatal-infos`, `dart run tool/check_architecture.dart`, and `flutter test`.
+10. **Unified Skeleton Loading & Error UI:** NEVER build duplicate skeleton-only widgets or raw full-page `CircularProgressIndicator`s. Wrap the **real UI widget tree** in `AppSkeletonizer` / `SliverAppSkeletonizer` (`package:skeletonizer`) fed by lightweight `const` placeholder entities during loading. Render ALL screen/section errors via `AppErrorView` and transient error/success toasts via `AppFeedback`.
+11. **Verified Before Done:** Pass `dart format`, `flutter analyze --fatal-infos`, `dart run tool/check_architecture.dart`, and `flutter test`.
 
 ## Detailed Guides (Read On Demand)
 - Architecture, Inter-Feature Comms, Flavors & DI -> `docs/rules/01-architecture-and-di.md`

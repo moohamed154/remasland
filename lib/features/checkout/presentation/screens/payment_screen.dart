@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
-import 'package:remas_land/core/errors/failure_l10n.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_brand_header.dart';
+import 'package:remas_land/core/widgets/app_error_view.dart';
+import 'package:remas_land/core/widgets/app_feedback.dart';
+import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/payment_state.dart';
@@ -113,7 +115,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colorScheme = context.colorScheme;
     final appColors = context.appColors;
 
     return Scaffold(
@@ -130,18 +131,25 @@ class _PaymentScreenState extends State<PaymentScreen> {
               return;
             }
             final err = state.failure ?? state.couponFailure;
-            if (err != null) {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(err.toLocalizedMessage(l10n)),
-                    backgroundColor: colorScheme.error,
-                  ),
-                );
+            if (err != null && state.items.isNotEmpty) {
+              AppFeedback.showFailure(context, err);
             }
           },
-          builder: (context, state) {
+          builder: (context, rawState) {
+            final isLoading =
+                rawState.status == PaymentStatus.initial ||
+                rawState.status == PaymentStatus.loading;
+            final state = isLoading
+                ? rawState.copyWith(
+                    items: CheckoutItem.placeholders,
+                    addressLabel: 'Home',
+                    addressLine:
+                        '5th Settlement, Al Narges, Villa 14, New Cairo',
+                    recipientName: 'Mohamed Ahmed',
+                    recipientPhone: '01012345678',
+                  )
+                : rawState;
+
             return ResponsiveCenter(
               child: Column(
                 children: <Widget>[
@@ -156,97 +164,89 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     },
                   ),
                   Expanded(
-                    child: switch (state.status) {
-                      PaymentStatus.initial || PaymentStatus.loading =>
-                        const Center(child: CircularProgressIndicator()),
-                      PaymentStatus.failure when state.items.isEmpty => Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                state.failure?.toLocalizedMessage(l10n) ??
-                                    l10n.errorUnknown,
-                                textAlign: TextAlign.center,
+                    child:
+                        rawState.status == PaymentStatus.failure &&
+                            rawState.items.isEmpty
+                        ? AppErrorView(
+                            failure: rawState.failure,
+                            onRetry: () =>
+                                context.read<PaymentCubit>().loadCheckout(),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: () =>
+                                context.read<PaymentCubit>().loadCheckout(),
+                            child: AppSkeletonizer(
+                              enabled: isLoading,
+                              child: ListView(
+                                physics: isLoading
+                                    ? const NeverScrollableScrollPhysics()
+                                    : const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.lg,
+                                  AppSpacing.md,
+                                  AppSpacing.lg,
+                                  AppSpacing.xxl,
+                                ),
+                                children: <Widget>[
+                                  const _CheckoutStepper(),
+                                  const SizedBox(height: AppSpacing.md),
+                                  _DeliveryAddressCard(
+                                    addressLabel: state.addressLabel,
+                                    addressLine: state.addressLine,
+                                    phone: state.recipientPhone,
+                                    onChange: () =>
+                                        _showEditAddressSheet(context, state),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  _PaymentMethodsCard(
+                                    selected: state.paymentMethod,
+                                    cardHolder: state.recipientName,
+                                    onSelect: (m) => context
+                                        .read<PaymentCubit>()
+                                        .selectPaymentMethod(m),
+                                  ),
+                                  if (state.items.isNotEmpty) ...<Widget>[
+                                    const SizedBox(height: AppSpacing.md),
+                                    _OrderedItemsPreviewCard(
+                                      items: state.items,
+                                      onViewDetails: () =>
+                                          context.go(AppRoutes.cart),
+                                    ),
+                                  ],
+                                  const SizedBox(height: AppSpacing.md),
+                                  _BillBreakdownCard(
+                                    state: state,
+                                    couponController: _couponController,
+                                    onApplyCoupon: () => context
+                                        .read<PaymentCubit>()
+                                        .applyCoupon(_couponController.text),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  const _TrustBadgesStrip(),
+                                  const SizedBox(height: AppSpacing.lg),
+                                  _ConfirmPayButton(
+                                    total: state.grandTotal,
+                                    isLoading: state.isSubmitting,
+                                    enabled:
+                                        !isLoading && state.items.isNotEmpty,
+                                    onPressed: () => context
+                                        .read<PaymentCubit>()
+                                        .submitOrder(),
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Text(
+                                    l10n.paymentTermsNote,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: appColors.textMuted,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: AppSpacing.md),
-                              FilledButton(
-                                onPressed: () =>
-                                    context.read<PaymentCubit>().loadCheckout(),
-                                child: Text(l10n.commonRetry),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                      _ => RefreshIndicator(
-                        onRefresh: () =>
-                            context.read<PaymentCubit>().loadCheckout(),
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.md,
-                            AppSpacing.lg,
-                            AppSpacing.xxl,
-                          ),
-                          children: <Widget>[
-                            const _CheckoutStepper(),
-                            const SizedBox(height: AppSpacing.md),
-                            _DeliveryAddressCard(
-                              addressLabel: state.addressLabel,
-                              addressLine: state.addressLine,
-                              phone: state.recipientPhone,
-                              onChange: () =>
-                                  _showEditAddressSheet(context, state),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            _PaymentMethodsCard(
-                              selected: state.paymentMethod,
-                              cardHolder: state.recipientName,
-                              onSelect: (m) => context
-                                  .read<PaymentCubit>()
-                                  .selectPaymentMethod(m),
-                            ),
-                            if (state.items.isNotEmpty) ...<Widget>[
-                              const SizedBox(height: AppSpacing.md),
-                              _OrderedItemsPreviewCard(
-                                items: state.items,
-                                onViewDetails: () => context.go(AppRoutes.cart),
-                              ),
-                            ],
-                            const SizedBox(height: AppSpacing.md),
-                            _BillBreakdownCard(
-                              state: state,
-                              couponController: _couponController,
-                              onApplyCoupon: () => context
-                                  .read<PaymentCubit>()
-                                  .applyCoupon(_couponController.text),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            const _TrustBadgesStrip(),
-                            const SizedBox(height: AppSpacing.lg),
-                            _ConfirmPayButton(
-                              total: state.grandTotal,
-                              isLoading: state.isSubmitting,
-                              enabled: state.items.isNotEmpty,
-                              onPressed: () =>
-                                  context.read<PaymentCubit>().submitOrder(),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              l10n.paymentTermsNote,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: appColors.textMuted,
-                                height: 1.45,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    },
                   ),
                 ],
               ),

@@ -112,6 +112,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'An unexpected error occurred. Please try again.';
 
   @override
+  String get errorTitleNetwork => 'No Internet Connection';
+
+  @override
+  String get errorTitleTimeout => 'Connection Timed Out';
+
+  @override
+  String get errorTitleUnauthorized => 'Session Expired';
+
+  @override
+  String get errorTitleServer => 'Server Unavailable';
+
+  @override
+  String get errorTitleNotFound => 'Not Found';
+
+  @override
+  String get errorTitleRateLimit => 'Too Many Requests';
+
+  @override
+  String get errorTitleGeneral => 'Something Went Wrong';
+
+  @override
   String get validationRequired => 'This field is required';
 
   @override

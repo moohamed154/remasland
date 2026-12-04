@@ -11,9 +11,17 @@
 - Preload saved `ThemeMode` in `bootstrap()` before `runApp` to prevent startup flicker.
 - Verify every screen and custom painter in both Light and Dark modes.
 
-## 3. Shared UI Kit & Branded States (`core/widgets/`)
-Build incrementally — start lean in Phase 1 (`AppButton`, `AppTextField`) and expand in `[Phase 2]` as patterns repeat:
-- `AppScaffold`, `AppButton` (variants, `isLoading` lock, `>= 48dp` target, tap throttle), `AppTextField`, `AppImage` (`CachedNetworkImage` + `memCacheWidth`, SVG, Asset, Shimmer, fallback), `AppShimmer`, `AppLoadingOverlay`, `AppEmptyState`, `AppErrorState`, `AppFeedback` (Toast/Dialog/Sheet).
+## 3. Shared UI Kit, Skeletonizer Loading & Unified Error States (`core/widgets/`)
+Build lean, reusable primitives in `lib/core/widgets/` and reuse them across **every** current and future feature (zero per-feature duplication):
+- **Core Controls:** `AppButton` (variants, `isLoading` lock, `>= 48dp` target, tap throttle), `AppTextField`, `AppBrandHeader`.
+- **Unified Loading (`AppSkeletonizer` & `SliverAppSkeletonizer` via `package:skeletonizer`):**
+  - **NEVER** draw a separate duplicated skeleton widget tree (wastes code and drifts from the real layout) and **NEVER** show a raw full-page `Center(child: CircularProgressIndicator())` for data loading.
+  - Always wrap the **actual feature widget tree** in `AppSkeletonizer(enabled: isLoading, child: ...)` (or `SliverAppSkeletonizer` inside `CustomScrollView`) and supply lightweight `const` placeholder entities ONLY while `isLoading == true`.
+  - Never import `package:skeletonizer` directly in `features/` for styling — always go through `AppSkeletonizer` / `SliverAppSkeletonizer` so Light & True AMOLED Dark shimmer colors and OS `disableAnimations` (reduced motion) remain 100% consistent and zero-boilerplate.
+  - Inline action buttons (`AppButton(isLoading: true)` / small inline submit buttons) keep compact inline spinners.
+- **Unified Error UI (`AppErrorView` & `AppFeedback`):**
+  - **Every** screen/section failure MUST render `AppErrorView(failure: state.failure, onRetry: ...)` (with `compact: true` for inline sections and `SliverToBoxAdapter` inside `CustomScrollView`) so every `AppFailure` subtype (`NetworkFailure`, `TimeoutFailure`, `UnauthorizedFailure`, `ServerFailure`, `RateLimitFailure`, `NotFoundFailure`, etc.) displays a consistent icon, localized title, localized message, and `Retry` CTA without duplicating error widgets.
+  - **Every** transient error/success/info snackbar MUST go through `AppFeedback.showError(...)` / `AppFeedback.showSuccess(...)` / `AppFeedback.showInfo(...)` instead of hand-rolling raw `ScaffoldMessenger` bars across screens.
 - **`[Phase 2]` Splash:** `flutter_native_splash` supporting Light & Dark modes with `preserve()` during `bootstrap()` -> `remove()` when initial route is ready.
 
 ## 4. Localization (`flutter_localizations` + `intl`) & RTL

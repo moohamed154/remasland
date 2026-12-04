@@ -27,6 +27,24 @@ class DairyCategory extends Equatable {
   final String? imageAsset;
   final bool isBundleOffer;
 
+  /// Lightweight placeholder used ONLY while loading inside `AppSkeletonizer`.
+  static const DairyCategory placeholder = DairyCategory(
+    id: 'placeholder',
+    key: DairyCategoryKey.freshMilk,
+    itemCount: 12,
+    iconAsset: 'assets/icons/ic_cat_milk_drop.svg',
+    imageAsset: 'assets/images/cat_fresh_milk.png',
+  );
+
+  static const List<DairyCategory> placeholders = <DairyCategory>[
+    placeholder,
+    placeholder,
+    placeholder,
+    placeholder,
+    placeholder,
+    placeholder,
+  ];
+
   @override
   List<Object?> get props => <Object?>[
     id,

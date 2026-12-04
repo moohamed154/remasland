@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
-import 'package:remas_land/core/errors/failure_l10n.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
@@ -12,6 +11,9 @@ import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/app_error_view.dart';
+import 'package:remas_land/core/widgets/app_feedback.dart';
+import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
@@ -78,11 +80,9 @@ class ProfileScreen extends StatelessWidget {
                     );
                     if (ok && sheetCtx.mounted) {
                       Navigator.of(sheetCtx).pop();
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(content: Text(l10n.profileUpdated)),
-                        );
+                      if (context.mounted) {
+                        AppFeedback.showSuccess(context, l10n.profileUpdated);
+                      }
                     }
                   },
                   child: Text(l10n.profileSave),
@@ -160,11 +160,9 @@ class ProfileScreen extends StatelessWidget {
                     );
                     if (ok && sheetCtx.mounted) {
                       Navigator.of(sheetCtx).pop();
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(content: Text(l10n.profileUpdated)),
-                        );
+                      if (context.mounted) {
+                        AppFeedback.showSuccess(context, l10n.profileUpdated);
+                      }
                     }
                   },
                   child: Text(l10n.paymentSaveAddress),
@@ -387,45 +385,23 @@ class ProfileScreen extends StatelessWidget {
           listenWhen: (prev, curr) => prev.failure != curr.failure,
           listener: (context, state) {
             final failure = state.failure;
-            if (failure != null) {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(
-                    content: Text(failure.toLocalizedMessage(l10n)),
-                    backgroundColor: colorScheme.error,
-                  ),
-                );
+            if (failure != null && state.profile != null) {
+              AppFeedback.showFailure(context, failure);
             }
           },
           builder: (context, state) {
             final profile = state.profile;
-            if (state.status == ProfileStatus.loading && profile == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
             if (state.status == ProfileStatus.failure && profile == null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        state.failure?.toLocalizedMessage(l10n) ??
-                            l10n.errorUnknown,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      FilledButton(
-                        onPressed: () =>
-                            context.read<ProfileCubit>().loadProfile(),
-                        child: Text(l10n.commonRetry),
-                      ),
-                    ],
-                  ),
-                ),
+              return AppErrorView(
+                failure: state.failure,
+                onRetry: () => context.read<ProfileCubit>().loadProfile(),
               );
             }
+
+            final isLoading =
+                (state.status == ProfileStatus.initial ||
+                    state.status == ProfileStatus.loading) &&
+                profile == null;
 
             final activeProfile =
                 profile ??
@@ -438,262 +414,272 @@ class ProfileScreen extends StatelessWidget {
                   ordersCount: 0,
                   wishlistCount: 0,
                   addressLabel: 'Home',
-                  addressLine: '',
+                  addressLine: '5th Settlement, Al Narges, Villa 14, New Cairo',
                 );
 
             return ResponsiveCenter(
               child: RefreshIndicator(
                 onRefresh: () => context.read<ProfileCubit>().loadProfile(),
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-                  children: <Widget>[
-                    // Curved Royal Navy Header + Overlapping 3-Column Stats Card
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: <Widget>[
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            MediaQuery.paddingOf(context).top + AppSpacing.xl,
-                            AppSpacing.lg,
-                            72,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.vertical(
-                              bottom: Radius.circular(36),
+                child: AppSkeletonizer(
+                  enabled: isLoading,
+                  child: ListView(
+                    physics: isLoading
+                        ? const NeverScrollableScrollPhysics()
+                        : const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                    children: <Widget>[
+                      // Curved Royal Navy Header + Overlapping 3-Column Stats Card
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: <Widget>[
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              MediaQuery.paddingOf(context).top + AppSpacing.xl,
+                              AppSpacing.lg,
+                              72,
                             ),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: <Color>[
-                                appColors.bannerStart,
-                                appColors.bannerEnd,
-                              ],
+                            decoration: BoxDecoration(
+                              borderRadius: const BorderRadius.vertical(
+                                bottom: Radius.circular(36),
+                              ),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  appColors.bannerStart,
+                                  appColors.bannerEnd,
+                                ],
+                              ),
                             ),
-                          ),
-                          child: Column(
-                            children: <Widget>[
-                              Stack(
-                                clipBehavior: Clip.none,
-                                children: <Widget>[
-                                  Container(
-                                    width: 92,
-                                    height: 92,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: appColors.tileSurface,
-                                      border: Border.all(
-                                        color: appColors.onBanner.withValues(
-                                          alpha: 0.35,
+                            child: Column(
+                              children: <Widget>[
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: <Widget>[
+                                    Container(
+                                      width: 92,
+                                      height: 92,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: appColors.tileSurface,
+                                        border: Border.all(
+                                          color: appColors.onBanner.withValues(
+                                            alpha: 0.35,
+                                          ),
+                                          width: 4,
                                         ),
-                                        width: 4,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        activeProfile.initials,
+                                        style: TextStyle(
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w800,
+                                          color: colorScheme.primary,
+                                        ),
                                       ),
                                     ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      activeProfile.initials,
-                                      style: TextStyle(
-                                        fontSize: 28,
-                                        fontWeight: FontWeight.w800,
-                                        color: colorScheme.primary,
-                                      ),
-                                    ),
-                                  ),
-                                  PositionedDirectional(
-                                    bottom: 0,
-                                    end: 0,
-                                    child: Material(
-                                      color: appColors.bannerStart,
-                                      shape: CircleBorder(
-                                        side: BorderSide(
-                                          color: appColors.onBanner,
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: InkWell(
-                                        customBorder: const CircleBorder(),
-                                        onTap: () => _showEditProfileSheet(
-                                          context,
-                                          activeProfile,
-                                        ),
-                                        child: SizedBox(
-                                          width: 30,
-                                          height: 30,
-                                          child: Icon(
-                                            Icons.edit_outlined,
-                                            size: 15,
+                                    PositionedDirectional(
+                                      bottom: 0,
+                                      end: 0,
+                                      child: Material(
+                                        color: appColors.bannerStart,
+                                        shape: CircleBorder(
+                                          side: BorderSide(
                                             color: appColors.onBanner,
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: InkWell(
+                                          customBorder: const CircleBorder(),
+                                          onTap: () => _showEditProfileSheet(
+                                            context,
+                                            activeProfile,
+                                          ),
+                                          child: SizedBox(
+                                            width: 30,
+                                            height: 30,
+                                            child: Icon(
+                                              Icons.edit_outlined,
+                                              size: 15,
+                                              color: appColors.onBanner,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                Text(
+                                  activeProfile.name,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.w700,
+                                    color: appColors.onBanner,
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Text(
-                                activeProfile.name,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 21,
-                                  fontWeight: FontWeight.w700,
-                                  color: appColors.onBanner,
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                activeProfile.email,
-                                textDirection: TextDirection.ltr,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: appColors.bannerSubtitle,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          left: AppSpacing.lg,
-                          right: AppSpacing.lg,
-                          bottom: -36,
-                          child: _StatsOverviewCard(
-                            ordersCount: activeProfile.ordersCount,
-                            wishlistCount: activeProfile.wishlistCount,
-                            points: activeProfile.points,
-                            onOrdersTap: () => _showMyOrdersSheet(context),
-                            onWishlistTap: () => context.go(AppRoutes.wishlist),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 56),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          // Account Section
-                          _ProfileSectionCard(
-                            title: l10n.profileAccountSection,
-                            children: <Widget>[
-                              _ProfileMenuTile(
-                                icon: Icons.receipt_long_outlined,
-                                title: l10n.profileMyOrders,
-                                onTap: () => _showMyOrdersSheet(context),
-                              ),
-                              _ProfileMenuTile(
-                                icon: Icons.location_on_outlined,
-                                title: l10n.profileDeliveryAddresses,
-                                subtitle: activeProfile.addressLine.isEmpty
-                                    ? null
-                                    : activeProfile.addressLine,
-                                onTap: () => _showEditAddressSheet(
-                                  context,
-                                  activeProfile,
-                                ),
-                              ),
-                              _ProfileMenuTile(
-                                icon: Icons.credit_card_outlined,
-                                title: l10n.profilePaymentMethods,
-                                onTap: () => _showInfoSheet(
-                                  context,
-                                  title: l10n.profileSavedCardsTitle,
-                                  body:
-                                      '${l10n.paymentCardGoldLabel} (•••• 4242)\n${l10n.paymentWalletTitle}\n${l10n.paymentCodTitle}',
-                                  icon: Icons.credit_card_outlined,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          // Preferences Section (Live Dark Mode Switch + Live AR/EN Switch)
-                          _ProfileSectionCard(
-                            title: l10n.profilePreferencesSection,
-                            children: <Widget>[
-                              _ProfileMenuTile(
-                                icon: Icons.dark_mode_outlined,
-                                title: l10n.profileDarkMode,
-                                trailing: Switch.adaptive(
-                                  key: const Key('profile_dark_mode_switch'),
-                                  value: isDark,
-                                  onChanged: (enabled) =>
-                                      context.read<ThemeCubit>().setThemeMode(
-                                        enabled
-                                            ? ThemeMode.dark
-                                            : ThemeMode.light,
-                                      ),
-                                ),
-                                onTap: () =>
-                                    context.read<ThemeCubit>().setThemeMode(
-                                      isDark ? ThemeMode.light : ThemeMode.dark,
-                                    ),
-                              ),
-                              _ProfileMenuTile(
-                                key: const Key('profile_language_tile'),
-                                icon: Icons.language_rounded,
-                                title: l10n.profileLanguage,
-                                subtitle: l10n.profileCurrentLanguage,
-                                onTap: () =>
-                                    context.read<LocaleCubit>().toggleLocale(),
-                              ),
-                              _ProfileMenuTile(
-                                icon: Icons.help_outline_rounded,
-                                title: l10n.profileHelpSupport,
-                                onTap: () => _showInfoSheet(
-                                  context,
-                                  title: l10n.profileHelpSupport,
-                                  body: l10n.profileSupportPhone,
-                                  icon: Icons.headset_mic_outlined,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          // Delete Account Action
-                          _DangerActionButton(
-                            icon: Icons.delete_outline_rounded,
-                            label: l10n.profileDeleteAccount,
-                            isStrong: false,
-                            onTap: state.isSigningOut
-                                ? null
-                                : () => _confirmAction(
-                                    context,
-                                    title: l10n.profileDeleteConfirmTitle,
-                                    body: l10n.profileDeleteConfirmBody,
-                                    confirmLabel: l10n.profileDeleteAccount,
-                                    onConfirmed: () => unawaited(
-                                      context
-                                          .read<ProfileCubit>()
-                                          .deleteAccount(),
-                                    ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  activeProfile.email,
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: appColors.bannerSubtitle,
                                   ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: AppSpacing.sm + 4),
-                          // Sign Out Action
-                          _DangerActionButton(
-                            key: const Key('profile_logout_button'),
-                            icon: Icons.logout_rounded,
-                            label: l10n.profileLogout,
-                            isStrong: true,
-                            isLoading: state.isSigningOut,
-                            onTap: state.isSigningOut
-                                ? null
-                                : () => _confirmAction(
-                                    context,
-                                    title: l10n.profileLogoutConfirmTitle,
-                                    body: l10n.profileLogoutConfirmBody,
-                                    confirmLabel: l10n.profileLogout,
-                                    onConfirmed: () => unawaited(
-                                      context.read<ProfileCubit>().signOut(),
-                                    ),
-                                  ),
+                          Positioned(
+                            left: AppSpacing.lg,
+                            right: AppSpacing.lg,
+                            bottom: -36,
+                            child: _StatsOverviewCard(
+                              ordersCount: activeProfile.ordersCount,
+                              wishlistCount: activeProfile.wishlistCount,
+                              points: activeProfile.points,
+                              onOrdersTap: () => _showMyOrdersSheet(context),
+                              onWishlistTap: () =>
+                                  context.go(AppRoutes.wishlist),
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 56),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        child: Column(
+                          children: <Widget>[
+                            // Account Section
+                            _ProfileSectionCard(
+                              title: l10n.profileAccountSection,
+                              children: <Widget>[
+                                _ProfileMenuTile(
+                                  icon: Icons.receipt_long_outlined,
+                                  title: l10n.profileMyOrders,
+                                  onTap: () => _showMyOrdersSheet(context),
+                                ),
+                                _ProfileMenuTile(
+                                  icon: Icons.location_on_outlined,
+                                  title: l10n.profileDeliveryAddresses,
+                                  subtitle: activeProfile.addressLine.isEmpty
+                                      ? null
+                                      : activeProfile.addressLine,
+                                  onTap: () => _showEditAddressSheet(
+                                    context,
+                                    activeProfile,
+                                  ),
+                                ),
+                                _ProfileMenuTile(
+                                  icon: Icons.credit_card_outlined,
+                                  title: l10n.profilePaymentMethods,
+                                  onTap: () => _showInfoSheet(
+                                    context,
+                                    title: l10n.profileSavedCardsTitle,
+                                    body:
+                                        '${l10n.paymentCardGoldLabel} (•••• 4242)\n${l10n.paymentWalletTitle}\n${l10n.paymentCodTitle}',
+                                    icon: Icons.credit_card_outlined,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            // Preferences Section (Live Dark Mode Switch + Live AR/EN Switch)
+                            _ProfileSectionCard(
+                              title: l10n.profilePreferencesSection,
+                              children: <Widget>[
+                                _ProfileMenuTile(
+                                  icon: Icons.dark_mode_outlined,
+                                  title: l10n.profileDarkMode,
+                                  trailing: Switch.adaptive(
+                                    key: const Key('profile_dark_mode_switch'),
+                                    value: isDark,
+                                    onChanged: (enabled) =>
+                                        context.read<ThemeCubit>().setThemeMode(
+                                          enabled
+                                              ? ThemeMode.dark
+                                              : ThemeMode.light,
+                                        ),
+                                  ),
+                                  onTap: () =>
+                                      context.read<ThemeCubit>().setThemeMode(
+                                        isDark
+                                            ? ThemeMode.light
+                                            : ThemeMode.dark,
+                                      ),
+                                ),
+                                _ProfileMenuTile(
+                                  key: const Key('profile_language_tile'),
+                                  icon: Icons.language_rounded,
+                                  title: l10n.profileLanguage,
+                                  subtitle: l10n.profileCurrentLanguage,
+                                  onTap: () => context
+                                      .read<LocaleCubit>()
+                                      .toggleLocale(),
+                                ),
+                                _ProfileMenuTile(
+                                  icon: Icons.help_outline_rounded,
+                                  title: l10n.profileHelpSupport,
+                                  onTap: () => _showInfoSheet(
+                                    context,
+                                    title: l10n.profileHelpSupport,
+                                    body: l10n.profileSupportPhone,
+                                    icon: Icons.headset_mic_outlined,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            // Delete Account Action
+                            _DangerActionButton(
+                              icon: Icons.delete_outline_rounded,
+                              label: l10n.profileDeleteAccount,
+                              isStrong: false,
+                              onTap: state.isSigningOut
+                                  ? null
+                                  : () => _confirmAction(
+                                      context,
+                                      title: l10n.profileDeleteConfirmTitle,
+                                      body: l10n.profileDeleteConfirmBody,
+                                      confirmLabel: l10n.profileDeleteAccount,
+                                      onConfirmed: () => unawaited(
+                                        context
+                                            .read<ProfileCubit>()
+                                            .deleteAccount(),
+                                      ),
+                                    ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm + 4),
+                            // Sign Out Action
+                            _DangerActionButton(
+                              key: const Key('profile_logout_button'),
+                              icon: Icons.logout_rounded,
+                              label: l10n.profileLogout,
+                              isStrong: true,
+                              isLoading: state.isSigningOut,
+                              onTap: state.isSigningOut
+                                  ? null
+                                  : () => _confirmAction(
+                                      context,
+                                      title: l10n.profileLogoutConfirmTitle,
+                                      body: l10n.profileLogoutConfirmBody,
+                                      confirmLabel: l10n.profileLogout,
+                                      onConfirmed: () => unawaited(
+                                        context.read<ProfileCubit>().signOut(),
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

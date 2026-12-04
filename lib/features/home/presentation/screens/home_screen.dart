@@ -13,6 +13,9 @@ import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/utils/app_debouncer.dart';
 import 'package:remas_land/core/widgets/app_brand_header.dart';
+import 'package:remas_land/core/widgets/app_error_view.dart';
+import 'package:remas_land/core/widgets/app_feedback.dart';
+import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/features/home/domain/entities/home_product.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_state.dart';
@@ -50,14 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final title = HomeProductCard.localizedTitle(product.key, l10n);
     final ok = await context.read<HomeCubit>().addToCart(product);
     if (!ok || !mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.homeAddedToCart(title)),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    AppFeedback.showSuccess(context, l10n.homeAddedToCart(title));
   }
 
   Future<void> _onToggleWishlist(HomeProduct product) async {
@@ -65,18 +61,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final title = HomeProductCard.localizedTitle(product.key, l10n);
     final isNowWished = await context.read<HomeCubit>().toggleWishlist(product);
     if (isNowWished == null || !mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            isNowWished
-                ? l10n.wishlistAddedFeedback(title)
-                : l10n.wishlistRemovedFeedback(title),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    AppFeedback.showInfo(
+      context,
+      isNowWished
+          ? l10n.wishlistAddedFeedback(title)
+          : l10n.wishlistRemovedFeedback(title),
+    );
   }
 
   void _openCategory(String categoryKey) {
@@ -234,10 +224,29 @@ class _HomeScreenState extends State<HomeScreen> {
                       prev.searchQuery != curr.searchQuery ||
                       prev.status != curr.status,
                   builder: (context, state) {
+                    final isLoading =
+                        state.status == HomeStatus.initial ||
+                        state.status == HomeStatus.loading;
+
+                    if (state.status == HomeStatus.failure &&
+                        state.products.isEmpty) {
+                      return SliverToBoxAdapter(
+                        child: AppErrorView(
+                          failure: state.failure,
+                          compact: true,
+                          onRetry: () =>
+                              unawaited(context.read<HomeCubit>().loadHome()),
+                        ),
+                      );
+                    }
+
                     final query = state.searchQuery.toLowerCase();
-                    final items = query.isEmpty
-                        ? state.products
-                        : state.products.where((p) {
+                    final source = isLoading
+                        ? HomeProduct.placeholders
+                        : state.products;
+                    final items = query.isEmpty || isLoading
+                        ? source
+                        : source.where((p) {
                             final title = HomeProductCard.localizedTitle(
                               p.key,
                               l10n,
@@ -270,23 +279,28 @@ class _HomeScreenState extends State<HomeScreen> {
                         AppSpacing.lg + 4,
                         AppSpacing.xxl + AppSpacing.xl,
                       ),
-                      sliver: SliverGrid.builder(
-                        itemCount: items.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: gridColumns,
-                          crossAxisSpacing: AppSpacing.md - 2,
-                          mainAxisSpacing: AppSpacing.md - 2,
-                          childAspectRatio: 0.78,
+                      sliver: SliverAppSkeletonizer(
+                        enabled: isLoading,
+                        sliver: SliverGrid.builder(
+                          itemCount: items.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: gridColumns,
+                                crossAxisSpacing: AppSpacing.md - 2,
+                                mainAxisSpacing: AppSpacing.md - 2,
+                                childAspectRatio: 0.78,
+                              ),
+                          itemBuilder: (context, index) {
+                            final product = items[index];
+                            return HomeProductCard(
+                              product: product,
+                              onAddToCart: () =>
+                                  unawaited(_onAddToCart(product)),
+                              onToggleWishlist: () =>
+                                  unawaited(_onToggleWishlist(product)),
+                            );
+                          },
                         ),
-                        itemBuilder: (context, index) {
-                          final product = items[index];
-                          return HomeProductCard(
-                            product: product,
-                            onAddToCart: () => unawaited(_onAddToCart(product)),
-                            onToggleWishlist: () =>
-                                unawaited(_onToggleWishlist(product)),
-                          );
-                        },
                       ),
                     );
                   },

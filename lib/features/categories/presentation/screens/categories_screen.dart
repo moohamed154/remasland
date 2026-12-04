@@ -12,6 +12,9 @@ import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/utils/app_debouncer.dart';
 import 'package:remas_land/core/widgets/app_brand_header.dart';
+import 'package:remas_land/core/widgets/app_error_view.dart';
+import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_state.dart';
 import 'package:remas_land/features/categories/presentation/widgets/category_card.dart';
@@ -257,12 +260,33 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               BlocBuilder<CategoriesCubit, CategoriesState>(
                 buildWhen: (prev, curr) =>
                     prev.categories != curr.categories ||
-                    prev.searchQuery != curr.searchQuery,
+                    prev.searchQuery != curr.searchQuery ||
+                    prev.status != curr.status,
                 builder: (context, state) {
+                  final isLoading =
+                      state.status == CategoriesStatus.initial ||
+                      state.status == CategoriesStatus.loading;
+
+                  if (state.status == CategoriesStatus.failure &&
+                      state.categories.isEmpty) {
+                    return SliverToBoxAdapter(
+                      child: AppErrorView(
+                        failure: state.failure,
+                        compact: true,
+                        onRetry: () => unawaited(
+                          context.read<CategoriesCubit>().loadCategories(),
+                        ),
+                      ),
+                    );
+                  }
+
                   final query = state.searchQuery.toLowerCase();
-                  final items = query.isEmpty
-                      ? state.categories
-                      : state.categories.where((c) {
+                  final source = isLoading
+                      ? DairyCategory.placeholders
+                      : state.categories;
+                  final items = query.isEmpty || isLoading
+                      ? source
+                      : source.where((c) {
                           final title = CategoryCard.localizedTitle(
                             c.key,
                             l10n,
@@ -295,29 +319,32 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       AppSpacing.lg + 4,
                       AppSpacing.xxl + AppSpacing.xl,
                     ),
-                    sliver: SliverGrid.builder(
-                      itemCount: items.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: gridColumns,
-                        crossAxisSpacing: AppSpacing.sm + 2,
-                        mainAxisSpacing: AppSpacing.sm + 2,
-                        childAspectRatio: 0.67,
-                      ),
-                      itemBuilder: (context, index) {
-                        final category = items[index];
-                        return CategoryCard(
-                          category: category,
-                          onTap: () {
-                            unawaited(
-                              context.push(
-                                AppRoutes.categoryProductsPath(
-                                  category.key.name,
+                    sliver: SliverAppSkeletonizer(
+                      enabled: isLoading,
+                      sliver: SliverGrid.builder(
+                        itemCount: items.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: gridColumns,
+                          crossAxisSpacing: AppSpacing.sm + 2,
+                          mainAxisSpacing: AppSpacing.sm + 2,
+                          childAspectRatio: 0.67,
+                        ),
+                        itemBuilder: (context, index) {
+                          final category = items[index];
+                          return CategoryCard(
+                            category: category,
+                            onTap: () {
+                              unawaited(
+                                context.push(
+                                  AppRoutes.categoryProductsPath(
+                                    category.key.name,
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        );
-                      },
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
                   );
                 },

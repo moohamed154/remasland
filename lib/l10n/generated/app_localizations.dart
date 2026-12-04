@@ -290,6 +290,48 @@ abstract class AppLocalizations {
   /// **'An unexpected error occurred. Please try again.'**
   String get errorUnknown;
 
+  /// No description provided for @errorTitleNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No Internet Connection'**
+  String get errorTitleNetwork;
+
+  /// No description provided for @errorTitleTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Timed Out'**
+  String get errorTitleTimeout;
+
+  /// No description provided for @errorTitleUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Expired'**
+  String get errorTitleUnauthorized;
+
+  /// No description provided for @errorTitleServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Unavailable'**
+  String get errorTitleServer;
+
+  /// No description provided for @errorTitleNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Found'**
+  String get errorTitleNotFound;
+
+  /// No description provided for @errorTitleRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too Many Requests'**
+  String get errorTitleRateLimit;
+
+  /// No description provided for @errorTitleGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Something Went Wrong'**
+  String get errorTitleGeneral;
+
   /// No description provided for @validationRequired.
   ///
   /// In en, this message translates to:

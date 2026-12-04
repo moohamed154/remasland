@@ -36,6 +36,12 @@ void main() {
           !line.contains('ignore-color-check:')) {
         _checkHardcodedColors(path, line, lineNo, violations);
       }
+
+      if (path.startsWith('lib/features/') &&
+          !trimmed.startsWith('//') &&
+          !line.contains('ignore-loading-check:')) {
+        _checkLoadingAndErrorConventions(path, line, lineNo, violations);
+      }
     }
   }
 
@@ -64,6 +70,12 @@ final RegExp _importFeatureInternalRegex = RegExp(
 );
 final RegExp _hardcodedHexColorRegex = RegExp(r'\bColor\s*\(\s*0x[0-9a-fA-F]+');
 final RegExp _hardcodedMaterialColorRegex = RegExp(r'\bColors\.(\w+)');
+final RegExp _fullScreenSpinnerRegex = RegExp(
+  r'Center\s*\(\s*child\s*:\s*(const\s+)?CircularProgressIndicator',
+);
+final RegExp _directSkeletonizerRegex = RegExp(
+  r'\b(Skeletonizer\.sliver|Skeletonizer)\s*\(',
+);
 
 void _checkImports(
   String path,
@@ -140,5 +152,23 @@ void _checkHardcodedColors(
         '$path:$lineNo [no-hardcoded-color] Use context.colorScheme or context.appColors instead of Colors.$colorName.',
       );
     }
+  }
+}
+
+void _checkLoadingAndErrorConventions(
+  String path,
+  String line,
+  int lineNo,
+  List<String> violations,
+) {
+  if (_fullScreenSpinnerRegex.hasMatch(line)) {
+    violations.add(
+      '$path:$lineNo [use-skeletonizer] Use AppSkeletonizer / SliverAppSkeletonizer instead of full-page Center(child: CircularProgressIndicator).',
+    );
+  }
+  if (_directSkeletonizerRegex.hasMatch(line)) {
+    violations.add(
+      '$path:$lineNo [use-app-skeletonizer] Wrap UI with AppSkeletonizer / SliverAppSkeletonizer from core/widgets/ instead of raw Skeletonizer.',
+    );
   }
 }

@@ -110,6 +110,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorUnknown => 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get errorTitleNetwork => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get errorTitleTimeout => 'انتهت مهلة الاتصال';
+
+  @override
+  String get errorTitleUnauthorized => 'انتهت صلاحية الجلسة';
+
+  @override
+  String get errorTitleServer => 'الخدمة غير متاحة مؤقتاً';
+
+  @override
+  String get errorTitleNotFound => 'غير موجود';
+
+  @override
+  String get errorTitleRateLimit => 'طلبات كثيرة جداً';
+
+  @override
+  String get errorTitleGeneral => 'حدث خطأ غير متوقع';
+
+  @override
   String get validationRequired => 'هذا الحقل مطلوب';
 
   @override
