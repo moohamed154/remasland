@@ -141,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                 ),
                               ),
-                              const Center(child: RemasLandLogo(height: 112)),
+                              const Center(child: RemasLandLogo(height: 96)),
                               const SizedBox(height: AppSpacing.md),
                               Text(
                                 l10n.authCreateAccountTitle,

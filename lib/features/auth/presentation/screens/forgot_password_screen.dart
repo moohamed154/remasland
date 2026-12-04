@@ -167,7 +167,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.md),
-                              const Center(child: RemasLandLogo(height: 112)),
+                              const Center(child: RemasLandLogo(height: 96)),
                               const SizedBox(height: AppSpacing.lg),
                               AnimatedSwitcher(
                                 duration: AppDurations.normal,

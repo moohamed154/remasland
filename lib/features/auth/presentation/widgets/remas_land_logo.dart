@@ -3,28 +3,36 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 
 /// Renders the official Remas Land brand logo seamlessly in both Light & Dark modes.
+///
+/// The source asset (`289x288`) has generous outer padding around the `188x109`
+/// calligraphy mark; cropping to the content box keeps [height] proportional to
+/// the visible wordmark without wasted whitespace.
 class RemasLandLogo extends StatelessWidget {
-  const RemasLandLogo({super.key, this.height = 144});
+  const RemasLandLogo({super.key, this.height = 120});
 
+  /// Visible height of the cropped brand wordmark.
   final double height;
 
-  /// Maps pure white (`#FFFFFF`) -> `#0C1421` dark bg and dark navy (`#132238`) -> `#F7F9FD`.
+  static const double _widthCropFactor = 0.72;
+  static const double _heightCropFactor = 0.46;
+
+  /// Maps pure white (`#FFFFFF`) -> `#000000` AMOLED bg and dark navy (`#132238`) -> `#F5F7FA`.
   static const List<double> _darkModeMatrix = <double>[
-    -0.996,
+    -1.038,
     0,
     0,
     0,
-    266,
+    265,
     0,
-    -1.036,
-    0,
-    0,
-    284,
+    -1.118,
     0,
     0,
-    -1.106,
+    285,
     0,
-    315,
+    0,
+    -1.256,
+    0,
+    320,
     0,
     0,
     0,
@@ -36,11 +44,12 @@ class RemasLandLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = ClipRect(
       child: Align(
-        widthFactor: 0.92,
-        heightFactor: 0.92,
+        alignment: const Alignment(0, -0.06),
+        widthFactor: _widthCropFactor,
+        heightFactor: _heightCropFactor,
         child: Image.asset(
           AppAssets.logo,
-          height: height,
+          height: height / _heightCropFactor,
           fit: BoxFit.contain,
           semanticLabel: context.l10n.appName,
         ),
