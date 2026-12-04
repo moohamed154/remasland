@@ -17,7 +17,7 @@ import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_text_field.dart';
 import 'package:remas_land/features/auth/presentation/cubit/register_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/register_state.dart';
-import 'package:remas_land/features/auth/presentation/widgets/remas_land_logo.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header.dart';
 
 /// Branded Sign Up screen matching Remas Land's Light & True AMOLED Dark system.
 class RegisterScreen extends StatefulWidget {
@@ -86,258 +86,222 @@ class _RegisterScreenState extends State<RegisterScreen> {
               top: 0,
               start: 0,
               end: 0,
+              height: 176,
               child: ExcludeSemantics(
                 child: RepaintBoundary(
                   child: SvgPicture.asset(
                     isDark ? AppAssets.loginWaveDark : AppAssets.loginWaveLight,
-                    fit: BoxFit.fill,
-                    height: 150,
+                    fit: BoxFit.cover,
                     matchTextDirection: true,
                   ),
                 ),
               ),
             ),
             SafeArea(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: ResponsiveCenter(
-                        maxWidth: 460,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.pagePadding,
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pagePadding,
+                ),
+                child: ResponsiveCenter(
+                  maxWidth: 420,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        AuthBrandHeader(
+                          title: l10n.authCreateAccountTitle,
+                          subtitle: l10n.authCreateAccountSubtitle,
                         ),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              const SizedBox(height: AppSpacing.xl),
-                              const Center(child: RemasLandLogo(height: 96)),
-                              const SizedBox(height: AppSpacing.md),
-                              Text(
-                                l10n.authCreateAccountTitle,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.5,
-                                  color: colorScheme.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                l10n.authCreateAccountSubtitle,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: appColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xl),
-                              // Full Name
-                              AppTextField(
-                                controller: _nameController,
-                                hintText: l10n.authFullNameHint,
-                                textInputAction: TextInputAction.next,
-                                validator: (v) =>
-                                    AppValidators.requiredField(v, l10n),
-                                prefixIcon: Icon(
-                                  Icons.person_outline_rounded,
-                                  size: 20,
-                                  color: appColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              // Email
-                              AppTextField(
-                                controller: _emailController,
-                                hintText: l10n.authEmailHint,
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.next,
-                                validator: (v) => AppValidators.email(v, l10n),
-                                prefixIcon: Icon(
-                                  Icons.email_outlined,
-                                  size: 20,
-                                  color: appColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              // Phone (Optional)
-                              AppTextField(
-                                controller: _phoneController,
-                                hintText: l10n.authPhoneOptionalHint,
-                                keyboardType: TextInputType.phone,
-                                textInputAction: TextInputAction.next,
-                                prefixIcon: Icon(
-                                  Icons.phone_outlined,
-                                  size: 20,
-                                  color: appColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              // Password
-                              AppTextField(
-                                controller: _passwordController,
-                                hintText: l10n.authPasswordHint,
-                                isPassword: true,
-                                textInputAction: TextInputAction.next,
-                                validator: (v) =>
-                                    AppValidators.password(v, l10n),
-                                prefixIcon: Icon(
-                                  Icons.lock_outline_rounded,
-                                  size: 20,
-                                  color: appColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              // Confirm Password
-                              AppTextField(
-                                controller: _confirmController,
-                                hintText: l10n.authConfirmPasswordHint,
-                                isPassword: true,
-                                textInputAction: TextInputAction.done,
-                                onFieldSubmitted: (_) => _onSubmit(),
-                                validator: (v) => AppValidators.confirmPassword(
-                                  v,
-                                  _passwordController.text,
-                                  l10n,
-                                ),
-                                prefixIcon: Icon(
-                                  Icons.lock_reset_rounded,
-                                  size: 20,
-                                  color: appColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              // Accept Terms Checkbox
-                              BlocSelector<RegisterCubit, RegisterState, bool>(
-                                selector: (s) => s.acceptedTerms,
-                                builder: (context, accepted) {
-                                  return InkWell(
-                                    onTap: () => context
-                                        .read<RegisterCubit>()
-                                        .toggleAcceptedTerms(),
-                                    borderRadius: AppRadius.smBorder,
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        minHeight: 48,
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: AppSpacing.xs,
-                                        ),
-                                        child: Row(
-                                          children: <Widget>[
-                                            AnimatedContainer(
-                                              duration: AppDurations.fast,
-                                              width: 18,
-                                              height: 18,
-                                              decoration: BoxDecoration(
-                                                color: accepted
-                                                    ? colorScheme.primary
-                                                    : colorScheme.surface,
-                                                borderRadius:
-                                                    AppRadius.xsBorder,
-                                                border: Border.all(
-                                                  color: accepted
-                                                      ? colorScheme.primary
-                                                      : appColors
-                                                            .checkboxBorder,
-                                                ),
-                                              ),
-                                              child: accepted
-                                                  ? Icon(
-                                                      Icons.check,
-                                                      size: 13,
-                                                      color: appColors.onBanner,
-                                                    )
-                                                  : null,
-                                            ),
-                                            const SizedBox(
-                                              width: AppSpacing.sm,
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                l10n.authAgreeTerms,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color:
-                                                      appColors.textSecondary,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              // Create Account CTA
-                              BlocSelector<RegisterCubit, RegisterState, bool>(
-                                selector: (s) => s.isLoading,
-                                builder: (context, isLoading) {
-                                  return AppButton(
-                                    label: l10n.authCreateAccountCta,
-                                    isLoading: isLoading,
-                                    onPressed: _onSubmit,
-                                    trailingIcon: Icons.arrow_forward_rounded,
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              // Back to Login footer
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: AppSpacing.xs,
-                                children: <Widget>[
-                                  Text(
-                                    l10n.authAlreadyHaveAccount,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: appColors.textSecondary,
-                                    ),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      if (context.canPop()) {
-                                        context.pop();
-                                      } else {
-                                        context.go(AppRoutes.login);
-                                      }
-                                    },
-                                    style: TextButton.styleFrom(
-                                      minimumSize: const Size(48, 48),
-                                    ),
-                                    child: Text(
-                                      l10n.authSignIn,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: colorScheme.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.xl),
-                            ],
+                        // Full Name
+                        AppTextField(
+                          controller: _nameController,
+                          hintText: l10n.authFullNameHint,
+                          textInputAction: TextInputAction.next,
+                          validator: (v) =>
+                              AppValidators.requiredField(v, l10n),
+                          prefixIcon: Icon(
+                            Icons.person_outline_rounded,
+                            size: 20,
+                            color: appColors.textMuted,
                           ),
                         ),
-                      ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Email
+                        AppTextField(
+                          controller: _emailController,
+                          hintText: l10n.authEmailHint,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          validator: (v) => AppValidators.email(v, l10n),
+                          prefixIcon: Icon(
+                            Icons.email_outlined,
+                            size: 20,
+                            color: appColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Phone (Optional)
+                        AppTextField(
+                          controller: _phoneController,
+                          hintText: l10n.authPhoneOptionalHint,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                          prefixIcon: Icon(
+                            Icons.phone_outlined,
+                            size: 20,
+                            color: appColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Password
+                        AppTextField(
+                          controller: _passwordController,
+                          hintText: l10n.authPasswordHint,
+                          isPassword: true,
+                          textInputAction: TextInputAction.next,
+                          validator: (v) => AppValidators.password(v, l10n),
+                          prefixIcon: Icon(
+                            Icons.lock_outline_rounded,
+                            size: 20,
+                            color: appColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Confirm Password
+                        AppTextField(
+                          controller: _confirmController,
+                          hintText: l10n.authConfirmPasswordHint,
+                          isPassword: true,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _onSubmit(),
+                          validator: (v) => AppValidators.confirmPassword(
+                            v,
+                            _passwordController.text,
+                            l10n,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.lock_reset_rounded,
+                            size: 20,
+                            color: appColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        // Accept Terms Checkbox
+                        BlocSelector<RegisterCubit, RegisterState, bool>(
+                          selector: (s) => s.acceptedTerms,
+                          builder: (context, accepted) {
+                            return InkWell(
+                              onTap: () => context
+                                  .read<RegisterCubit>()
+                                  .toggleAcceptedTerms(),
+                              borderRadius: AppRadius.smBorder,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.xs,
+                                  ),
+                                  child: Row(
+                                    children: <Widget>[
+                                      AnimatedContainer(
+                                        duration: AppDurations.fast,
+                                        width: 18,
+                                        height: 18,
+                                        decoration: BoxDecoration(
+                                          color: accepted
+                                              ? colorScheme.primary
+                                              : colorScheme.surface,
+                                          borderRadius: AppRadius.xsBorder,
+                                          border: Border.all(
+                                            color: accepted
+                                                ? colorScheme.primary
+                                                : appColors.checkboxBorder,
+                                          ),
+                                        ),
+                                        child: accepted
+                                            ? Icon(
+                                                Icons.check,
+                                                size: 13,
+                                                color: appColors.onBanner,
+                                              )
+                                            : null,
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Expanded(
+                                        child: Text(
+                                          l10n.authAgreeTerms,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: appColors.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Create Account CTA
+                        BlocSelector<RegisterCubit, RegisterState, bool>(
+                          selector: (s) => s.isLoading,
+                          builder: (context, isLoading) {
+                            return AppButton(
+                              label: l10n.authCreateAccountCta,
+                              isLoading: isLoading,
+                              onPressed: _onSubmit,
+                              trailingIcon: Icons.arrow_forward_rounded,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        // Back to Login footer
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: AppSpacing.xs,
+                          children: <Widget>[
+                            Text(
+                              l10n.authAlreadyHaveAccount,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: appColors.textSecondary,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                if (context.canPop()) {
+                                  context.pop();
+                                } else {
+                                  context.go(AppRoutes.login);
+                                }
+                              },
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
+                              child: Text(
+                                l10n.authSignIn,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ],

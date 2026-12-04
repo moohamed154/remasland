@@ -17,7 +17,7 @@ import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_text_field.dart';
 import 'package:remas_land/features/auth/presentation/cubit/forgot_password_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/forgot_password_state.dart';
-import 'package:remas_land/features/auth/presentation/widgets/remas_land_logo.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header.dart';
 
 /// 2-step Forgot & Reset Password screen matching Remas Land's Light & AMOLED Dark system.
 class ForgotPasswordScreen extends StatefulWidget {
@@ -106,88 +106,77 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 top: 0,
                 start: 0,
                 end: 0,
+                height: 176,
                 child: ExcludeSemantics(
                   child: RepaintBoundary(
                     child: SvgPicture.asset(
                       isDark
                           ? AppAssets.loginWaveDark
                           : AppAssets.loginWaveLight,
-                      fit: BoxFit.fill,
-                      height: 150,
+                      fit: BoxFit.cover,
                       matchTextDirection: true,
                     ),
                   ),
                 ),
               ),
               SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pagePadding,
+                  ),
+                  child: ResponsiveCenter(
+                    maxWidth: 420,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        AuthBrandHeader(
+                          title: isVerifyStep
+                              ? l10n.authResetStepTitle
+                              : l10n.authForgotTitle,
+                          subtitle: isVerifyStep
+                              ? l10n.authResetStepSubtitle
+                              : l10n.authForgotSubtitle,
                         ),
-                        child: ResponsiveCenter(
-                          maxWidth: 460,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.pagePadding,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              const SizedBox(height: AppSpacing.xl),
-                              const Center(child: RemasLandLogo(height: 96)),
-                              const SizedBox(height: AppSpacing.lg),
-                              AnimatedSwitcher(
-                                duration: AppDurations.normal,
-                                child: isVerifyStep
-                                    ? _buildVerifyAndResetForm(
-                                        context,
-                                        state: state,
-                                      )
-                                    : _buildRequestCodeForm(
-                                        context,
-                                        state: state,
-                                      ),
+                        AnimatedSwitcher(
+                          duration: AppDurations.normal,
+                          child: isVerifyStep
+                              ? _buildVerifyAndResetForm(context, state: state)
+                              : _buildRequestCodeForm(context, state: state),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Center(
+                          child: TextButton.icon(
+                            onPressed: () {
+                              if (context.canPop()) {
+                                context.pop();
+                              } else {
+                                context.go(AppRoutes.login);
+                              }
+                            },
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            icon: Icon(
+                              Icons.arrow_back_rounded,
+                              size: 16,
+                              color: appColors.linkAccent,
+                            ),
+                            label: Text(
+                              l10n.authBackToLogin,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: appColors.linkAccent,
                               ),
-                              const SizedBox(height: AppSpacing.lg),
-                              Center(
-                                child: TextButton.icon(
-                                  onPressed: () {
-                                    if (context.canPop()) {
-                                      context.pop();
-                                    } else {
-                                      context.go(AppRoutes.login);
-                                    }
-                                  },
-                                  style: TextButton.styleFrom(
-                                    minimumSize: const Size(48, 48),
-                                  ),
-                                  icon: Icon(
-                                    Icons.arrow_back_rounded,
-                                    size: 16,
-                                    color: appColors.linkAccent,
-                                  ),
-                                  label: Text(
-                                    l10n.authBackToLogin,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: appColors.linkAccent,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xl),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                        const SizedBox(height: AppSpacing.xl),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -202,7 +191,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     required ForgotPasswordState state,
   }) {
     final l10n = context.l10n;
-    final colorScheme = context.colorScheme;
     final appColors = context.appColors;
 
     return Form(
@@ -211,27 +199,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         key: const ValueKey<String>('request_code_step'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            l10n.authForgotTitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.authForgotSubtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13.5,
-              color: appColors.textMuted,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
           AppTextField(
             controller: _identifierController,
             hintText: l10n.authEmailOrPhoneHint,
@@ -271,28 +238,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         key: const ValueKey<String>('verify_reset_step'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            l10n.authResetStepTitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.authResetStepSubtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13.5,
-              color: appColors.textMuted,
-              height: 1.45,
-            ),
-          ),
           if (state.demoCode != null && state.demoCode!.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
