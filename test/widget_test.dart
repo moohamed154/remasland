@@ -4,29 +4,39 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remas_land/app/app.dart';
 import 'package:remas_land/app/router/app_router.dart';
 import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
+import 'package:remas_land/core/network/api_result.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
 import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
-import 'package:remas_land/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:remas_land/features/cart/domain/entities/cart_item.dart';
 import 'package:remas_land/features/cart/domain/repositories/cart_repository.dart';
 import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
-import 'package:remas_land/features/categories/data/repositories/categories_repository_impl.dart';
+import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
-import 'package:remas_land/features/home/data/repositories/home_repository_impl.dart';
+import 'package:remas_land/features/home/domain/entities/home_product.dart';
 import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
-import 'package:remas_land/features/wishlist/data/repositories/wishlist_repository_impl.dart';
+import 'package:remas_land/features/wishlist/domain/entities/wishlist_item.dart';
 import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
 import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 
 class _MockLocalStorage extends Mock implements LocalStorage;
 
 class _MockSecureStorage extends Mock implements SecureStorage;
+
+class _MockHomeRepository extends Mock implements HomeRepository;
+
+class _MockCategoriesRepository extends Mock implements CategoriesRepository;
+
+class _MockCartRepository extends Mock implements CartRepository;
+
+class _MockWishlistRepository extends Mock implements WishlistRepository;
 
 void main() {
   late _MockLocalStorage localStorage;
@@ -37,12 +47,84 @@ void main() {
     localStorage = _MockLocalStorage();
     secureStorage = _MockSecureStorage();
 
+    final homeRepo = _MockHomeRepository();
+    final categoriesRepo = _MockCategoriesRepository();
+    final cartRepo = _MockCartRepository();
+    final wishlistRepo = _MockWishlistRepository();
+
     when(() => localStorage.getString(any())).thenReturn(null);
     when(() => localStorage.setString(any(), any()))
         .thenAnswer((_) async => true);
     when(() => secureStorage.readAccessToken())
         .thenAnswer((_) async => 'valid_token');
     when(() => secureStorage.clearAll()).thenAnswer((_) async {});
+
+    when(
+      () => homeRepo.fetchFeaturedProducts(
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success<List<HomeProduct>>(<HomeProduct>[
+        HomeProduct(
+          id: 'prod_milk_1l',
+          key: HomeProductKey.fullCreamMilk,
+          price: 42,
+          badgeType: ProductBadgeType.fresh,
+          emoji: '🥛',
+          imageAsset: AppAssets.catFreshMilk,
+        ),
+      ]),
+    );
+
+    when(
+      () => categoriesRepo.fetchCategories(
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success<List<DairyCategory>>(<DairyCategory>[
+        DairyCategory(
+          id: 'cat_fresh_milk',
+          key: DairyCategoryKey.freshMilk,
+          itemCount: 12,
+          iconAsset: AppAssets.icCatMilkDrop,
+          imageAsset: AppAssets.catFreshMilk,
+        ),
+      ]),
+    );
+
+    when(() => cartRepo.fetchCartItems(cancelToken: any(named: 'cancelToken')))
+        .thenAnswer(
+          (_) async => const Success<List<CartItem>>(<CartItem>[
+            CartItem(
+              id: 'cart_milk',
+              key: CartProductKey.fullCreamMilk,
+              section: CartSectionKey.milk,
+              unitPrice: 42,
+              quantity: 2,
+              badgeType: CartBadgeType.fresh,
+              imageAsset: AppAssets.catFreshMilk,
+            ),
+          ]),
+        );
+
+    when(
+      () => wishlistRepo.fetchWishlist(cancelToken: any(named: 'cancelToken')),
+    ).thenAnswer(
+      (_) async => const Success<List<WishlistItem>>(<WishlistItem>[
+        WishlistItem(
+          id: 'wish_baramili',
+          key: WishlistProductKey.baramiliCheese,
+          category: WishlistFilter.cheese,
+          price: 75,
+          oldPrice: 85,
+          discountAmount: 10,
+          rating: 4.9,
+          reviewCount: 128,
+          stockTag: WishlistStockTag.inStock,
+          imageAsset: AppAssets.prodBaramiliCheese,
+        ),
+      ]),
+    );
 
     final sessionCubit = SessionCubit(secureStorage);
     await sessionCubit.checkSession();
@@ -52,22 +134,20 @@ void main() {
       ..registerSingleton<LocaleCubit>(LocaleCubit(localStorage))
       ..registerSingleton<SessionCubit>(sessionCubit)
       ..registerSingleton<CartBadgeCubit>(CartBadgeCubit())
-      ..registerLazySingleton<HomeRepository>(HomeRepositoryImpl.new)
+      ..registerLazySingleton<HomeRepository>(() => homeRepo)
       ..registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()))
-      ..registerLazySingleton<CategoriesRepository>(
-        CategoriesRepositoryImpl.new,
-      )
+      ..registerLazySingleton<CategoriesRepository>(() => categoriesRepo)
       ..registerFactory<CategoriesCubit>(
         () => CategoriesCubit(sl<CategoriesRepository>()),
       )
-      ..registerLazySingleton<CartRepository>(CartRepositoryImpl.new)
+      ..registerLazySingleton<CartRepository>(() => cartRepo)
       ..registerFactory<CartCubit>(
         () => CartCubit(
           repository: sl<CartRepository>(),
           cartBadgeCubit: sl<CartBadgeCubit>(),
         ),
       )
-      ..registerLazySingleton<WishlistRepository>(WishlistRepositoryImpl.new)
+      ..registerLazySingleton<WishlistRepository>(() => wishlistRepo)
       ..registerFactory<WishlistCubit>(
         () => WishlistCubit(
           repository: sl<WishlistRepository>(),

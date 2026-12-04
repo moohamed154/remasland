@@ -70,4 +70,29 @@ abstract final class AppAssets {
   static const String icNavCart = 'assets/icons/ic_nav_cart.svg';
   static const String icNavWishlist = 'assets/icons/ic_nav_wishlist.svg';
   static const String icNavProfile = 'assets/icons/ic_nav_profile.svg';
+
+  /// Maps API asset keys (`catFreshMilk`, `icCatCheese`, etc.) to local asset paths.
+  static String? resolveKey(String? key) {
+    return switch (key) {
+      'catHeroDairy' => catHeroDairy,
+      'catFreshMilk' => catFreshMilk,
+      'catYogurt' => catYogurt,
+      'catButterGhee' => catButterGhee,
+      'catJuices' => catJuices,
+      'prodFetaCheese' => prodFetaCheese,
+      'prodBaladiButter' => prodBaladiButter,
+      'prodBaramiliCheese' => prodBaramiliCheese,
+      'prodPasteurizedMilk' => prodPasteurizedMilk,
+      'prodBaladiGhee' => prodBaladiGhee,
+      'prodNaturalYogurt' => prodNaturalYogurt,
+      'prodBaladiCream' => prodBaladiCream,
+      'icCatMilkDrop' => icCatMilkDrop,
+      'icCatCheese' => icCatCheese,
+      'icCatYogurtBowl' => icCatYogurtBowl,
+      'icCatCream' => icCatCream,
+      'icCatJuices' => icCatJuices,
+      'icCatSavings' => icCatSavings,
+      _ => null,
+    };
+  }
 }

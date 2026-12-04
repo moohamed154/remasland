@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
@@ -5,7 +7,7 @@ import 'package:remas_land/features/cart/domain/entities/cart_item.dart';
 import 'package:remas_land/features/cart/domain/repositories/cart_repository.dart';
 import 'package:remas_land/features/cart/presentation/cubit/cart_state.dart';
 
-/// Manages Cart items, quantities, clearing, and keeps [CartBadgeCubit] synced.
+/// Manages Cart items with optimistic updates backed by the live Cart API.
 class CartCubit extends Cubit<CartState> {
   CartCubit({required this._repository, required this._cartBadgeCubit})
     : super(const CartState());
@@ -40,22 +42,31 @@ class CartCubit extends Cubit<CartState> {
   }
 
   void incrementQuantity(String itemId) {
+    int? nextQty;
     final updated = state.items
-        .map(
-          (item) => item.id == itemId
-              ? item.copyWith(quantity: item.quantity + 1)
-              : item,
-        )
+        .map((item) {
+          if (item.id == itemId) {
+            nextQty = item.quantity + 1;
+            return item.copyWith(quantity: nextQty);
+          }
+          return item;
+        })
         .toList(growable: false);
+
     emit(state.copyWith(items: updated));
+    if (nextQty != null) {
+      unawaited(_repository.updateQuantity(itemId: itemId, quantity: nextQty!));
+    }
   }
 
   void decrementQuantity(String itemId) {
+    int? nextQty;
     final updated = <CartItem>[];
     for (final item in state.items) {
       if (item.id == itemId) {
-        if (item.quantity > 1) {
-          updated.add(item.copyWith(quantity: item.quantity - 1));
+        nextQty = item.quantity - 1;
+        if (nextQty > 0) {
+          updated.add(item.copyWith(quantity: nextQty));
         }
       } else {
         updated.add(item);
@@ -63,6 +74,10 @@ class CartCubit extends Cubit<CartState> {
     }
     _cartBadgeCubit.setCount(updated.length);
     emit(state.copyWith(items: List<CartItem>.unmodifiable(updated)));
+
+    if (nextQty != null) {
+      unawaited(_repository.updateQuantity(itemId: itemId, quantity: nextQty));
+    }
   }
 
   void removeItem(String itemId) {
@@ -71,11 +86,13 @@ class CartCubit extends Cubit<CartState> {
         .toList(growable: false);
     _cartBadgeCubit.setCount(updated.length);
     emit(state.copyWith(items: updated));
+    unawaited(_repository.removeItem(itemId));
   }
 
   void clearCart() {
     _cartBadgeCubit.setCount(0);
     emit(state.copyWith(items: const <CartItem>[]));
+    unawaited(_repository.clearCart());
   }
 
   @override

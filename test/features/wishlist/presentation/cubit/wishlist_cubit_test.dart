@@ -46,6 +46,11 @@ void main() {
     when(
       () => repository.fetchWishlist(cancelToken: any(named: 'cancelToken')),
     ).thenAnswer((_) async => const Success<List<WishlistItem>>(sampleItems));
+    when(() => repository.removeItem(any())).thenAnswer(
+      (_) async => const Success<List<WishlistItem>>(<WishlistItem>[]),
+    );
+    when(() => repository.moveAllToCart())
+        .thenAnswer((_) async => const Success<int>(2));
   });
 
   tearDown(() async {

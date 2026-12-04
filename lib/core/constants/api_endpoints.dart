@@ -1,10 +1,24 @@
 /// Centralized API endpoint paths. Never scatter raw URL strings in features.
 abstract final class ApiEndpoints {
+  // Auth
   static const String login = '/auth/login';
   static const String register = '/auth/register';
   static const String logout = '/auth/logout';
   static const String refreshToken = '/auth/refresh';
   static const String profile = '/auth/me';
+
+  // Home & Catalog
+  static const String homeFeatured = '/home/featured';
+  static const String categories = '/categories';
+
+  // Cart
+  static const String cart = '/cart';
+  static String cartItem(String id) => '/cart/items/$id';
+
+  // Wishlist
+  static const String wishlist = '/wishlist';
+  static String wishlistItem(String id) => '/wishlist/$id';
+  static const String wishlistMoveAllToCart = '/wishlist/move-all-to-cart';
 
   /// Endpoints excluded from automatic 401 session-expiration interception.
   static const Set<String> authExcludedPaths = <String>{

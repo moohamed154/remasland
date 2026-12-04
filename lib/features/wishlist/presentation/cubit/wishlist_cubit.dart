@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
@@ -5,7 +7,7 @@ import 'package:remas_land/features/wishlist/domain/entities/wishlist_item.dart'
 import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
 import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_state.dart';
 
-/// Manages Wishlist items, category filter chips, and bulk move-to-cart action.
+/// Manages Wishlist items, filters, and syncs mutations with the live API.
 class WishlistCubit extends Cubit<WishlistState> {
   WishlistCubit({required this._repository, required this._cartBadgeCubit})
     : super(const WishlistState());
@@ -47,6 +49,7 @@ class WishlistCubit extends Cubit<WishlistState> {
         .where((item) => item.id != itemId)
         .toList(growable: false);
     emit(state.copyWith(items: updated));
+    unawaited(_repository.removeItem(itemId));
   }
 
   void addSingleToCart() {
@@ -58,6 +61,7 @@ class WishlistCubit extends Cubit<WishlistState> {
     if (count == 0) return 0;
     _cartBadgeCubit.increment(count);
     emit(state.copyWith(items: const <WishlistItem>[]));
+    unawaited(_repository.moveAllToCart());
     return count;
   }
 

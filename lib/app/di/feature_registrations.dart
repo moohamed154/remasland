@@ -36,15 +36,21 @@ void registerFeatureDependencies() {
       ),
     )
     // Home
-    ..registerLazySingleton<HomeRepository>(HomeRepositoryImpl.new)
+    ..registerLazySingleton<HomeRepository>(
+      () => HomeRepositoryImpl(sl<ApiClient>()),
+    )
     ..registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()))
     // Categories
-    ..registerLazySingleton<CategoriesRepository>(CategoriesRepositoryImpl.new)
+    ..registerLazySingleton<CategoriesRepository>(
+      () => CategoriesRepositoryImpl(sl<ApiClient>()),
+    )
     ..registerFactory<CategoriesCubit>(
       () => CategoriesCubit(sl<CategoriesRepository>()),
     )
     // Cart
-    ..registerLazySingleton<CartRepository>(CartRepositoryImpl.new)
+    ..registerLazySingleton<CartRepository>(
+      () => CartRepositoryImpl(sl<ApiClient>()),
+    )
     ..registerFactory<CartCubit>(
       () => CartCubit(
         repository: sl<CartRepository>(),
@@ -52,7 +58,9 @@ void registerFeatureDependencies() {
       ),
     )
     // Wishlist
-    ..registerLazySingleton<WishlistRepository>(WishlistRepositoryImpl.new)
+    ..registerLazySingleton<WishlistRepository>(
+      () => WishlistRepositoryImpl(sl<ApiClient>()),
+    )
     ..registerFactory<WishlistCubit>(
       () => WishlistCubit(
         repository: sl<WishlistRepository>(),

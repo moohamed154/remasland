@@ -1,75 +1,90 @@
+import 'package:dio/dio.dart';
+import 'package:remas_land/core/constants/api_endpoints.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/network/api_client.dart';
 import 'package:remas_land/core/network/api_result.dart';
+import 'package:remas_land/core/network/safe_api_call.dart';
 import 'package:remas_land/features/wishlist/domain/entities/wishlist_item.dart';
 import 'package:remas_land/features/wishlist/domain/repositories/wishlist_repository.dart';
 
-/// Concrete [WishlistRepository] seeded with the 5 Figma wishlist items
-/// until the backend `/wishlist` endpoint is wired via `ApiClient`.
+/// Concrete [WishlistRepository] synced with the live Express + SQLite Wishlist API.
 class WishlistRepositoryImpl implements WishlistRepository {
-  const WishlistRepositoryImpl();
+  const WishlistRepositoryImpl(this._apiClient);
 
-  static const List<WishlistItem> _items = <WishlistItem>[
-    WishlistItem(
-      id: 'wish_baramili',
-      key: WishlistProductKey.baramiliCheese,
-      category: WishlistFilter.cheese,
-      price: 75,
-      oldPrice: 85,
-      discountAmount: 10,
-      rating: 4.9,
-      reviewCount: 128,
-      stockTag: WishlistStockTag.inStock,
-      overlayBadge: WishlistOverlayBadge.discount,
-      imageAsset: AppAssets.prodBaramiliCheese,
-    ),
-    WishlistItem(
-      id: 'wish_milk',
-      key: WishlistProductKey.pasteurizedMilk,
-      category: WishlistFilter.milkAndCream,
-      price: 44,
-      rating: 4.8,
-      reviewCount: 210,
-      stockTag: WishlistStockTag.natural,
-      overlayBadge: WishlistOverlayBadge.freshToday,
-      imageAsset: AppAssets.prodPasteurizedMilk,
-    ),
-    WishlistItem(
-      id: 'wish_ghee',
-      key: WishlistProductKey.baladiGhee,
-      category: WishlistFilter.cheese,
-      price: 320,
-      rating: 5,
-      reviewCount: 340,
-      stockTag: WishlistStockTag.limited,
-      overlayBadge: WishlistOverlayBadge.mostPopular,
-      imageAsset: AppAssets.prodBaladiGhee,
-    ),
-    WishlistItem(
-      id: 'wish_yogurt',
-      key: WishlistProductKey.naturalYogurt,
-      category: WishlistFilter.milkAndCream,
-      price: 60,
-      rating: 4.7,
-      reviewCount: 88,
-      stockTag: WishlistStockTag.inStock,
-      imageAsset: AppAssets.prodNaturalYogurt,
-    ),
-    WishlistItem(
-      id: 'wish_cream',
-      key: WishlistProductKey.baladiCream,
-      category: WishlistFilter.milkAndCream,
-      price: 45,
-      rating: 4.9,
-      reviewCount: 96,
-      stockTag: WishlistStockTag.readyToShip,
-      imageAsset: AppAssets.prodBaladiCream,
-    ),
-  ];
+  final ApiClient _apiClient;
 
   @override
-  Future<Result<List<WishlistItem>>> fetchWishlist({
-    Object? cancelToken,
-  }) async {
-    return const Success<List<WishlistItem>>(_items);
+  Future<Result<List<WishlistItem>>> fetchWishlist({Object? cancelToken}) {
+    return safeApiCall<List<WishlistItem>>(() async {
+      final response = await _apiClient.get<Map<String, dynamic>>(
+        ApiEndpoints.wishlist,
+        cancelToken: cancelToken is CancelToken ? cancelToken : null,
+      );
+      return _parseList(response.data);
+    });
+  }
+
+  @override
+  Future<Result<List<WishlistItem>>> removeItem(String itemId) {
+    return safeApiCall<List<WishlistItem>>(() async {
+      final response = await _apiClient.delete<Map<String, dynamic>>(
+        ApiEndpoints.wishlistItem(itemId),
+      );
+      return _parseList(response.data);
+    });
+  }
+
+  @override
+  Future<Result<int>> moveAllToCart() {
+    return safeApiCall<int>(() async {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        ApiEndpoints.wishlistMoveAllToCart,
+      );
+      final data = response.data?['data'] as Map<String, dynamic>?;
+      return (data?['moved_count'] as num?)?.toInt() ?? 0;
+    });
+  }
+
+  List<WishlistItem> _parseList(Map<String, dynamic>? body) {
+    final rawList = (body?['data'] as List<dynamic>?) ?? <dynamic>[];
+    return rawList
+        .whereType<Map<String, dynamic>>()
+        .map(_fromJson)
+        .toList(growable: false);
+  }
+
+  WishlistItem _fromJson(Map<String, dynamic> json) {
+    final productKey = (json['product_key'] ?? '') as String;
+    final categoryKey = (json['category_filter'] ?? 'all') as String;
+    final stockKey = (json['stock_tag'] ?? 'inStock') as String;
+    final overlayKey = (json['overlay_badge'] ?? 'none') as String;
+
+    return WishlistItem(
+      id: (json['id'] ?? '').toString(),
+      key: WishlistProductKey.values.firstWhere(
+        (e) => e.name == productKey,
+        orElse: () => WishlistProductKey.baramiliCheese,
+      ),
+      category: WishlistFilter.values.firstWhere(
+        (e) => e.name == categoryKey,
+        orElse: () => WishlistFilter.cheese,
+      ),
+      price: (json['price'] as num?)?.toInt() ?? 0,
+      oldPrice: (json['old_price'] as num?)?.toInt(),
+      discountAmount: (json['discount_amount'] as num?)?.toInt(),
+      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
+      reviewCount: (json['review_count'] as num?)?.toInt() ?? 0,
+      stockTag: WishlistStockTag.values.firstWhere(
+        (e) => e.name == stockKey,
+        orElse: () => WishlistStockTag.inStock,
+      ),
+      overlayBadge: WishlistOverlayBadge.values.firstWhere(
+        (e) => e.name == overlayKey,
+        orElse: () => WishlistOverlayBadge.none,
+      ),
+      imageAsset:
+          AppAssets.resolveKey(json['image_key'] as String?) ??
+          AppAssets.prodBaramiliCheese,
+    );
   }
 }

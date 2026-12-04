@@ -39,6 +39,16 @@ void main() {
     when(
       () => repository.fetchCartItems(cancelToken: any(named: 'cancelToken')),
     ).thenAnswer((_) async => const Success<List<CartItem>>(sampleItems));
+    when(
+      () => repository.updateQuantity(
+        itemId: any(named: 'itemId'),
+        quantity: any(named: 'quantity'),
+      ),
+    ).thenAnswer((_) async => const Success<List<CartItem>>(sampleItems));
+    when(() => repository.removeItem(any()))
+        .thenAnswer((_) async => const Success<List<CartItem>>(<CartItem>[]));
+    when(() => repository.clearCart())
+        .thenAnswer((_) async => const Success<List<CartItem>>(<CartItem>[]));
   });
 
   tearDown(() async {
