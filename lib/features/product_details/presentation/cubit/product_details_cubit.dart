@@ -17,7 +17,10 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
   final CatalogSyncCubit? _catalogSyncCubit;
   CancelToken? _cancelToken;
 
-  Future<void> loadProduct(String productId) async {
+  Future<void> loadProduct(
+    String productId, {
+    bool forceRefresh = false,
+  }) async {
     _cancelToken?.cancel('Reloading product details');
     _cancelToken = CancelToken();
 
@@ -32,6 +35,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     final result = await _repository.fetchProduct(
       productId,
       cancelToken: _cancelToken,
+      forceRefresh: forceRefresh,
     );
     if (isClosed) return;
 

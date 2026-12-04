@@ -76,7 +76,9 @@ class WishlistScreen extends StatelessWidget {
             return AppSkeletonizer(
               enabled: isLoading,
               child: RefreshIndicator(
-                onRefresh: () => context.read<WishlistCubit>().loadWishlist(),
+                onRefresh: () => context.read<WishlistCubit>().loadWishlist(
+                  forceRefresh: true,
+                ),
                 child: CustomScrollView(
                   physics: isLoading
                       ? const NeverScrollableScrollPhysics()

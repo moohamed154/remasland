@@ -16,11 +16,13 @@ class ProductDetailsRepositoryImpl implements ProductDetailsRepository {
   Future<Result<ProductDetail>> fetchProduct(
     String productId, {
     Object? cancelToken,
+    bool forceRefresh = false,
   }) {
     return safeApiCall(
       () => _remoteDataSource.fetchProduct(
         productId,
         cancelToken: _asToken(cancelToken),
+        forceRefresh: forceRefresh,
       ),
     );
   }

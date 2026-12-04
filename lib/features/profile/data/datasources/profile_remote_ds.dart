@@ -5,7 +5,10 @@ import 'package:remas_land/features/profile/data/models/profile_models.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 
 abstract interface class ProfileRemoteDataSource {
-  Future<UserProfile> fetchProfile({CancelToken? cancelToken});
+  Future<UserProfile> fetchProfile({
+    CancelToken? cancelToken,
+    bool forceRefresh = false,
+  });
 
   Future<UserProfile> updateProfile({
     String? name,
@@ -30,10 +33,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   final ApiClient _apiClient;
 
   @override
-  Future<UserProfile> fetchProfile({CancelToken? cancelToken}) async {
+  Future<UserProfile> fetchProfile({
+    CancelToken? cancelToken,
+    bool forceRefresh = false,
+  }) async {
     final response = await _apiClient.get<Map<String, dynamic>>(
       ApiEndpoints.userProfile,
       cancelToken: cancelToken,
+      forceRefresh: forceRefresh,
     );
     final data =
         response.data?['data'] as Map<String, dynamic>? ??

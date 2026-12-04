@@ -133,7 +133,7 @@ class ProductDetailsScreen extends StatelessWidget {
                   child: RefreshIndicator(
                     onRefresh: () => context
                         .read<ProductDetailsCubit>()
-                        .loadProduct(productId),
+                        .loadProduct(productId, forceRefresh: true),
                     child: CustomScrollView(
                       physics: isLoading
                           ? const NeverScrollableScrollPhysics()

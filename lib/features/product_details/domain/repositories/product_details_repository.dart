@@ -6,6 +6,7 @@ abstract interface class ProductDetailsRepository {
   Future<Result<ProductDetail>> fetchProduct(
     String productId, {
     Object? cancelToken,
+    bool forceRefresh = false,
   });
 
   /// Adds [quantity] units of [product] to the cart and returns updated total cart units.

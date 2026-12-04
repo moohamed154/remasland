@@ -13,9 +13,15 @@ class ProfileRepositoryImpl implements ProfileRepository {
   CancelToken? _asToken(Object? token) => token is CancelToken ? token : null;
 
   @override
-  Future<Result<UserProfile>> fetchProfile({Object? cancelToken}) {
+  Future<Result<UserProfile>> fetchProfile({
+    Object? cancelToken,
+    bool forceRefresh = false,
+  }) {
     return safeApiCall(
-      () => _remoteDataSource.fetchProfile(cancelToken: _asToken(cancelToken)),
+      () => _remoteDataSource.fetchProfile(
+        cancelToken: _asToken(cancelToken),
+        forceRefresh: forceRefresh,
+      ),
     );
   }
 

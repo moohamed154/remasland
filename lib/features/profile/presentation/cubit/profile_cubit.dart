@@ -17,14 +17,17 @@ class ProfileCubit extends Cubit<ProfileState> {
   final CartBadgeCubit? _cartBadgeCubit;
   CancelToken? _cancelToken;
 
-  Future<void> loadProfile() async {
+  Future<void> loadProfile({bool forceRefresh = false}) async {
     _cancelToken?.cancel('Reloading profile');
     _cancelToken = CancelToken();
     if (state.profile == null) {
       emit(state.copyWith(status: ProfileStatus.loading, clearFailure: true));
     }
 
-    final result = await _repository.fetchProfile(cancelToken: _cancelToken);
+    final result = await _repository.fetchProfile(
+      cancelToken: _cancelToken,
+      forceRefresh: forceRefresh,
+    );
     if (isClosed) return;
 
     result.when(

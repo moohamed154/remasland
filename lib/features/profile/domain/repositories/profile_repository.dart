@@ -3,7 +3,10 @@ import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 
 /// Pure Dart domain contract for Profile, Orders history, and Account lifecycle.
 abstract interface class ProfileRepository {
-  Future<Result<UserProfile>> fetchProfile({Object? cancelToken});
+  Future<Result<UserProfile>> fetchProfile({
+    Object? cancelToken,
+    bool forceRefresh = false,
+  });
 
   Future<Result<UserProfile>> updateProfile({
     String? name,

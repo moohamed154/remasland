@@ -1,7 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:remas_land/core/cache/api_cache_store.dart';
+import 'package:remas_land/core/cache/cache_policy.dart';
 import 'package:remas_land/core/config/env_config.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/network/interceptors/auth_interceptor.dart';
+import 'package:remas_land/core/network/interceptors/cache_interceptor.dart';
 import 'package:remas_land/core/network/interceptors/language_interceptor.dart';
 import 'package:remas_land/core/network/interceptors/logging_interceptor.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
@@ -16,6 +19,7 @@ class ApiClient {
     required SecureStorage secureStorage,
     required SessionCubit sessionCubit,
     required LocaleCubit localeCubit,
+    ApiCacheStore? cacheStore,
     Dio? dio,
   }) : _dio =
            dio ??
@@ -34,6 +38,8 @@ class ApiClient {
     _dio.interceptors.addAll(<Interceptor>[
       LanguageInterceptor(localeCubit),
       AuthInterceptor(secureStorage, sessionCubit),
+      if (cacheStore != null)
+        CacheInterceptor(cacheStore: cacheStore, dio: _dio),
       if (config.enableLogging) RedactedLoggingInterceptor(),
     ]);
   }
@@ -45,12 +51,23 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
-  }) => _dio.get<T>(
-    path,
-    queryParameters: queryParameters,
-    options: options,
-    cancelToken: cancelToken,
-  );
+    bool forceRefresh = false,
+  }) {
+    final mergedOptions = forceRefresh
+        ? (options ?? Options()).copyWith(
+            extra: <String, dynamic>{
+              ...?options?.extra,
+              ApiCacheConfig.forceRefreshKey: true,
+            },
+          )
+        : options;
+    return _dio.get<T>(
+      path,
+      queryParameters: queryParameters,
+      options: mergedOptions,
+      cancelToken: cancelToken,
+    );
+  }
 
   Future<Response<T>> post<T>(
     String path, {

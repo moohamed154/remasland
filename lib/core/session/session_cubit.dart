@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remas_land/core/cache/api_cache_store.dart';
 import 'package:remas_land/core/session/session_state.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
 
@@ -6,9 +7,11 @@ import 'package:remas_land/core/storage/secure_storage.dart';
 ///
 /// Never uses plain `SharedPreferences` flags as an authentication gate.
 class SessionCubit extends Cubit<SessionState> {
-  SessionCubit(this._secureStorage) : super(const SessionState.unknown());
+  SessionCubit(this._secureStorage, {this._cacheStore})
+    : super(const SessionState.unknown());
 
   final SecureStorage _secureStorage;
+  final ApiCacheStore? _cacheStore;
 
   Future<void> checkSession() async {
     final token = await _secureStorage.readAccessToken();
@@ -24,6 +27,7 @@ class SessionCubit extends Cubit<SessionState> {
     String? refreshToken,
     String? userId,
   }) async {
+    await _cacheStore?.clearAll();
     await _secureStorage.saveTokens(
       accessToken: accessToken,
       refreshToken: refreshToken,
@@ -32,12 +36,14 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> logout() async {
+    await _cacheStore?.clearAll();
     await _secureStorage.clearAll();
     emit(const SessionState.unauthenticated());
   }
 
   /// Called by `AuthInterceptor` on HTTP 401 to wipe tokens and trigger login redirect.
   Future<void> onSessionExpired() async {
+    await _cacheStore?.clearAll();
     await _secureStorage.clearAll();
     emit(const SessionState.expired());
   }

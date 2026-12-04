@@ -780,7 +780,9 @@ class ProfileScreen extends StatelessWidget {
 
             return ResponsiveCenter(
               child: RefreshIndicator(
-                onRefresh: () => context.read<ProfileCubit>().loadProfile(),
+                onRefresh: () => context.read<ProfileCubit>().loadProfile(
+                  forceRefresh: true,
+                ),
                 child: AppSkeletonizer(
                   enabled: isLoading,
                   child: ListView(

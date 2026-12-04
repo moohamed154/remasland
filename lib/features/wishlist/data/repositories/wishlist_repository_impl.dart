@@ -14,11 +14,15 @@ class WishlistRepositoryImpl implements WishlistRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<Result<List<WishlistItem>>> fetchWishlist({Object? cancelToken}) {
+  Future<Result<List<WishlistItem>>> fetchWishlist({
+    Object? cancelToken,
+    bool forceRefresh = false,
+  }) {
     return safeApiCall<List<WishlistItem>>(() async {
       final response = await _apiClient.get<Map<String, dynamic>>(
         ApiEndpoints.wishlist,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
+        forceRefresh: forceRefresh,
       );
       return _parseList(response.data);
     });

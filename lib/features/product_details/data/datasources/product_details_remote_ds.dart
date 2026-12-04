@@ -8,6 +8,7 @@ abstract interface class ProductDetailsRemoteDataSource {
   Future<ProductDetail> fetchProduct(
     String productId, {
     CancelToken? cancelToken,
+    bool forceRefresh = false,
   });
 
   Future<int> addToCart(ProductDetail product, {required int quantity});
@@ -25,10 +26,12 @@ class ProductDetailsRemoteDataSourceImpl
   Future<ProductDetail> fetchProduct(
     String productId, {
     CancelToken? cancelToken,
+    bool forceRefresh = false,
   }) async {
     final response = await _apiClient.get<Map<String, dynamic>>(
       ApiEndpoints.productDetails(productId),
       cancelToken: cancelToken,
+      forceRefresh: forceRefresh,
     );
     final data =
         response.data?['data'] as Map<String, dynamic>? ??
