@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/errors/failure_l10n.dart';
 import 'package:remas_land/core/errors/failures.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
+import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 
@@ -53,11 +54,19 @@ abstract final class AppFeedback {
     required Color backgroundColor,
     required Color foregroundColor,
   }) {
+    final isMobile = AppBreakpoints.isMobile(MediaQuery.sizeOf(context).width);
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            isMobile ? AppSpacing.bottomNavBubbleClearance : AppSpacing.lg,
+          ),
           backgroundColor: backgroundColor,
           duration: const Duration(seconds: 3),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),

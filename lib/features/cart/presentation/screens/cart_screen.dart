@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
+import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
@@ -324,11 +325,16 @@ class CartScreen extends StatelessWidget {
                   // Compact Sticky Checkout Bar
                   if (state.items.isNotEmpty)
                     Container(
-                      padding: const EdgeInsets.fromLTRB(
+                      key: const Key('cart_sticky_checkout_bar'),
+                      padding: EdgeInsets.fromLTRB(
                         AppSpacing.lg + 4,
-                        AppSpacing.md,
+                        AppSpacing.md + 2,
                         AppSpacing.lg + 4,
-                        AppSpacing.md,
+                        AppBreakpoints.isMobile(
+                              MediaQuery.sizeOf(context).width,
+                            )
+                            ? AppSpacing.bottomNavBubbleClearance
+                            : AppSpacing.md,
                       ),
                       decoration: BoxDecoration(
                         color: colorScheme.surface,

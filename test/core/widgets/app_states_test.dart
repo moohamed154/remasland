@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/errors/failures.dart';
 import 'package:remas_land/core/theme/app_theme.dart';
+import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
@@ -72,22 +73,32 @@ void main() {
     },
   );
 
-  testWidgets('AppFeedback shows consistent floating SnackBar', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        child: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () =>
-                AppFeedback.showFailure(context, const ServerFailure()),
-            child: const Text('Trigger'),
+  testWidgets(
+    'AppFeedback shows consistent floating SnackBar above mobile nav bubble',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () =>
+                  AppFeedback.showFailure(context, const ServerFailure()),
+              child: const Text('Trigger'),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Trigger'));
-    await tester.pump();
+      await tester.tap(find.text('Trigger'));
+      await tester.pump();
 
-    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
-  });
+      expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+      final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
+      final margin = snackBar.margin! as EdgeInsets;
+      expect(margin.bottom, AppSpacing.bottomNavBubbleClearance);
+    },
+  );
 }
