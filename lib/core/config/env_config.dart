@@ -11,13 +11,10 @@ class EnvConfig {
 
   factory EnvConfig.fromEnvironment() {
     const definedUrl = String.fromEnvironment('API_BASE_URL');
-    final defaultDevUrl =
-        !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-        ? 'http://10.0.2.2:3000/api/v1'
-        : 'http://localhost:3000/api/v1';
+    const defaultProductionUrl = 'https://remas-land-api.vercel.app/api/v1';
 
     return EnvConfig(
-      baseUrl: definedUrl.isNotEmpty ? definedUrl : defaultDevUrl,
+      baseUrl: definedUrl.isNotEmpty ? definedUrl : defaultProductionUrl,
       enableLogging: !kReleaseMode,
     );
   }
