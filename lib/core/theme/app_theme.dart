@@ -6,6 +6,9 @@ import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 
 /// Builds Material 3 Light and Dark [ThemeData] aligned with Remas Land Figma specs.
 abstract final class AppTheme {
+  static const String arabicFontFamily = 'Cairo';
+  static const String englishFontFamily = 'PlusJakartaSans';
+
   static ThemeData light(Locale locale) {
     const colorScheme = ColorScheme.light(
       primary: AppColors.navyPrimary,
@@ -49,7 +52,11 @@ abstract final class AppTheme {
     required AppColorExtension appColors,
     required Locale locale,
   }) {
-    final String? fontFamily = locale.languageCode == 'ar' ? null : null;
+    final isArabic = locale.languageCode == 'ar';
+    final fontFamily = isArabic ? arabicFontFamily : englishFontFamily;
+    final fontFamilyFallback = <String>[
+      if (isArabic) englishFontFamily else arabicFontFamily,
+    ];
     final defaultBorderSide = appColors.inputBorder == Colors.transparent
         ? BorderSide.none
         : BorderSide(color: appColors.inputBorder);
@@ -60,6 +67,7 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBackgroundColor,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       extensions: <ThemeExtension<dynamic>>[appColors],
       appBarTheme: AppBarTheme(
         backgroundColor: scaffoldBackgroundColor,
