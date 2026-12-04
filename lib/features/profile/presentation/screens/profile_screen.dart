@@ -26,10 +26,11 @@ import 'package:remas_land/features/profile/presentation/cubit/profile_state.dar
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  Future<String?> _pickAvatarBase64(
+  Future<({String? base64, String? error})> _pickAvatarBase64(
     BuildContext context,
     ImageSource source,
   ) async {
+    final l10n = context.l10n;
     try {
       final picker = ImagePicker();
       final picked = await picker.pickImage(
@@ -38,29 +39,30 @@ class ProfileScreen extends StatelessWidget {
         maxHeight: 512,
         imageQuality: 78,
       );
-      if (picked == null) return null;
+      if (picked == null) return (base64: null, error: null);
       final bytes = await picked.readAsBytes();
-      if (bytes.isEmpty) return null;
-      return base64Encode(bytes);
-    } on Exception {
-      if (context.mounted) {
-        AppFeedback.showError(context, context.l10n.profilePhotoPickFailed);
+      if (bytes.isEmpty) {
+        return (base64: null, error: l10n.profilePhotoPickFailed);
       }
-      return null;
+      return (base64: base64Encode(bytes), error: null);
+    } on MissingPluginException {
+      return (base64: null, error: l10n.profilePhotoPickFailed);
+    } on PlatformException {
+      return (base64: null, error: l10n.profilePhotoPickFailed);
+    } on Exception {
+      return (base64: null, error: l10n.profilePhotoPickFailed);
     }
   }
 
-  Future<void> _showPhotoSourceSheet(
+  Future<_PhotoAction?> _showPhotoSourceSheet(
     BuildContext context, {
     required bool hasPhoto,
-    required Future<void> Function(String base64Photo) onPhotoPicked,
-    required Future<void> Function() onPhotoRemoved,
-  }) async {
+  }) {
     final l10n = context.l10n;
     final appColors = context.appColors;
     final colorScheme = context.colorScheme;
 
-    await showModalBottomSheet<void>(
+    return showModalBottomSheet<_PhotoAction>(
       context: context,
       useRootNavigator: true,
       backgroundColor: colorScheme.surface,
@@ -101,6 +103,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ListTile(
+                  key: const Key('photo_source_gallery'),
                   leading: Icon(
                     Icons.photo_library_outlined,
                     color: colorScheme.primary,
@@ -109,18 +112,10 @@ class ProfileScreen extends StatelessWidget {
                   shape: const RoundedRectangleBorder(
                     borderRadius: AppRadius.mdBorder,
                   ),
-                  onTap: () async {
-                    Navigator.of(sheetCtx).pop();
-                    final encoded = await _pickAvatarBase64(
-                      context,
-                      ImageSource.gallery,
-                    );
-                    if (encoded != null) {
-                      await onPhotoPicked(encoded);
-                    }
-                  },
+                  onTap: () => Navigator.of(sheetCtx).pop(_PhotoAction.gallery),
                 ),
                 ListTile(
+                  key: const Key('photo_source_camera'),
                   leading: Icon(
                     Icons.camera_alt_outlined,
                     color: colorScheme.primary,
@@ -129,19 +124,11 @@ class ProfileScreen extends StatelessWidget {
                   shape: const RoundedRectangleBorder(
                     borderRadius: AppRadius.mdBorder,
                   ),
-                  onTap: () async {
-                    Navigator.of(sheetCtx).pop();
-                    final encoded = await _pickAvatarBase64(
-                      context,
-                      ImageSource.camera,
-                    );
-                    if (encoded != null) {
-                      await onPhotoPicked(encoded);
-                    }
-                  },
+                  onTap: () => Navigator.of(sheetCtx).pop(_PhotoAction.camera),
                 ),
                 if (hasPhoto)
                   ListTile(
+                    key: const Key('photo_source_remove'),
                     leading: Icon(
                       Icons.delete_outline_rounded,
                       color: colorScheme.error,
@@ -153,10 +140,8 @@ class ProfileScreen extends StatelessWidget {
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadius.mdBorder,
                     ),
-                    onTap: () async {
-                      Navigator.of(sheetCtx).pop();
-                      await onPhotoRemoved();
-                    },
+                    onTap: () =>
+                        Navigator.of(sheetCtx).pop(_PhotoAction.remove),
                   ),
               ],
             ),
@@ -172,22 +157,35 @@ class ProfileScreen extends StatelessWidget {
   ) async {
     final cubit = context.read<ProfileCubit>();
     final l10n = context.l10n;
-    await _showPhotoSourceSheet(
+    final action = await _showPhotoSourceSheet(
       context,
       hasPhoto: profile.hasAvatar,
-      onPhotoPicked: (encoded) async {
-        final ok = await cubit.updateProfile(avatarBase64: encoded);
-        if (ok && context.mounted) {
-          AppFeedback.showSuccess(context, l10n.profilePhotoUpdated);
-        }
-      },
-      onPhotoRemoved: () async {
-        final ok = await cubit.updateProfile(removeAvatar: true);
-        if (ok && context.mounted) {
-          AppFeedback.showSuccess(context, l10n.profilePhotoRemoved);
-        }
-      },
     );
+    if (action == null || !context.mounted) return;
+
+    if (action == _PhotoAction.remove) {
+      final ok = await cubit.updateProfile(removeAvatar: true);
+      if (ok && context.mounted) {
+        AppFeedback.showSuccess(context, l10n.profilePhotoRemoved);
+      }
+      return;
+    }
+
+    final source = action == _PhotoAction.camera
+        ? ImageSource.camera
+        : ImageSource.gallery;
+    final result = await _pickAvatarBase64(context, source);
+    if (!context.mounted) return;
+    if (result.error != null) {
+      AppFeedback.showError(context, result.error!);
+      return;
+    }
+    if (result.base64 != null) {
+      final ok = await cubit.updateProfile(avatarBase64: result.base64);
+      if (ok && context.mounted) {
+        AppFeedback.showSuccess(context, l10n.profilePhotoUpdated);
+      }
+    }
   }
 
   Future<void> _showEditProfileSheet(
@@ -201,6 +199,7 @@ class ProfileScreen extends StatelessWidget {
     var draftAvatar = profile.avatarBase64;
     var avatarChanged = false;
     var isSaving = false;
+    String? inlinePhotoError;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -219,24 +218,37 @@ class ProfileScreen extends StatelessWidget {
                 draftAvatar != null && draftAvatar!.isNotEmpty;
 
             Future<void> choosePhoto() async {
-              await _showPhotoSourceSheet(
+              final action = await _showPhotoSourceSheet(
                 sheetCtx,
                 hasPhoto: hasDraftPhoto,
-                onPhotoPicked: (encoded) async {
-                  if (!sheetCtx.mounted) return;
-                  setSheetState(() {
-                    draftAvatar = encoded;
-                    avatarChanged = true;
-                  });
-                },
-                onPhotoRemoved: () async {
-                  if (!sheetCtx.mounted) return;
-                  setSheetState(() {
-                    draftAvatar = null;
-                    avatarChanged = true;
-                  });
-                },
               );
+              if (action == null || !sheetCtx.mounted) return;
+
+              if (action == _PhotoAction.remove) {
+                setSheetState(() {
+                  draftAvatar = null;
+                  avatarChanged = true;
+                  inlinePhotoError = null;
+                });
+                return;
+              }
+
+              final source = action == _PhotoAction.camera
+                  ? ImageSource.camera
+                  : ImageSource.gallery;
+              final result = await _pickAvatarBase64(sheetCtx, source);
+              if (!sheetCtx.mounted) return;
+              if (result.error != null) {
+                setSheetState(() => inlinePhotoError = result.error);
+                return;
+              }
+              if (result.base64 != null) {
+                setSheetState(() {
+                  draftAvatar = result.base64;
+                  avatarChanged = true;
+                  inlinePhotoError = null;
+                });
+              }
             }
 
             return SafeArea(
@@ -364,6 +376,18 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                             ],
                           ),
+                          if (inlinePhotoError != null) ...<Widget>[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              inlinePhotoError!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.error,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -1485,6 +1509,8 @@ class _ProfileAvatar extends StatelessWidget {
     );
   }
 }
+
+enum _PhotoAction { gallery, camera, remove }
 
 class _InitialsText extends StatelessWidget {
   const _InitialsText({
