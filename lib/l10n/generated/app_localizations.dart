@@ -2005,6 +2005,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the selected photo. Please try again.'**
   String get profilePhotoPickFailed;
+
+  /// No description provided for @productDetailsAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About This Product'**
+  String get productDetailsAboutTitle;
+
+  /// No description provided for @productDetailsGuaranteeChilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Chilled 60 min'**
+  String get productDetailsGuaranteeChilled;
+
+  /// No description provided for @productDetailsGuaranteeNatural.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Natural'**
+  String get productDetailsGuaranteeNatural;
+
+  /// No description provided for @productDetailsGuaranteeFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm Fresh'**
+  String get productDetailsGuaranteeFarm;
+
+  /// No description provided for @productDetailsRelatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You Might Also Like'**
+  String get productDetailsRelatedTitle;
+
+  /// No description provided for @productDetailsInCartCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in cart'**
+  String productDetailsInCartCount(int count);
+
+  /// No description provided for @productDetailsAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Cart'**
+  String get productDetailsAddToCart;
+
+  /// No description provided for @productDetailsQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get productDetailsQuantity;
+
+  /// No description provided for @productDetailsReviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'({count} reviews)'**
+  String productDetailsReviewsCount(int count);
+
+  /// No description provided for @productDetailsAddedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count}x {productName} to cart'**
+  String productDetailsAddedQty(int count, String productName);
 }
 
 class _AppLocalizationsDelegate

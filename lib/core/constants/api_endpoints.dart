@@ -13,6 +13,7 @@ abstract final class ApiEndpoints {
   static const String homeFeatured = '/home/featured';
   static const String categories = '/categories';
   static String categoryProducts(String key) => '/categories/$key/products';
+  static String productDetails(String id) => '/products/$id';
 
   // Cart
   static const String cart = '/cart';

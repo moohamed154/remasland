@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -236,6 +238,17 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                     return _CategoryProductCard(
                                       product: product,
                                       langCode: langCode,
+                                      onTap: isLoading
+                                          ? null
+                                          : () {
+                                              unawaited(
+                                                context.push(
+                                                  AppRoutes.productDetailsPath(
+                                                    product.id,
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                       onAddToCart: () async {
                                         final ok = await context
                                             .read<CategoryProductsCubit>()
@@ -289,12 +302,14 @@ class _CategoryProductCard extends StatelessWidget {
     required this.langCode,
     required this.onAddToCart,
     required this.onToggleWishlist,
+    this.onTap,
   });
 
   final CategoryProduct product;
   final String langCode;
   final VoidCallback onAddToCart;
   final VoidCallback onToggleWishlist;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -313,189 +328,202 @@ class _CategoryProductCard extends StatelessWidget {
       _ => (l10n.badgeFresh, appColors.badgeFresh),
     };
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm + 2),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: AppRadius.lgBorder,
-        border: Border.all(color: appColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Expanded(
-            child: Stack(
-              children: <Widget>[
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: appColors.tileSurface,
-                    borderRadius: AppRadius.mdBorder,
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    product.imageAsset,
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                    cacheWidth: 320,
-                    semanticLabel: title,
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 6,
-                  start: 6,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeColor,
-                      borderRadius: AppRadius.pillBorder,
-                    ),
-                    child: Text(
-                      badgeLabel,
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        color: appColors.onBanner,
+    return Material(
+      color: colorScheme.surface,
+      borderRadius: AppRadius.lgBorder,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.sm + 2),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.lgBorder,
+            border: Border.all(color: appColors.cardBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: Stack(
+                  children: <Widget>[
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: appColors.tileSurface,
+                        borderRadius: AppRadius.mdBorder,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Hero(
+                        tag: 'product_hero_${product.id}',
+                        child: Image.asset(
+                          product.imageAsset,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          cacheWidth: 320,
+                          semanticLabel: title,
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 2,
-                  end: 2,
-                  child: Semantics(
-                    button: true,
-                    label: l10n.categoryToggleWishlist,
-                    child: Material(
-                      color: colorScheme.surface.withValues(alpha: 0.9),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: onToggleWishlist,
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Icon(
-                            product.isWishlisted
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 18,
-                            color: product.isWishlisted
-                                ? appColors.badgeDiscount
-                                : appColors.textMuted,
+                    PositionedDirectional(
+                      top: 6,
+                      start: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeColor,
+                          borderRadius: AppRadius.pillBorder,
+                        ),
+                        child: Text(
+                          badgeLabel,
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: appColors.onBanner,
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10.5, color: appColors.textMuted),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: <Widget>[
-              Icon(Icons.star_rounded, size: 13, color: appColors.warning),
-              const SizedBox(width: 2),
-              Text(
-                product.rating.toStringAsFixed(1),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(width: 3),
-              Flexible(
-                child: Text(
-                  '(${product.reviewCount})',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10, color: appColors.textMuted),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs + 2),
-          Divider(height: 1, color: appColors.cardBorder),
-          const SizedBox(height: AppSpacing.xs + 2),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (product.oldPrice != null)
-                      Text(
-                        '${product.oldPrice} ${l10n.commonCurrency}',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: appColors.textMuted,
-                          decoration: TextDecoration.lineThrough,
+                    PositionedDirectional(
+                      top: 2,
+                      end: 2,
+                      child: Semantics(
+                        button: true,
+                        label: l10n.categoryToggleWishlist,
+                        child: Material(
+                          color: colorScheme.surface.withValues(alpha: 0.9),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: onToggleWishlist,
+                            child: Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: Icon(
+                                product.isWishlisted
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                size: 18,
+                                color: product.isWishlisted
+                                    ? appColors.badgeDiscount
+                                    : appColors.textMuted,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    Text(
-                      '${product.price} ${l10n.commonCurrency}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: colorScheme.onSurface,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              Material(
-                color: colorScheme.primary,
-                borderRadius: AppRadius.smBorder,
-                child: InkWell(
-                  onTap: onAddToCart,
-                  borderRadius: AppRadius.smBorder,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm + 2,
-                      vertical: 6,
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 10.5, color: appColors.textMuted),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: <Widget>[
+                  Icon(Icons.star_rounded, size: 13, color: appColors.warning),
+                  const SizedBox(width: 2),
+                  Text(
+                    product.rating.toStringAsFixed(1),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
                     ),
+                  ),
+                  const SizedBox(width: 3),
+                  Flexible(
                     child: Text(
-                      l10n.commonAdd,
+                      '(${product.reviewCount})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: colorScheme.onPrimary,
+                        fontSize: 10,
+                        color: appColors.textMuted,
                       ),
                     ),
                   ),
-                ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs + 2),
+              Divider(height: 1, color: appColors.cardBorder),
+              const SizedBox(height: AppSpacing.xs + 2),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (product.oldPrice != null)
+                          Text(
+                            '${product.oldPrice} ${l10n.commonCurrency}',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: appColors.textMuted,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        Text(
+                          '${product.price} ${l10n.commonCurrency}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Material(
+                    color: colorScheme.primary,
+                    borderRadius: AppRadius.smBorder,
+                    child: InkWell(
+                      onTap: onAddToCart,
+                      borderRadius: AppRadius.smBorder,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm + 2,
+                          vertical: 6,
+                        ),
+                        child: Text(
+                          l10n.commonAdd,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: colorScheme.onPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -24,6 +24,10 @@ import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.da
 import 'package:remas_land/features/home/data/repositories/home_repository_impl.dart';
 import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/product_details/data/datasources/product_details_remote_ds.dart';
+import 'package:remas_land/features/product_details/data/repositories/product_details_repository_impl.dart';
+import 'package:remas_land/features/product_details/domain/repositories/product_details_repository.dart';
+import 'package:remas_land/features/product_details/presentation/cubit/product_details_cubit.dart';
 import 'package:remas_land/features/profile/data/datasources/profile_remote_ds.dart';
 import 'package:remas_land/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
@@ -78,6 +82,20 @@ void registerFeatureDependencies() {
     ..registerFactory<CategoryProductsCubit>(
       () => CategoryProductsCubit(
         repository: sl<CategoriesRepository>(),
+        cartBadgeCubit: sl<CartBadgeCubit>(),
+        catalogSyncCubit: sl<CatalogSyncCubit>(),
+      ),
+    )
+    // Product Details
+    ..registerLazySingleton<ProductDetailsRemoteDataSource>(
+      () => ProductDetailsRemoteDataSourceImpl(sl<ApiClient>()),
+    )
+    ..registerLazySingleton<ProductDetailsRepository>(
+      () => ProductDetailsRepositoryImpl(sl<ProductDetailsRemoteDataSource>()),
+    )
+    ..registerFactory<ProductDetailsCubit>(
+      () => ProductDetailsCubit(
+        repository: sl<ProductDetailsRepository>(),
         cartBadgeCubit: sl<CartBadgeCubit>(),
         catalogSyncCubit: sl<CatalogSyncCubit>(),
       ),

@@ -27,6 +27,8 @@ import 'package:remas_land/features/checkout/presentation/screens/order_success_
 import 'package:remas_land/features/checkout/presentation/screens/payment_screen.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
 import 'package:remas_land/features/home/presentation/screens/home_screen.dart';
+import 'package:remas_land/features/product_details/presentation/cubit/product_details_cubit.dart';
+import 'package:remas_land/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/profile/presentation/screens/profile_screen.dart';
 import 'package:remas_land/features/splash/presentation/screens/splash_screen.dart';
@@ -97,6 +99,20 @@ GoRouter createAppRouter(
               return cubit;
             },
             child: CategoryProductsScreen(categoryKey: categoryKey),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.productDetails,
+        builder: (context, state) {
+          final productId = state.pathParameters['productId'] ?? '';
+          return BlocProvider<ProductDetailsCubit>(
+            create: (_) {
+              final cubit = sl<ProductDetailsCubit>();
+              unawaited(cubit.loadProduct(productId));
+              return cubit;
+            },
+            child: ProductDetailsScreen(productId: productId),
           );
         },
       ),

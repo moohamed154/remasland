@@ -356,6 +356,15 @@ class WishlistScreen extends StatelessWidget {
                         final item = filtered[index];
                         return WishlistItemCard(
                           item: item,
+                          onTap: isLoading
+                              ? null
+                              : () {
+                                  unawaited(
+                                    context.push(
+                                      AppRoutes.productDetailsPath(item.id),
+                                    ),
+                                  );
+                                },
                           onRemove: () =>
                               context.read<WishlistCubit>().removeItem(item.id),
                           onAddToCart: () async {

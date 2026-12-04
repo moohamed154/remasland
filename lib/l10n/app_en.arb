@@ -464,5 +464,39 @@
   "profilePickCamera": "Take a Photo",
   "profilePhotoUpdated": "Profile photo updated",
   "profilePhotoRemoved": "Profile photo removed",
-  "profilePhotoPickFailed": "Could not load the selected photo. Please try again."
+  "profilePhotoPickFailed": "Could not load the selected photo. Please try again.",
+  "productDetailsAboutTitle": "About This Product",
+  "productDetailsGuaranteeChilled": "Chilled 60 min",
+  "productDetailsGuaranteeNatural": "100% Natural",
+  "productDetailsGuaranteeFarm": "Farm Fresh",
+  "productDetailsRelatedTitle": "You Might Also Like",
+  "productDetailsInCartCount": "{count} in cart",
+  "@productDetailsInCartCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productDetailsAddToCart": "Add to Cart",
+  "productDetailsQuantity": "Quantity",
+  "productDetailsReviewsCount": "({count} reviews)",
+  "@productDetailsReviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productDetailsAddedQty": "Added {count}x {productName} to cart",
+  "@productDetailsAddedQty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "productName": {
+        "type": "String"
+      }
+    }
+  }
 }

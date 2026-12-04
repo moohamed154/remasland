@@ -1035,4 +1035,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profilePhotoPickFailed =>
       'Could not load the selected photo. Please try again.';
+
+  @override
+  String get productDetailsAboutTitle => 'About This Product';
+
+  @override
+  String get productDetailsGuaranteeChilled => 'Chilled 60 min';
+
+  @override
+  String get productDetailsGuaranteeNatural => '100% Natural';
+
+  @override
+  String get productDetailsGuaranteeFarm => 'Farm Fresh';
+
+  @override
+  String get productDetailsRelatedTitle => 'You Might Also Like';
+
+  @override
+  String productDetailsInCartCount(int count) {
+    return '$count in cart';
+  }
+
+  @override
+  String get productDetailsAddToCart => 'Add to Cart';
+
+  @override
+  String get productDetailsQuantity => 'Quantity';
+
+  @override
+  String productDetailsReviewsCount(int count) {
+    return '($count reviews)';
+  }
+
+  @override
+  String productDetailsAddedQty(int count, String productName) {
+    return 'Added ${count}x $productName to cart';
+  }
 }

@@ -1026,4 +1026,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profilePhotoPickFailed => 'تعذّر تحميل الصورة، حاول مرة أخرى';
+
+  @override
+  String get productDetailsAboutTitle => 'عن هذا المنتج';
+
+  @override
+  String get productDetailsGuaranteeChilled => 'توصيل مبرد 60 د';
+
+  @override
+  String get productDetailsGuaranteeNatural => 'طبيعي 100%';
+
+  @override
+  String get productDetailsGuaranteeFarm => 'طازج يومياً';
+
+  @override
+  String get productDetailsRelatedTitle => 'منتجات مشابهة قد تعجبك';
+
+  @override
+  String productDetailsInCartCount(int count) {
+    return '$count في السلة';
+  }
+
+  @override
+  String get productDetailsAddToCart => 'أضف للسلة';
+
+  @override
+  String get productDetailsQuantity => 'الكمية';
+
+  @override
+  String productDetailsReviewsCount(int count) {
+    return '($count تقييم)';
+  }
+
+  @override
+  String productDetailsAddedQty(int count, String productName) {
+    return 'تمت إضافة $count × $productName إلى السلة';
+  }
 }

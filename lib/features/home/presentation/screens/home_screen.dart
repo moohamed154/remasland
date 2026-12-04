@@ -294,6 +294,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             final product = items[index];
                             return HomeProductCard(
                               product: product,
+                              onTap: isLoading
+                                  ? null
+                                  : () {
+                                      unawaited(
+                                        context.push(
+                                          AppRoutes.productDetailsPath(
+                                            product.id,
+                                          ),
+                                        ),
+                                      );
+                                    },
                               onAddToCart: () =>
                                   unawaited(_onAddToCart(product)),
                               onToggleWishlist: () =>
