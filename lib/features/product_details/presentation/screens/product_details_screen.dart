@@ -119,7 +119,8 @@ class ProductDetailsScreen extends StatelessWidget {
             _ => (l10n.badgeFresh, appColors.badgeFresh),
           };
 
-          final resolvedHeroTag = heroTag ?? 'product_hero_$productId';
+          final resolvedHeroTag =
+              heroTag ?? AppHeroTags.productFallback(productId);
           final heroImageAsset = isLoading
               ? (previewImageAsset ?? product.imageAsset)
               : product.imageAsset;

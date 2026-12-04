@@ -76,6 +76,7 @@ final RegExp _fullScreenSpinnerRegex = RegExp(
 final RegExp _directSkeletonizerRegex = RegExp(
   r'\b(Skeletonizer\.sliver|Skeletonizer)\s*\(',
 );
+final RegExp _rawHeroTagRegex = RegExp(r'''Hero\s*\(\s*tag\s*:\s*['"]''');
 
 void _checkImports(
   String path,
@@ -169,6 +170,11 @@ void _checkLoadingAndErrorConventions(
   if (_directSkeletonizerRegex.hasMatch(line)) {
     violations.add(
       '$path:$lineNo [use-app-skeletonizer] Wrap UI with AppSkeletonizer / SliverAppSkeletonizer from core/widgets/ instead of raw Skeletonizer.',
+    );
+  }
+  if (_rawHeroTagRegex.hasMatch(line)) {
+    violations.add(
+      '$path:$lineNo [centralized-hero-tag] Use AppHeroTags from core/constants/app_hero_tags.dart instead of a hardcoded Hero tag literal.',
     );
   }
 }

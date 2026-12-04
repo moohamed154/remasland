@@ -20,6 +20,9 @@ abstract final class AppHeroTags {
   static String relatedProduct(String parentId, String relatedId) =>
       'hero_rel_${parentId}_product_$relatedId';
 
+  static String productFallback(String productId) =>
+      'hero_product_fallback_$productId';
+
   static String categoryIcon(String categoryKey) =>
       'hero_cat_icon_$categoryKey';
 

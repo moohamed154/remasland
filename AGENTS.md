@@ -19,7 +19,8 @@
 8. **Secure Auth & Unified API:** All HTTP calls go through `ApiClient` + `safeApiCall<T>` -> `Result<T>`. Tokens live ONLY in `flutter_secure_storage` (never `SharedPreferences`). Phase 1 handles `401` by wiping session & redirecting to Login; `[Phase 2]` upgrades to `QueuedInterceptor` token refresh.
 9. **Server Load Protection:** Cancel `CancelToken` on `Cubit.close()`, lock `AppButton` during loading, debounce search (`400ms`), preserve tab state (`StatefulShellRoute`). `[Phase 2]` adds in-flight `GET` deduplication.
 10. **Unified Skeleton Loading & Error UI:** NEVER build duplicate skeleton-only widgets or raw full-page `CircularProgressIndicator`s. Wrap the **real UI widget tree** in `AppSkeletonizer` / `SliverAppSkeletonizer` (`package:skeletonizer`) fed by lightweight `const` placeholder entities during loading. Render ALL screen/section errors via `AppErrorView` and transient error/success toasts via `AppFeedback`.
-11. **Verified Before Done:** Pass `dart format`, `flutter analyze --fatal-infos`, `dart run tool/check_architecture.dart`, and `flutter test`.
+11. **Collision-Free Hero Animations (`AppHeroTags`):** Use `Hero` transitions for shared visual elements across pushed routes (product cards -> details, category icons -> category listings, brand logo across auth flows). Centralize all tags in `core/constants/app_hero_tags.dart` namespaced by origin surface (`home`, `cat`, `wishlist`, `related`) so `StatefulShellRoute.indexedStack` never throws duplicate-tag errors; pass launch args (`ProductHeroArgs` / `CategoryHeroArgs`) via GoRouter `extra` for flicker-free previews and use `AppHeroTags.roundedFlightShuttle` for rounded images.
+12. **Verified Before Done:** Pass `dart format`, `flutter analyze --fatal-infos`, `dart run tool/check_architecture.dart`, and `flutter test`.
 
 ## Detailed Guides (Read On Demand)
 - Architecture, Inter-Feature Comms, Flavors & DI -> `docs/rules/01-architecture-and-di.md`

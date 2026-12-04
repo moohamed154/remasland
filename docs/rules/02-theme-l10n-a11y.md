@@ -22,6 +22,12 @@ Build lean, reusable primitives in `lib/core/widgets/` and reuse them across **e
 - **Unified Error UI (`AppErrorView` & `AppFeedback`):**
   - **Every** screen/section failure MUST render `AppErrorView(failure: state.failure, onRetry: ...)` (with `compact: true` for inline sections and `SliverToBoxAdapter` inside `CustomScrollView`) so every `AppFailure` subtype (`NetworkFailure`, `TimeoutFailure`, `UnauthorizedFailure`, `ServerFailure`, `RateLimitFailure`, `NotFoundFailure`, etc.) displays a consistent icon, localized title, localized message, and `Retry` CTA without duplicating error widgets.
   - **Every** transient error/success/info snackbar MUST go through `AppFeedback.showError(...)` / `AppFeedback.showSuccess(...)` / `AppFeedback.showInfo(...)` instead of hand-rolling raw `ScaffoldMessenger` bars across screens.
+- **Collision-Free Hero Animations (`core/constants/app_hero_tags.dart`):**
+  - Use `Hero` transitions whenever a shared visual element (product photo, category icon badge, brand logo) persists across a pushed/popped route transition (`Home`/`Categories`/`Wishlist`/`Related` -> `ProductDetails`, `Home`/`Categories` -> `CategoryProducts`, `Login` <-> `Register`/`ForgotPassword`).
+  - **NEVER** hardcode raw string literals inside `Hero(tag: '...')` in `lib/features/` (enforced by `tool/check_architecture.dart`). Define every tag helper in `AppHeroTags`.
+  - **IndexedStack Safety:** Because `StatefulShellRoute.indexedStack` keeps all 5 main tabs mounted simultaneously, ALWAYS namespace Hero tags by origin surface (`AppHeroTags.homeProduct`, `AppHeroTags.categoryProduct`, `AppHeroTags.wishlistProduct`, `AppHeroTags.relatedProduct`, `AppHeroTags.categoryIcon`, `AppHeroTags.homeCategoryIcon`) and omit `Hero` on skeleton placeholder items (`isLoading ? null : ...`) so duplicate-tag exceptions can never occur.
+  - **Flicker-Free Flight:** Pass typed launch args (`ProductHeroArgs` / `CategoryHeroArgs`) via `GoRouter` `extra` so the destination renders the exact tapped image immediately during flight (before the API responds), and attach `flightShuttleBuilder: AppHeroTags.roundedFlightShuttle` on rounded image Heroes.
+  - **Reduced Motion:** Always respect `MediaQuery.disableAnimationsOf(context)` on custom motion choreography (e.g., splash/banner/nav animations).
 - **`[Phase 2]` Splash:** `flutter_native_splash` supporting Light & Dark modes with `preserve()` during `bootstrap()` -> `remove()` when initial route is ready.
 
 ## 4. Localization (`flutter_localizations` + `intl`) & RTL
