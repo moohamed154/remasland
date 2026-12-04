@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
@@ -28,7 +29,12 @@ class AuthBrandHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const SizedBox(height: AppSpacing.xxl),
-        Center(child: RemasLandLogo(height: logoHeight)),
+        Center(
+          child: Hero(
+            tag: AppHeroTags.brandLogo,
+            child: RemasLandLogo(height: logoHeight),
+          ),
+        ),
         const SizedBox(height: AppSpacing.xs),
         ExcludeSemantics(
           child: Row(

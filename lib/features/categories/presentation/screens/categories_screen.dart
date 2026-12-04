@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
@@ -331,14 +332,24 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         ),
                         itemBuilder: (context, index) {
                           final category = items[index];
+                          final catHeroTag = isLoading
+                              ? null
+                              : AppHeroTags.categoryIcon(category.key.name);
                           return CategoryCard(
                             category: category,
+                            heroTag: catHeroTag,
                             onTap: () {
                               unawaited(
                                 context.push(
                                   AppRoutes.categoryProductsPath(
                                     category.key.name,
                                   ),
+                                  extra: catHeroTag == null
+                                      ? null
+                                      : CategoryHeroArgs(
+                                          heroTag: catHeroTag,
+                                          iconAsset: category.iconAsset,
+                                        ),
                                 ),
                               );
                             },

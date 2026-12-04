@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
@@ -23,9 +24,16 @@ import 'package:remas_land/l10n/generated/app_localizations.dart';
 /// Full-screen Product Details page with Hero image, quantity selector,
 /// wishlist toggle, related dairy items, and live Add-to-Cart action.
 class ProductDetailsScreen extends StatelessWidget {
-  const ProductDetailsScreen({required this.productId, super.key});
+  const ProductDetailsScreen({
+    required this.productId,
+    this.heroTag,
+    this.previewImageAsset,
+    super.key,
+  });
 
   final String productId;
+  final String? heroTag;
+  final String? previewImageAsset;
 
   String _categoryLabel(String key, AppLocalizations l10n) {
     return switch (key) {
@@ -111,6 +119,11 @@ class ProductDetailsScreen extends StatelessWidget {
             _ => (l10n.badgeFresh, appColors.badgeFresh),
           };
 
+          final resolvedHeroTag = heroTag ?? 'product_hero_$productId';
+          final heroImageAsset = isLoading
+              ? (previewImageAsset ?? product.imageAsset)
+              : product.imageAsset;
+
           return AppSkeletonizer(
             enabled: isLoading,
             child: Column(
@@ -129,6 +142,8 @@ class ProductDetailsScreen extends StatelessWidget {
                         SliverToBoxAdapter(
                           child: _ProductHeroHeader(
                             product: product,
+                            heroTag: resolvedHeroTag,
+                            imageAsset: heroImageAsset,
                             badgeLabel: badgeLabel,
                             badgeColor: badgeColor,
                             semanticLabel: product.localizedName(lang),
@@ -430,8 +445,14 @@ class ProductDetailsScreen extends StatelessWidget {
                                           const SizedBox(width: AppSpacing.sm),
                                       itemBuilder: (context, index) {
                                         final item = product.related[index];
+                                        final relHeroTag =
+                                            AppHeroTags.relatedProduct(
+                                              product.id,
+                                              item.id,
+                                            );
                                         return _RelatedProductCard(
                                           item: item,
+                                          heroTag: relHeroTag,
                                           languageCode: lang,
                                           currency: l10n.commonCurrency,
                                           onTap: () {
@@ -439,6 +460,11 @@ class ProductDetailsScreen extends StatelessWidget {
                                               context.push(
                                                 AppRoutes.productDetailsPath(
                                                   item.id,
+                                                ),
+                                                extra: ProductHeroArgs(
+                                                  heroTag: relHeroTag,
+                                                  previewImageAsset:
+                                                      item.imageAsset,
                                                 ),
                                               ),
                                             );
@@ -596,6 +622,8 @@ class ProductDetailsScreen extends StatelessWidget {
 class _ProductHeroHeader extends StatelessWidget {
   const _ProductHeroHeader({
     required this.product,
+    required this.heroTag,
+    required this.imageAsset,
     required this.badgeLabel,
     required this.badgeColor,
     required this.semanticLabel,
@@ -605,6 +633,8 @@ class _ProductHeroHeader extends StatelessWidget {
   });
 
   final ProductDetail product;
+  final String heroTag;
+  final String imageAsset;
   final String badgeLabel;
   final Color badgeColor;
   final String semanticLabel;
@@ -629,9 +659,10 @@ class _ProductHeroHeader extends StatelessWidget {
         fit: StackFit.expand,
         children: <Widget>[
           Hero(
-            tag: 'product_hero_${product.id}',
+            tag: heroTag,
+            flightShuttleBuilder: AppHeroTags.roundedFlightShuttle,
             child: Image.asset(
-              product.imageAsset,
+              imageAsset,
               fit: BoxFit.cover,
               cacheWidth: 900,
               semanticLabel: semanticLabel,
@@ -847,12 +878,14 @@ class _GuaranteeTile extends StatelessWidget {
 class _RelatedProductCard extends StatelessWidget {
   const _RelatedProductCard({
     required this.item,
+    required this.heroTag,
     required this.languageCode,
     required this.currency,
     required this.onTap,
   });
 
   final RelatedProduct item;
+  final String heroTag;
   final String languageCode;
   final String currency;
   final VoidCallback onTap;
@@ -882,11 +915,15 @@ class _RelatedProductCard extends StatelessWidget {
                 Expanded(
                   child: ClipRRect(
                     borderRadius: AppRadius.smBorder,
-                    child: Image.asset(
-                      item.imageAsset,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      cacheWidth: 280,
+                    child: Hero(
+                      tag: heroTag,
+                      flightShuttleBuilder: AppHeroTags.roundedFlightShuttle,
+                      child: Image.asset(
+                        item.imageAsset,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        cacheWidth: 280,
+                      ),
                     ),
                   ),
                 ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
@@ -11,6 +12,7 @@ class WishlistItemCard extends StatelessWidget {
     required this.item,
     required this.onRemove,
     required this.onAddToCart,
+    this.heroTag,
     this.onTap,
     super.key,
   });
@@ -18,6 +20,7 @@ class WishlistItemCard extends StatelessWidget {
   final WishlistItem item;
   final VoidCallback onRemove;
   final VoidCallback onAddToCart;
+  final String? heroTag;
   final VoidCallback? onTap;
 
   static String localizedTitle(WishlistProductKey key, AppLocalizations l10n) {
@@ -142,12 +145,24 @@ class WishlistItemCard extends StatelessWidget {
                             borderRadius: AppRadius.mdBorder,
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: Image.asset(
-                            item.imageAsset,
-                            fit: BoxFit.cover,
-                            cacheWidth: 260,
-                            semanticLabel: title,
-                          ),
+                          child: heroTag != null
+                              ? Hero(
+                                  tag: heroTag!,
+                                  flightShuttleBuilder:
+                                      AppHeroTags.roundedFlightShuttle,
+                                  child: Image.asset(
+                                    item.imageAsset,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 260,
+                                    semanticLabel: title,
+                                  ),
+                                )
+                              : Image.asset(
+                                  item.imageAsset,
+                                  fit: BoxFit.cover,
+                                  cacheWidth: 260,
+                                  semanticLabel: title,
+                                ),
                         ),
                         if (overlayLabel != null)
                           PositionedDirectional(

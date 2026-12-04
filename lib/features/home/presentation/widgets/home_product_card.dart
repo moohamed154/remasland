@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
@@ -10,6 +11,7 @@ class HomeProductCard extends StatelessWidget {
   const HomeProductCard({
     required this.product,
     required this.onAddToCart,
+    this.heroTag,
     this.onTap,
     this.onToggleWishlist,
     super.key,
@@ -17,6 +19,7 @@ class HomeProductCard extends StatelessWidget {
 
   final HomeProduct product;
   final VoidCallback onAddToCart;
+  final String? heroTag;
   final VoidCallback? onTap;
   final VoidCallback? onToggleWishlist;
 
@@ -83,14 +86,28 @@ class HomeProductCard extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       alignment: Alignment.center,
                       child: product.imageAsset != null
-                          ? Image.asset(
-                              product.imageAsset!,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.cover,
-                              cacheWidth: 320,
-                              semanticLabel: title,
-                            )
+                          ? (heroTag != null
+                                ? Hero(
+                                    tag: heroTag!,
+                                    flightShuttleBuilder:
+                                        AppHeroTags.roundedFlightShuttle,
+                                    child: Image.asset(
+                                      product.imageAsset!,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                      cacheWidth: 320,
+                                      semanticLabel: title,
+                                    ),
+                                  )
+                                : Image.asset(
+                                    product.imageAsset!,
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 320,
+                                    semanticLabel: title,
+                                  ))
                           : Text(
                               product.emoji,
                               style: const TextStyle(fontSize: 36),

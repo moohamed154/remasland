@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
@@ -21,9 +23,16 @@ import 'package:remas_land/l10n/generated/app_localizations.dart';
 /// Displays live dairy products for any selected category (`freshMilk`, `artisanCheese`,
 /// `yogurtRayeb`, `creamButter`, `juicesCocktails`, `valueBoxes`, `offers`, or `all`).
 class CategoryProductsScreen extends StatefulWidget {
-  const CategoryProductsScreen({required this.categoryKey, super.key});
+  const CategoryProductsScreen({
+    required this.categoryKey,
+    this.heroTag,
+    this.iconAsset,
+    super.key,
+  });
 
   final String categoryKey;
+  final String? heroTag;
+  final String? iconAsset;
 
   @override
   State<CategoryProductsScreen> createState() => _CategoryProductsScreenState();
@@ -96,6 +105,33 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
+                    if (widget.heroTag != null &&
+                        widget.iconAsset != null) ...<Widget>[
+                      Hero(
+                        tag: widget.heroTag!,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: appColors.tileSurfaceAlt,
+                            borderRadius: AppRadius.smBorder,
+                          ),
+                          alignment: Alignment.center,
+                          child: SvgPicture.asset(
+                            widget.iconAsset!,
+                            width: 19,
+                            height: 19,
+                            colorFilter: ColorFilter.mode(
+                              context.isDarkMode
+                                  ? appColors.linkAccent
+                                  : colorScheme.onSurface,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
                     Expanded(
                       child: Text(
                         _resolveTitle(l10n),
@@ -235,9 +271,16 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                     final title = product.localizedName(
                                       langCode,
                                     );
+                                    final prodHeroTag = isLoading
+                                        ? null
+                                        : AppHeroTags.categoryProduct(
+                                            widget.categoryKey,
+                                            product.id,
+                                          );
                                     return _CategoryProductCard(
                                       product: product,
                                       langCode: langCode,
+                                      heroTag: prodHeroTag,
                                       onTap: isLoading
                                           ? null
                                           : () {
@@ -245,6 +288,11 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                                 context.push(
                                                   AppRoutes.productDetailsPath(
                                                     product.id,
+                                                  ),
+                                                  extra: ProductHeroArgs(
+                                                    heroTag: prodHeroTag!,
+                                                    previewImageAsset:
+                                                        product.imageAsset,
                                                   ),
                                                 ),
                                               );
@@ -302,6 +350,7 @@ class _CategoryProductCard extends StatelessWidget {
     required this.langCode,
     required this.onAddToCart,
     required this.onToggleWishlist,
+    this.heroTag,
     this.onTap,
   });
 
@@ -309,6 +358,7 @@ class _CategoryProductCard extends StatelessWidget {
   final String langCode;
   final VoidCallback onAddToCart;
   final VoidCallback onToggleWishlist;
+  final String? heroTag;
   final VoidCallback? onTap;
 
   @override
@@ -353,17 +403,28 @@ class _CategoryProductCard extends StatelessWidget {
                         borderRadius: AppRadius.mdBorder,
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: Hero(
-                        tag: 'product_hero_${product.id}',
-                        child: Image.asset(
-                          product.imageAsset,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: BoxFit.cover,
-                          cacheWidth: 320,
-                          semanticLabel: title,
-                        ),
-                      ),
+                      child: heroTag != null
+                          ? Hero(
+                              tag: heroTag!,
+                              flightShuttleBuilder:
+                                  AppHeroTags.roundedFlightShuttle,
+                              child: Image.asset(
+                                product.imageAsset,
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                                cacheWidth: 320,
+                                semanticLabel: title,
+                              ),
+                            )
+                          : Image.asset(
+                              product.imageAsset,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                              cacheWidth: 320,
+                              semanticLabel: title,
+                            ),
                     ),
                     PositionedDirectional(
                       top: 6,

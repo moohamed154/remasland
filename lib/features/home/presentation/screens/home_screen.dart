@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
@@ -293,8 +294,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                           itemBuilder: (context, index) {
                             final product = items[index];
+                            final heroTag = isLoading
+                                ? null
+                                : AppHeroTags.homeProduct(product.id);
                             return HomeProductCard(
                               product: product,
+                              heroTag: heroTag,
                               onTap: isLoading
                                   ? null
                                   : () {
@@ -302,6 +307,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         context.push(
                                           AppRoutes.productDetailsPath(
                                             product.id,
+                                          ),
+                                          extra: ProductHeroArgs(
+                                            heroTag: heroTag!,
+                                            previewImageAsset:
+                                                product.imageAsset,
                                           ),
                                         ),
                                       );
@@ -485,31 +495,44 @@ class _HomeCategoryStrip extends StatelessWidget {
           if (i > 0) const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: InkWell(
-              onTap: () => onCategorySelected(tiles[i].$3),
+              onTap: () {
+                unawaited(
+                  context.push(
+                    AppRoutes.categoryProductsPath(tiles[i].$3),
+                    extra: CategoryHeroArgs(
+                      heroTag: AppHeroTags.homeCategoryIcon(tiles[i].$3),
+                      iconAsset: tiles[i].$2,
+                    ),
+                  ),
+                );
+              },
               borderRadius: AppRadius.lgBorder,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   AspectRatio(
                     aspectRatio: 1,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: appColors.tileSurface,
-                        borderRadius: AppRadius.lgBorder,
-                        border: context.isDarkMode
-                            ? Border.all(color: appColors.cardBorder)
-                            : null,
-                      ),
-                      alignment: Alignment.center,
-                      child: SvgPicture.asset(
-                        tiles[i].$2,
-                        width: 34,
-                        height: 34,
-                        colorFilter: ColorFilter.mode(
-                          context.isDarkMode
-                              ? appColors.linkAccent
-                              : colorScheme.onSurface,
-                          BlendMode.srcIn,
+                    child: Hero(
+                      tag: AppHeroTags.homeCategoryIcon(tiles[i].$3),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: appColors.tileSurface,
+                          borderRadius: AppRadius.lgBorder,
+                          border: context.isDarkMode
+                              ? Border.all(color: appColors.cardBorder)
+                              : null,
+                        ),
+                        alignment: Alignment.center,
+                        child: SvgPicture.asset(
+                          tiles[i].$2,
+                          width: 34,
+                          height: 34,
+                          colorFilter: ColorFilter.mode(
+                            context.isDarkMode
+                                ? appColors.linkAccent
+                                : colorScheme.onSurface,
+                            BlendMode.srcIn,
+                          ),
                         ),
                       ),
                     ),

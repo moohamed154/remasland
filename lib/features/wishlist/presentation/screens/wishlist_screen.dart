@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
@@ -354,14 +355,22 @@ class WishlistScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.md),
                       itemBuilder: (context, index) {
                         final item = filtered[index];
+                        final heroTag = isLoading
+                            ? null
+                            : AppHeroTags.wishlistProduct(item.id);
                         return WishlistItemCard(
                           item: item,
+                          heroTag: heroTag,
                           onTap: isLoading
                               ? null
                               : () {
                                   unawaited(
                                     context.push(
                                       AppRoutes.productDetailsPath(item.id),
+                                      extra: ProductHeroArgs(
+                                        heroTag: heroTag!,
+                                        previewImageAsset: item.imageAsset,
+                                      ),
                                     ),
                                   );
                                 },

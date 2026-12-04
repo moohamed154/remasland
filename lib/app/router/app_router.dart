@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/router/go_router_refresh_stream.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/app/shell/main_shell_screen.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/forgot_password_cubit.dart';
@@ -92,13 +93,20 @@ GoRouter createAppRouter(
         path: AppRoutes.categoryProducts,
         builder: (context, state) {
           final categoryKey = state.pathParameters['categoryKey'] ?? 'all';
+          final heroArgs = state.extra is CategoryHeroArgs
+              ? state.extra! as CategoryHeroArgs
+              : null;
           return BlocProvider<CategoryProductsCubit>(
             create: (_) {
               final cubit = sl<CategoryProductsCubit>();
               unawaited(cubit.loadProducts(categoryKey));
               return cubit;
             },
-            child: CategoryProductsScreen(categoryKey: categoryKey),
+            child: CategoryProductsScreen(
+              categoryKey: categoryKey,
+              heroTag: heroArgs?.heroTag,
+              iconAsset: heroArgs?.iconAsset,
+            ),
           );
         },
       ),
@@ -106,13 +114,20 @@ GoRouter createAppRouter(
         path: AppRoutes.productDetails,
         builder: (context, state) {
           final productId = state.pathParameters['productId'] ?? '';
+          final heroArgs = state.extra is ProductHeroArgs
+              ? state.extra! as ProductHeroArgs
+              : null;
           return BlocProvider<ProductDetailsCubit>(
             create: (_) {
               final cubit = sl<ProductDetailsCubit>();
               unawaited(cubit.loadProduct(productId));
               return cubit;
             },
-            child: ProductDetailsScreen(productId: productId),
+            child: ProductDetailsScreen(
+              productId: productId,
+              heroTag: heroArgs?.heroTag,
+              previewImageAsset: heroArgs?.previewImageAsset,
+            ),
           );
         },
       ),

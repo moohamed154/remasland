@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/network/api_result.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
@@ -126,7 +127,14 @@ void main() {
                 AppLocalizations.delegate,
                 ...GlobalMaterialLocalizations.delegates,
               ],
-              home: const ProductDetailsScreen(productId: 'cp_milk_full'),
+              home: ProductDetailsScreen(
+                productId: 'cp_milk_full',
+                heroTag: AppHeroTags.categoryProduct(
+                  'freshMilk',
+                  'cp_milk_full',
+                ),
+                previewImageAsset: ProductDetail.placeholder.imageAsset,
+              ),
             ),
           ),
         ),
@@ -135,6 +143,11 @@ void main() {
 
       expect(find.text('حليب ريماس كامل الدسم 1 لتر'), findsOneWidget);
       expect(find.text('عن هذا المنتج'), findsOneWidget);
+      final heroWidget = tester.widget<Hero>(find.byType(Hero).first);
+      expect(
+        heroWidget.tag,
+        AppHeroTags.categoryProduct('freshMilk', 'cp_milk_full'),
+      );
 
       await tester.tap(find.byKey(const Key('product_qty_increment')));
       await tester.pumpAndSettle();

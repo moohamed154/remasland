@@ -9,10 +9,16 @@ import 'package:remas_land/l10n/generated/app_localizations.dart';
 
 /// Category showcase card matching Figma `1:562` (Light) & `1:2830` (Dark).
 class CategoryCard extends StatelessWidget {
-  const CategoryCard({required this.category, required this.onTap, super.key});
+  const CategoryCard({
+    required this.category,
+    required this.onTap,
+    this.heroTag,
+    super.key,
+  });
 
   final DairyCategory category;
   final VoidCallback onTap;
+  final String? heroTag;
 
   static String localizedTitle(DairyCategoryKey key, AppLocalizations l10n) {
     return switch (key) {
@@ -67,28 +73,55 @@ class CategoryCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: context.isDarkMode
-                          ? appColors.tileSurfaceAlt
-                          : appColors.tileSurface,
-                      borderRadius: AppRadius.mdBorder,
-                    ),
-                    alignment: Alignment.center,
-                    child: SvgPicture.asset(
-                      category.iconAsset,
-                      width: 22,
-                      height: 22,
-                      colorFilter: ColorFilter.mode(
-                        context.isDarkMode
-                            ? appColors.linkAccent
-                            : colorScheme.onSurface,
-                        BlendMode.srcIn,
+                  if (heroTag != null)
+                    Hero(
+                      tag: heroTag!,
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: context.isDarkMode
+                              ? appColors.tileSurfaceAlt
+                              : appColors.tileSurface,
+                          borderRadius: AppRadius.mdBorder,
+                        ),
+                        alignment: Alignment.center,
+                        child: SvgPicture.asset(
+                          category.iconAsset,
+                          width: 22,
+                          height: 22,
+                          colorFilter: ColorFilter.mode(
+                            context.isDarkMode
+                                ? appColors.linkAccent
+                                : colorScheme.onSurface,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: context.isDarkMode
+                            ? appColors.tileSurfaceAlt
+                            : appColors.tileSurface,
+                        borderRadius: AppRadius.mdBorder,
+                      ),
+                      alignment: Alignment.center,
+                      child: SvgPicture.asset(
+                        category.iconAsset,
+                        width: 22,
+                        height: 22,
+                        colorFilter: ColorFilter.mode(
+                          context.isDarkMode
+                              ? appColors.linkAccent
+                              : colorScheme.onSurface,
+                          BlendMode.srcIn,
+                        ),
                       ),
                     ),
-                  ),
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
                     child: Container(
