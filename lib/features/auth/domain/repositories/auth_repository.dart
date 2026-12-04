@@ -9,4 +9,24 @@ abstract interface class AuthRepository {
     required bool rememberMe,
     Object? cancelToken,
   });
+
+  Future<Result<AuthSession>> register({
+    required String name,
+    required String email,
+    required String password,
+    String? phone,
+    Object? cancelToken,
+  });
+
+  Future<Result<String>> requestPasswordReset({
+    required String identifier,
+    Object? cancelToken,
+  });
+
+  Future<Result<void>> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+    Object? cancelToken,
+  });
 }

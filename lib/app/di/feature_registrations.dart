@@ -6,7 +6,9 @@ import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/data/datasources/auth_remote_ds.dart';
 import 'package:remas_land/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:remas_land/features/auth/domain/repositories/auth_repository.dart';
+import 'package:remas_land/features/auth/presentation/cubit/forgot_password_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:remas_land/features/auth/presentation/cubit/register_cubit.dart';
 import 'package:remas_land/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:remas_land/features/cart/domain/repositories/cart_repository.dart';
 import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
@@ -45,6 +47,15 @@ void registerFeatureDependencies() {
         authRepository: sl<AuthRepository>(),
         sessionCubit: sl<SessionCubit>(),
       ),
+    )
+    ..registerFactory<RegisterCubit>(
+      () => RegisterCubit(
+        authRepository: sl<AuthRepository>(),
+        sessionCubit: sl<SessionCubit>(),
+      ),
+    )
+    ..registerFactory<ForgotPasswordCubit>(
+      () => ForgotPasswordCubit(sl<AuthRepository>()),
     )
     // Home
     ..registerLazySingleton<HomeRepository>(

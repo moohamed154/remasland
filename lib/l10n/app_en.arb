@@ -426,5 +426,35 @@
   "categoryAllProductsTitle": "All Dairy Products",
   "categoryOffersTitle": "Weekly Offers",
   "categorySearchProductsHint": "Search products in this category...",
-  "categoryToggleWishlist": "Toggle wishlist"
+  "categoryToggleWishlist": "Toggle wishlist",
+  "authCreateAccountTitle": "Create Account",
+  "authCreateAccountSubtitle": "Join Remas Land for fresh daily dairy",
+  "authFullNameHint": "Full Name",
+  "authEmailHint": "Email Address",
+  "authPhoneOptionalHint": "Phone Number (Optional)",
+  "authConfirmPasswordHint": "Confirm Password",
+  "authCreateAccountCta": "Create Account",
+  "authAlreadyHaveAccount": "Already have an account?",
+  "authSignIn": "Sign In",
+  "authAgreeTerms": "I agree to Remas Land's Terms & Privacy Policy",
+  "authMustAcceptTerms": "Please accept the Terms & Privacy Policy first",
+  "authForgotTitle": "Forgot Password?",
+  "authForgotSubtitle": "Enter your email or phone to receive a 6-digit verification code",
+  "authSendResetCode": "Send Verification Code",
+  "authResetStepTitle": "Reset Your Password",
+  "authResetStepSubtitle": "Enter the verification code and choose a new password",
+  "authVerificationCodeHint": "6-Digit Verification Code",
+  "authNewPasswordHint": "New Password",
+  "authResetPasswordCta": "Reset Password",
+  "authDemoCodeBanner": "Verification code: {code}",
+  "@authDemoCodeBanner": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "authPasswordResetSuccess": "Password updated! Sign in with your new password.",
+  "authBackToLogin": "Back to Login",
+  "authChangeIdentifier": "Use another email or phone"
 }

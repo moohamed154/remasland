@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
@@ -172,7 +174,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               // Remember Me & Forgot Password Row
                               _RememberAndForgotRow(
                                 onForgotPassword: () {
-                                  // TODO: Navigate to Forgot Password screen once designed
+                                  unawaited(
+                                    context.push(AppRoutes.forgotPassword),
+                                  );
                                 },
                               ),
                               const SizedBox(height: AppSpacing.sm),
@@ -258,7 +262,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   TextButton(
                                     onPressed: () {
-                                      // TODO: Navigate to Sign Up screen once designed
+                                      unawaited(
+                                        context.push(AppRoutes.register),
+                                      );
                                     },
                                     style: TextButton.styleFrom(
                                       minimumSize: const Size(48, 48),

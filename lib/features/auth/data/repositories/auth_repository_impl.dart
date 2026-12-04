@@ -11,6 +11,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   final AuthRemoteDataSource _remoteDataSource;
 
+  CancelToken? _asToken(Object? token) => token is CancelToken ? token : null;
+
   @override
   Future<Result<AuthSession>> login({
     required String identifier,
@@ -23,9 +25,59 @@ class AuthRepositoryImpl implements AuthRepository {
         identifier: identifier,
         password: password,
         rememberMe: rememberMe,
-        cancelToken: cancelToken is CancelToken ? cancelToken : null,
+        cancelToken: _asToken(cancelToken),
       );
       return model.toEntity();
     });
+  }
+
+  @override
+  Future<Result<AuthSession>> register({
+    required String name,
+    required String email,
+    required String password,
+    String? phone,
+    Object? cancelToken,
+  }) {
+    return safeApiCall<AuthSession>(() async {
+      final model = await _remoteDataSource.register(
+        name: name,
+        email: email,
+        phone: phone,
+        password: password,
+        cancelToken: _asToken(cancelToken),
+      );
+      return model.toEntity();
+    });
+  }
+
+  @override
+  Future<Result<String>> requestPasswordReset({
+    required String identifier,
+    Object? cancelToken,
+  }) {
+    return safeApiCall<String>(
+      () => _remoteDataSource.requestPasswordReset(
+        identifier: identifier,
+        cancelToken: _asToken(cancelToken),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<void>> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+    Object? cancelToken,
+  }) {
+    return safeApiCall<void>(
+      () => _remoteDataSource.resetPassword(
+        identifier: identifier,
+        code: code,
+        newPassword: newPassword,
+        cancelToken: _asToken(cancelToken),
+      ),
+    );
   }
 }

@@ -7,8 +7,12 @@ import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/app/shell/main_shell_screen.dart';
 import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
+import 'package:remas_land/features/auth/presentation/cubit/forgot_password_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:remas_land/features/auth/presentation/cubit/register_cubit.dart';
+import 'package:remas_land/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:remas_land/features/auth/presentation/screens/login_screen.dart';
+import 'package:remas_land/features/auth/presentation/screens/register_screen.dart';
 import 'package:remas_land/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:remas_land/features/cart/presentation/screens/cart_screen.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
@@ -43,7 +47,10 @@ GoRouter createAppRouter(
       if (location == AppRoutes.splash) return null;
 
       final isAuthenticated = sessionCubit.state.isAuthenticated;
-      final isAuthRoute = location == AppRoutes.login;
+      final isAuthRoute =
+          location == AppRoutes.login ||
+          location == AppRoutes.register ||
+          location == AppRoutes.forgotPassword;
 
       if (!isAuthenticated && !isAuthRoute) {
         return AppRoutes.login;
@@ -63,6 +70,20 @@ GoRouter createAppRouter(
         builder: (context, state) => BlocProvider<LoginCubit>(
           create: (_) => sl<LoginCubit>(),
           child: const LoginScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => BlocProvider<RegisterCubit>(
+          create: (_) => sl<RegisterCubit>(),
+          child: const RegisterScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => BlocProvider<ForgotPasswordCubit>(
+          create: (_) => sl<ForgotPasswordCubit>(),
+          child: const ForgotPasswordScreen(),
         ),
       ),
       GoRoute(

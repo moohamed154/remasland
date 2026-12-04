@@ -11,6 +11,26 @@ abstract interface class AuthRemoteDataSource {
     required bool rememberMe,
     CancelToken? cancelToken,
   });
+
+  Future<AuthSessionModel> register({
+    required String name,
+    required String email,
+    required String password,
+    String? phone,
+    CancelToken? cancelToken,
+  });
+
+  Future<String> requestPasswordReset({
+    required String identifier,
+    CancelToken? cancelToken,
+  });
+
+  Future<void> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+    CancelToken? cancelToken,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -36,6 +56,62 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
     return AuthSessionModel.fromJson(
       response.data ?? const <String, dynamic>{},
+    );
+  }
+
+  @override
+  Future<AuthSessionModel> register({
+    required String name,
+    required String email,
+    required String password,
+    String? phone,
+    CancelToken? cancelToken,
+  }) async {
+    final cleanPhone = phone?.trim();
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.register,
+      data: <String, dynamic>{
+        'name': name,
+        'email': email,
+        if (cleanPhone != null && cleanPhone.isNotEmpty) 'phone': cleanPhone,
+        'password': password,
+      },
+      cancelToken: cancelToken,
+    );
+    return AuthSessionModel.fromJson(
+      response.data ?? const <String, dynamic>{},
+    );
+  }
+
+  @override
+  Future<String> requestPasswordReset({
+    required String identifier,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.forgotPassword,
+      data: <String, dynamic>{'identifier': identifier},
+      cancelToken: cancelToken,
+    );
+    final data = response.data?['data'] as Map<String, dynamic>?;
+    return (data?['demo_code'] ?? '').toString();
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+    CancelToken? cancelToken,
+  }) async {
+    await _apiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.resetPassword,
+      data: <String, dynamic>{
+        'identifier': identifier,
+        'code': code,
+        'new_password': newPassword,
+      },
+      cancelToken: cancelToken,
     );
   }
 }

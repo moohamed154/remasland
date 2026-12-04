@@ -426,5 +426,35 @@
   "categoryAllProductsTitle": "كل منتجات الألبان",
   "categoryOffersTitle": "عروض الأسبوع",
   "categorySearchProductsHint": "ابحث داخل هذا القسم...",
-  "categoryToggleWishlist": "إضافة أو إزالة من المفضلة"
+  "categoryToggleWishlist": "إضافة أو إزالة من المفضلة",
+  "authCreateAccountTitle": "إنشاء حساب جديد",
+  "authCreateAccountSubtitle": "انضم لريماس لاند لأجود منتجات الألبان الطازجة يومياً",
+  "authFullNameHint": "الاسم الكامل",
+  "authEmailHint": "البريد الإلكتروني",
+  "authPhoneOptionalHint": "رقم الهاتف (اختياري)",
+  "authConfirmPasswordHint": "تأكيد كلمة المرور",
+  "authCreateAccountCta": "إنشاء الحساب",
+  "authAlreadyHaveAccount": "لديك حساب بالفعل؟",
+  "authSignIn": "تسجيل الدخول",
+  "authAgreeTerms": "أوافق على شروط الخدمة وسياسة الخصوصية الخاصة بريماس لاند",
+  "authMustAcceptTerms": "يرجى الموافقة على الشروط وسياسة الخصوصية أولاً",
+  "authForgotTitle": "نسيت كلمة المرور؟",
+  "authForgotSubtitle": "أدخل بريدك الإلكتروني أو رقم هاتفك لاستلام كود تحقق من 6 أرقام",
+  "authSendResetCode": "إرسال كود التحقق",
+  "authResetStepTitle": "تعيين كلمة مرور جديدة",
+  "authResetStepSubtitle": "أدخل كود التحقق واختر كلمة مرور جديدة لحسابك",
+  "authVerificationCodeHint": "كود التحقق (6 أرقام)",
+  "authNewPasswordHint": "كلمة المرور الجديدة",
+  "authResetPasswordCta": "تحديث كلمة المرور",
+  "authDemoCodeBanner": "كود التحقق الخاص بك: {code}",
+  "@authDemoCodeBanner": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "authPasswordResetSuccess": "تم تحديث كلمة المرور بنجاح! يمكنك تسجيل الدخول الآن.",
+  "authBackToLogin": "العودة لتسجيل الدخول",
+  "authChangeIdentifier": "استخدام بريد أو هاتف آخر"
 }

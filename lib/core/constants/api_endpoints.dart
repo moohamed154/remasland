@@ -3,6 +3,8 @@ abstract final class ApiEndpoints {
   // Auth
   static const String login = '/auth/login';
   static const String register = '/auth/register';
+  static const String forgotPassword = '/auth/forgot-password';
+  static const String resetPassword = '/auth/reset-password';
   static const String logout = '/auth/logout';
   static const String refreshToken = '/auth/refresh';
   static const String profile = '/auth/me';
@@ -35,6 +37,8 @@ abstract final class ApiEndpoints {
   static const Set<String> authExcludedPaths = <String>{
     login,
     register,
+    forgotPassword,
+    resetPassword,
     refreshToken,
   };
 }

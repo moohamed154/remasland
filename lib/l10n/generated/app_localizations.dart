@@ -1819,6 +1819,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle wishlist'**
   String get categoryToggleWishlist;
+
+  /// No description provided for @authCreateAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get authCreateAccountTitle;
+
+  /// No description provided for @authCreateAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Remas Land for fresh daily dairy'**
+  String get authCreateAccountSubtitle;
+
+  /// No description provided for @authFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get authFullNameHint;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get authEmailHint;
+
+  /// No description provided for @authPhoneOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number (Optional)'**
+  String get authPhoneOptionalHint;
+
+  /// No description provided for @authConfirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get authConfirmPasswordHint;
+
+  /// No description provided for @authCreateAccountCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get authCreateAccountCta;
+
+  /// No description provided for @authAlreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authAlreadyHaveAccount;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authSignIn;
+
+  /// No description provided for @authAgreeTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to Remas Land\'s Terms & Privacy Policy'**
+  String get authAgreeTerms;
+
+  /// No description provided for @authMustAcceptTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the Terms & Privacy Policy first'**
+  String get authMustAcceptTerms;
+
+  /// No description provided for @authForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get authForgotTitle;
+
+  /// No description provided for @authForgotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email or phone to receive a 6-digit verification code'**
+  String get authForgotSubtitle;
+
+  /// No description provided for @authSendResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Verification Code'**
+  String get authSendResetCode;
+
+  /// No description provided for @authResetStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Your Password'**
+  String get authResetStepTitle;
+
+  /// No description provided for @authResetStepSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the verification code and choose a new password'**
+  String get authResetStepSubtitle;
+
+  /// No description provided for @authVerificationCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-Digit Verification Code'**
+  String get authVerificationCodeHint;
+
+  /// No description provided for @authNewPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get authNewPasswordHint;
+
+  /// No description provided for @authResetPasswordCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get authResetPasswordCta;
+
+  /// No description provided for @authDemoCodeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code: {code}'**
+  String authDemoCodeBanner(String code);
+
+  /// No description provided for @authPasswordResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated! Sign in with your new password.'**
+  String get authPasswordResetSuccess;
+
+  /// No description provided for @authBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Login'**
+  String get authBackToLogin;
+
+  /// No description provided for @authChangeIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another email or phone'**
+  String get authChangeIdentifier;
 }
 
 class _AppLocalizationsDelegate

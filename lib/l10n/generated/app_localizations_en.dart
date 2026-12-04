@@ -933,4 +933,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryToggleWishlist => 'Toggle wishlist';
+
+  @override
+  String get authCreateAccountTitle => 'Create Account';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'Join Remas Land for fresh daily dairy';
+
+  @override
+  String get authFullNameHint => 'Full Name';
+
+  @override
+  String get authEmailHint => 'Email Address';
+
+  @override
+  String get authPhoneOptionalHint => 'Phone Number (Optional)';
+
+  @override
+  String get authConfirmPasswordHint => 'Confirm Password';
+
+  @override
+  String get authCreateAccountCta => 'Create Account';
+
+  @override
+  String get authAlreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get authSignIn => 'Sign In';
+
+  @override
+  String get authAgreeTerms =>
+      'I agree to Remas Land\'s Terms & Privacy Policy';
+
+  @override
+  String get authMustAcceptTerms =>
+      'Please accept the Terms & Privacy Policy first';
+
+  @override
+  String get authForgotTitle => 'Forgot Password?';
+
+  @override
+  String get authForgotSubtitle =>
+      'Enter your email or phone to receive a 6-digit verification code';
+
+  @override
+  String get authSendResetCode => 'Send Verification Code';
+
+  @override
+  String get authResetStepTitle => 'Reset Your Password';
+
+  @override
+  String get authResetStepSubtitle =>
+      'Enter the verification code and choose a new password';
+
+  @override
+  String get authVerificationCodeHint => '6-Digit Verification Code';
+
+  @override
+  String get authNewPasswordHint => 'New Password';
+
+  @override
+  String get authResetPasswordCta => 'Reset Password';
+
+  @override
+  String authDemoCodeBanner(String code) {
+    return 'Verification code: $code';
+  }
+
+  @override
+  String get authPasswordResetSuccess =>
+      'Password updated! Sign in with your new password.';
+
+  @override
+  String get authBackToLogin => 'Back to Login';
+
+  @override
+  String get authChangeIdentifier => 'Use another email or phone';
 }

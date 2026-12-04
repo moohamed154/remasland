@@ -925,4 +925,81 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoryToggleWishlist => 'إضافة أو إزالة من المفضلة';
+
+  @override
+  String get authCreateAccountTitle => 'إنشاء حساب جديد';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'انضم لريماس لاند لأجود منتجات الألبان الطازجة يومياً';
+
+  @override
+  String get authFullNameHint => 'الاسم الكامل';
+
+  @override
+  String get authEmailHint => 'البريد الإلكتروني';
+
+  @override
+  String get authPhoneOptionalHint => 'رقم الهاتف (اختياري)';
+
+  @override
+  String get authConfirmPasswordHint => 'تأكيد كلمة المرور';
+
+  @override
+  String get authCreateAccountCta => 'إنشاء الحساب';
+
+  @override
+  String get authAlreadyHaveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get authSignIn => 'تسجيل الدخول';
+
+  @override
+  String get authAgreeTerms =>
+      'أوافق على شروط الخدمة وسياسة الخصوصية الخاصة بريماس لاند';
+
+  @override
+  String get authMustAcceptTerms =>
+      'يرجى الموافقة على الشروط وسياسة الخصوصية أولاً';
+
+  @override
+  String get authForgotTitle => 'نسيت كلمة المرور؟';
+
+  @override
+  String get authForgotSubtitle =>
+      'أدخل بريدك الإلكتروني أو رقم هاتفك لاستلام كود تحقق من 6 أرقام';
+
+  @override
+  String get authSendResetCode => 'إرسال كود التحقق';
+
+  @override
+  String get authResetStepTitle => 'تعيين كلمة مرور جديدة';
+
+  @override
+  String get authResetStepSubtitle =>
+      'أدخل كود التحقق واختر كلمة مرور جديدة لحسابك';
+
+  @override
+  String get authVerificationCodeHint => 'كود التحقق (6 أرقام)';
+
+  @override
+  String get authNewPasswordHint => 'كلمة المرور الجديدة';
+
+  @override
+  String get authResetPasswordCta => 'تحديث كلمة المرور';
+
+  @override
+  String authDemoCodeBanner(String code) {
+    return 'كود التحقق الخاص بك: $code';
+  }
+
+  @override
+  String get authPasswordResetSuccess =>
+      'تم تحديث كلمة المرور بنجاح! يمكنك تسجيل الدخول الآن.';
+
+  @override
+  String get authBackToLogin => 'العودة لتسجيل الدخول';
+
+  @override
+  String get authChangeIdentifier => 'استخدام بريد أو هاتف آخر';
 }
