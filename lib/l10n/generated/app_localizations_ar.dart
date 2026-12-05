@@ -926,7 +926,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSavedCardsTitle => 'طرق الدفع المحفوظة';
 
   @override
-  String get profileSupportPhone => 'الخط الساخن: 19842 • يومياً 8 ص – 12 ص';
+  String get profileSupportPhone => 'الخط الساخن: 15446 • على مدار 24 ساعة';
 
   @override
   String wishlistAddedFeedback(String productName) {

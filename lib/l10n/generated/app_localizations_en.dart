@@ -933,7 +933,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSavedCardsTitle => 'Saved Payment Methods';
 
   @override
-  String get profileSupportPhone => 'Hotline: 19842 • Daily 8 AM – 12 AM';
+  String get profileSupportPhone => 'Hotline: 15446 • Available 24/7';
 
   @override
   String wishlistAddedFeedback(String productName) {

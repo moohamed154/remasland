@@ -1829,7 +1829,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSupportPhone.
   ///
   /// In en, this message translates to:
-  /// **'Hotline: 19842 • Daily 8 AM – 12 AM'**
+  /// **'Hotline: 15446 • Available 24/7'**
   String get profileSupportPhone;
 
   /// No description provided for @wishlistAddedFeedback.
