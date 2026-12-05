@@ -363,6 +363,28 @@ class _CheckoutStepper extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
 
+    final steps =
+        <({String label, String number, bool completed, bool active})>[
+          (
+            label: l10n.paymentStepCart,
+            number: '1',
+            completed: true,
+            active: false,
+          ),
+          (
+            label: l10n.paymentStepPay,
+            number: '2',
+            completed: false,
+            active: true,
+          ),
+          (
+            label: l10n.paymentStepConfirm,
+            number: '3',
+            completed: false,
+            active: false,
+          ),
+        ];
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -371,60 +393,76 @@ class _CheckoutStepper extends StatelessWidget {
         border: Border.all(color: appColors.cardBorder),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Flexible(
-            child: _StepPill(
-              label: l10n.paymentStepCart,
-              completed: true,
-              active: false,
-              number: '1',
+          for (var i = 0; i < steps.length; i++)
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Container(
+                          height: 2.5,
+                          color: i == 0
+                              ? Colors.transparent
+                              : (steps[i - 1].completed
+                                    ? appColors.success
+                                    : appColors.cardBorder),
+                        ),
+                      ),
+                      _StepDot(
+                        completed: steps[i].completed,
+                        active: steps[i].active,
+                        number: steps[i].number,
+                      ),
+                      Expanded(
+                        child: Container(
+                          height: 2.5,
+                          color: i == steps.length - 1
+                              ? Colors.transparent
+                              : (steps[i].completed
+                                    ? appColors.success
+                                    : appColors.cardBorder),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs + 2),
+                  Text(
+                    steps[i].label,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: steps[i].active || steps[i].completed
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: steps[i].active
+                          ? colorScheme.onSurface
+                          : (steps[i].completed
+                                ? appColors.success
+                                : appColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: Container(
-              height: 2,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              color: colorScheme.primary,
-            ),
-          ),
-          Flexible(
-            child: _StepPill(
-              label: l10n.paymentStepPay,
-              completed: false,
-              active: true,
-              number: '2',
-            ),
-          ),
-          Expanded(
-            child: Container(
-              height: 2,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              color: appColors.cardBorder,
-            ),
-          ),
-          Flexible(
-            child: _StepPill(
-              label: l10n.paymentStepConfirm,
-              completed: false,
-              active: false,
-              number: '3',
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _StepPill extends StatelessWidget {
-  const _StepPill({
-    required this.label,
+class _StepDot extends StatelessWidget {
+  const _StepDot({
     required this.completed,
     required this.active,
     required this.number,
   });
 
-  final String label;
   final bool completed;
   final bool active;
   final String number;
@@ -435,44 +473,26 @@ class _StepPill extends StatelessWidget {
     final appColors = context.appColors;
     final filled = completed || active;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: completed
-                ? appColors.success
-                : (active ? colorScheme.primary : appColors.tileSurfaceAlt),
-          ),
-          alignment: Alignment.center,
-          child: completed
-              ? Icon(Icons.check_rounded, size: 15, color: appColors.onBanner)
-              : Text(
-                  number,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: filled ? appColors.onBanner : appColors.textMuted,
-                  ),
-                ),
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              color: active ? colorScheme.onSurface : appColors.textSecondary,
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: completed
+            ? appColors.success
+            : (active ? colorScheme.primary : appColors.tileSurfaceAlt),
+      ),
+      alignment: Alignment.center,
+      child: completed
+          ? Icon(Icons.check_rounded, size: 16, color: appColors.onBanner)
+          : Text(
+              number,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: filled ? appColors.onBanner : appColors.textMuted,
+              ),
             ),
-          ),
-        ),
-      ],
     );
   }
 }
