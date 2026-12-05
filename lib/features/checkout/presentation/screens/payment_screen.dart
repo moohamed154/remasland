@@ -443,7 +443,9 @@ class _StepPill extends StatelessWidget {
           height: 26,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: filled ? colorScheme.primary : appColors.tileSurfaceAlt,
+            color: completed
+                ? appColors.success
+                : (active ? colorScheme.primary : appColors.tileSurfaceAlt),
           ),
           alignment: Alignment.center,
           child: completed
@@ -617,7 +619,7 @@ class _DeliveryAddressCard extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: colorScheme.primary,
+                    color: appColors.success,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -1474,7 +1476,7 @@ class _BillBreakdownCard extends StatelessWidget {
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: colorScheme.primary,
+                      color: appColors.success,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
