@@ -3,6 +3,7 @@ import 'package:remas_land/core/network/api_client.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
+import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/features/auth/data/datasources/auth_remote_ds.dart';
 import 'package:remas_land/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:remas_land/features/auth/domain/repositories/auth_repository.dart';
@@ -143,7 +144,10 @@ void registerFeatureDependencies() {
       () => ProfileRemoteDataSourceImpl(sl<ApiClient>()),
     )
     ..registerLazySingleton<ProfileRepository>(
-      () => ProfileRepositoryImpl(sl<ProfileRemoteDataSource>()),
+      () => ProfileRepositoryImpl(
+        sl<ProfileRemoteDataSource>(),
+        localStorage: sl<LocalStorage>(),
+      ),
     )
     ..registerFactory<ProfileCubit>(
       () => ProfileCubit(

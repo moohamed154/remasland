@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
+import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
 
@@ -49,10 +50,13 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<bool> updateProfile({
     String? name,
     String? phone,
+    String? email,
     String? addressLabel,
     String? addressLine,
     String? avatarBase64,
     bool removeAvatar = false,
+    ProfileGender? gender,
+    String? birthDate,
   }) async {
     if (state.isSaving) return false;
     emit(state.copyWith(isSaving: true, clearFailure: true));
@@ -60,10 +64,13 @@ class ProfileCubit extends Cubit<ProfileState> {
     final result = await _repository.updateProfile(
       name: name,
       phone: phone,
+      email: email,
       addressLabel: addressLabel,
       addressLine: addressLine,
       avatarBase64: avatarBase64,
       removeAvatar: removeAvatar,
+      gender: gender,
+      birthDate: birthDate,
       cancelToken: _cancelToken,
     );
     if (isClosed) return false;

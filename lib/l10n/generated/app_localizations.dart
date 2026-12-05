@@ -1646,6 +1646,48 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get profileAccountSection;
 
+  /// No description provided for @profileAccountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Details'**
+  String get profileAccountDetails;
+
+  /// No description provided for @profileAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get profileAddressLabel;
+
+  /// No description provided for @profileGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get profileGenderLabel;
+
+  /// No description provided for @profileGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get profileGenderMale;
+
+  /// No description provided for @profileGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get profileGenderFemale;
+
+  /// No description provided for @profileBirthDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get profileBirthDateLabel;
+
+  /// No description provided for @profileBirthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date of birth'**
+  String get profileBirthDateHint;
+
   /// No description provided for @profileMyOrders.
   ///
   /// In en, this message translates to:
@@ -1723,6 +1765,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone Number'**
   String get profilePhoneLabel;
+
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get profileEmailLabel;
 
   /// No description provided for @profileSave.
   ///
@@ -1963,6 +2011,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Photo'**
   String get profileAddPhoto;
+
+  /// No description provided for @profileViewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'View Photo'**
+  String get profileViewPhoto;
 
   /// No description provided for @profileChangePhoto.
   ///

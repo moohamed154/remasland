@@ -841,6 +841,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAccountSection => 'Account';
 
   @override
+  String get profileAccountDetails => 'Account Details';
+
+  @override
+  String get profileAddressLabel => 'Address';
+
+  @override
+  String get profileGenderLabel => 'Gender';
+
+  @override
+  String get profileGenderMale => 'Male';
+
+  @override
+  String get profileGenderFemale => 'Female';
+
+  @override
+  String get profileBirthDateLabel => 'Date of Birth';
+
+  @override
+  String get profileBirthDateHint => 'Select date of birth';
+
+  @override
   String get profileMyOrders => 'My Orders';
 
   @override
@@ -878,6 +899,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePhoneLabel => 'Phone Number';
+
+  @override
+  String get profileEmailLabel => 'Email Address';
 
   @override
   String get profileSave => 'Save Changes';
@@ -1013,6 +1037,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAddPhoto => 'Add Photo';
+
+  @override
+  String get profileViewPhoto => 'View Photo';
 
   @override
   String get profileChangePhoto => 'Change Photo';

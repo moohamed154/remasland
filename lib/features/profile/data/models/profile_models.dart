@@ -1,7 +1,19 @@
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 
 abstract final class ProfileModels {
+  static ProfileGender? parseGender(Object? raw) {
+    final value = raw?.toString().trim().toLowerCase();
+    return switch (value) {
+      'male' => ProfileGender.male,
+      'female' => ProfileGender.female,
+      _ => null,
+    };
+  }
+
   static UserProfile profileFromJson(Map<String, dynamic> json) {
+    final rawBirthDate = (json['birth_date'] ?? json['date_of_birth'])
+        ?.toString()
+        .trim();
     return UserProfile(
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: (json['name'] ?? 'Mohamed Ahmed').toString(),
@@ -15,6 +27,10 @@ abstract final class ProfileModels {
       avatarBase64: (json['avatar_base64'] as String?)?.trim().isEmpty ?? true
           ? null
           : (json['avatar_base64'] as String).trim(),
+      gender: parseGender(json['gender']),
+      birthDate: rawBirthDate != null && rawBirthDate.isNotEmpty
+          ? rawBirthDate
+          : null,
     );
   }
 

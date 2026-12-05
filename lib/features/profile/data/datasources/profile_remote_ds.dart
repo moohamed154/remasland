@@ -13,10 +13,13 @@ abstract interface class ProfileRemoteDataSource {
   Future<UserProfile> updateProfile({
     String? name,
     String? phone,
+    String? email,
     String? addressLabel,
     String? addressLine,
     String? avatarBase64,
     bool removeAvatar = false,
+    ProfileGender? gender,
+    String? birthDate,
     CancelToken? cancelToken,
   });
 
@@ -52,17 +55,23 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<UserProfile> updateProfile({
     String? name,
     String? phone,
+    String? email,
     String? addressLabel,
     String? addressLine,
     String? avatarBase64,
     bool removeAvatar = false,
+    ProfileGender? gender,
+    String? birthDate,
     CancelToken? cancelToken,
   }) async {
     final payload = <String, dynamic>{
       'name': ?name,
       'phone': ?phone,
+      'email': ?email,
       'address_label': ?addressLabel,
       'address_line': ?addressLine,
+      if (gender != null) 'gender': gender.name,
+      'birth_date': ?birthDate,
       if (removeAvatar) 'avatar_base64': '' else 'avatar_base64': ?avatarBase64,
     };
     final response = await _apiClient.patch<Map<String, dynamic>>(

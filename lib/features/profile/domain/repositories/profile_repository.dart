@@ -11,10 +11,13 @@ abstract interface class ProfileRepository {
   Future<Result<UserProfile>> updateProfile({
     String? name,
     String? phone,
+    String? email,
     String? addressLabel,
     String? addressLine,
     String? avatarBase64,
     bool removeAvatar = false,
+    ProfileGender? gender,
+    String? birthDate,
     Object? cancelToken,
   });
 

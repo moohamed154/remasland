@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+enum ProfileGender { male, female }
+
 class UserProfile extends Equatable {
   const UserProfile({
     required this.id,
@@ -12,6 +14,8 @@ class UserProfile extends Equatable {
     required this.addressLabel,
     required this.addressLine,
     this.avatarBase64,
+    this.gender,
+    this.birthDate,
   });
 
   final int id;
@@ -24,8 +28,27 @@ class UserProfile extends Equatable {
   final String addressLabel;
   final String addressLine;
   final String? avatarBase64;
+  final ProfileGender? gender;
+  final String? birthDate;
 
   bool get hasAvatar => avatarBase64 != null && avatarBase64!.isNotEmpty;
+
+  UserProfile copyWith({ProfileGender? gender, String? birthDate}) {
+    return UserProfile(
+      id: id,
+      name: name,
+      email: email,
+      phone: phone,
+      points: points,
+      ordersCount: ordersCount,
+      wishlistCount: wishlistCount,
+      addressLabel: addressLabel,
+      addressLine: addressLine,
+      avatarBase64: avatarBase64,
+      gender: gender ?? this.gender,
+      birthDate: birthDate ?? this.birthDate,
+    );
+  }
 
   String get initials {
     final parts = name
@@ -50,6 +73,8 @@ class UserProfile extends Equatable {
     addressLabel,
     addressLine,
     avatarBase64,
+    gender,
+    birthDate,
   ];
 }
 
