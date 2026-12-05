@@ -1,0 +1,145 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'Optional iOS build number (defaults to GitHub run number)'
+        required: false
+        default: ''
+      api_base_url:
+        description: 'Optional API_BASE_URL override (defaults to production Vercel API)'
+        required: false
+        default: ''
+  push:
+    branches:
+      - main
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/ios-ipa.yml'
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_ipa:
+    name: Build Remas Land iOS IPA
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies & generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Static analysis & architecture check
+        run: |
+          flutter analyze --fatal-infos
+          dart run tool/check_architecture.dart
+
+      - name: Run unit & widget tests
+        run: flutter test
+
+      - name: Resolve build configuration
+        id: config
+        env:
+          HAS_CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 != '' }}
+          HAS_PROFILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 != '' }}
+          HAS_EXPORT: ${{ secrets.IOS_EXPORT_OPTIONS_PLIST != '' }}
+          INPUT_BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+          INPUT_API_URL: ${{ github.event.inputs.api_base_url }}
+        run: |
+          BUILD_NUM="${INPUT_BUILD_NUMBER:-${GITHUB_RUN_NUMBER}}"
+          echo "build_number=${BUILD_NUM}" >> "$GITHUB_OUTPUT"
+
+          if [ -n "${INPUT_API_URL}" ]; then
+            echo "dart_define=--dart-define=API_BASE_URL=${INPUT_API_URL}" >> "$GITHUB_OUTPUT"
+          else
+            echo "dart_define=" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ "${HAS_CERT}" = "true" ] && [ "${HAS_PROFILE}" = "true" ] && [ "${HAS_EXPORT}" = "true" ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Building SIGNED iOS IPA using repository Apple signing secrets."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "Apple signing secrets not configured — building UNSIGNED Release IPA (for sideloading / re-signing)."
+          fi
+
+      - name: Install Apple certificate & provisioning profile (Signed mode)
+        if: steps.config.outputs.signed == 'true'
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          IOS_EXPORT_OPTIONS_PLIST: ${{ secrets.IOS_EXPORT_OPTIONS_PLIST }}
+          KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASS="${KEYCHAIN_PASSWORD:-remas_temp_keychain_pass}"
+
+          echo "$IOS_CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          echo "$IOS_PROVISION_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          echo "$IOS_EXPORT_OPTIONS_PLIST" | base64 --decode > "$RUNNER_TEMP/ExportOptions.plist"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< $(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision"))
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+
+      - name: Build Signed iOS IPA
+        if: steps.config.outputs.signed == 'true'
+        run: |
+          flutter build ipa --release \
+            --build-number=${{ steps.config.outputs.build_number }} \
+            --export-options-plist="$RUNNER_TEMP/ExportOptions.plist" \
+            ${{ steps.config.outputs.dart_define }}
+          ls -lh build/ios/ipa/
+
+      - name: Build Unsigned Release iOS IPA
+        if: steps.config.outputs.signed == 'false'
+        run: |
+          flutter build ios --release --no-codesign \
+            --build-number=${{ steps.config.outputs.build_number }} \
+            ${{ steps.config.outputs.dart_define }}
+
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          (cd build/ios/ipa && zip -r -9 "remas_land-v1.0.0+${{ steps.config.outputs.build_number }}-unsigned.ipa" Payload)
+          rm -rf build/ios/ipa/Payload
+          ls -lh build/ios/ipa/
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: remas-land-ios-ipa-${{ steps.config.outputs.build_number }}
+          path: build/ios/ipa/*.ipa
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Clean up temporary Keychain
+        if: always() && steps.config.outputs.signed == 'true'
+        run: |
+          security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" || true
+          rm -f "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/ExportOptions.plist"
