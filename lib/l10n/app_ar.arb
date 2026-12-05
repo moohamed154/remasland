@@ -264,7 +264,7 @@
   "paymentCardHolder": "حامل البطاقة",
   "paymentCardCvvHint": "CVV مطلوب عند التأكيد",
   "paymentCardUseAnother": "استخدام بطاقة أخرى جديدة",
-  "paymentWalletTitle": "المحافظ الإلكترونية الذكية",
+  "paymentWalletTitle": "المحافظ الإلكترونية",
   "paymentWalletBadge": "سريع",
   "paymentWalletSubtitle": "فودافون كاش، أورنج، اتصالات، المحفظة الذكية",
   "paymentCodTitle": "الدفع نقداً عند الاستلام",

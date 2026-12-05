@@ -917,22 +917,20 @@ class _PaymentOptionTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.xs + 2,
+                        runSpacing: AppSpacing.xs,
                         children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: colorScheme.onSurface,
-                              ),
+                          Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
                             ),
                           ),
-                          if (badge != null) ...<Widget>[
-                            const SizedBox(width: 6),
+                          if (badge != null)
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 6,
@@ -940,7 +938,7 @@ class _PaymentOptionTile extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: appColors.bannerBadgeBg,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: AppRadius.xsBorder,
                               ),
                               child: Text(
                                 badge!,
@@ -951,7 +949,6 @@ class _PaymentOptionTile extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          ],
                         ],
                       ),
                       const SizedBox(height: 2),

@@ -603,7 +603,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentCardUseAnother => 'استخدام بطاقة أخرى جديدة';
 
   @override
-  String get paymentWalletTitle => 'المحافظ الإلكترونية الذكية';
+  String get paymentWalletTitle => 'المحافظ الإلكترونية';
 
   @override
   String get paymentWalletBadge => 'سريع';

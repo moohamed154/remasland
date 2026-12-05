@@ -1223,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentWalletTitle.
   ///
   /// In en, this message translates to:
-  /// **'Smart Wallets'**
+  /// **'E-Wallets'**
   String get paymentWalletTitle;
 
   /// No description provided for @paymentWalletBadge.

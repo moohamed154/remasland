@@ -608,7 +608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentCardUseAnother => 'Use another card';
 
   @override
-  String get paymentWalletTitle => 'Smart Wallets';
+  String get paymentWalletTitle => 'E-Wallets';
 
   @override
   String get paymentWalletBadge => 'Fast';
