@@ -455,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search milk, cheese, butter...'**
+  /// **'Search Remas Land products...'**
   String get homeSearchHint;
 
   /// No description provided for @homeNaturalBadge.

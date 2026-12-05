@@ -194,7 +194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authContinueWithFacebook => 'المتابعة باستخدام فيسبوك';
 
   @override
-  String get homeSearchHint => 'ابحث عن الحليب، الأجبان، الزبدة...';
+  String get homeSearchHint => 'ابحث عن منتجات ريماس لاند...';
 
   @override
   String get homeNaturalBadge => 'طبيعي 100%';

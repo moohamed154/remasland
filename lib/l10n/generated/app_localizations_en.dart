@@ -196,7 +196,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authContinueWithFacebook => 'Continue with Facebook';
 
   @override
-  String get homeSearchHint => 'Search milk, cheese, butter...';
+  String get homeSearchHint => 'Search Remas Land products...';
 
   @override
   String get homeNaturalBadge => '100% Natural';
