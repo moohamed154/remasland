@@ -19,7 +19,6 @@ import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/features/home/domain/entities/home_product.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_state.dart';
-import 'package:remas_land/features/home/presentation/widgets/home_delivery_banner.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_hero_carousel.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_product_card.dart';
 
@@ -185,21 +184,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: AppSpacing.md),
                         _HomeCategoryStrip(onCategorySelected: _openCategory),
                       ],
-                    ),
-                  ),
-                ),
-
-                // Fast Chilled Delivery Banner
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg + 4,
-                    AppSpacing.lg,
-                    AppSpacing.lg + 4,
-                    0,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: HomeDeliveryBanner(
-                      onTap: () => context.go(AppRoutes.categories),
                     ),
                   ),
                 ),
