@@ -137,65 +137,67 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ? (previewImageAsset ?? product.imageAsset)
               : product.imageAsset;
 
-          return AppSkeletonizer(
-            enabled: isLoading,
-            child: Column(
-              children: <Widget>[
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () => context
-                        .read<ProductDetailsCubit>()
-                        .loadProduct(productId, forceRefresh: true),
-                    child: CustomScrollView(
-                      physics: isLoading
-                          ? const NeverScrollableScrollPhysics()
-                          : const AlwaysScrollableScrollPhysics(),
-                      slivers: <Widget>[
-                        // Hero Image Banner + Floating Top Controls
-                        SliverToBoxAdapter(
-                          child: _ProductHeroHeader(
-                            product: product,
-                            heroTag: resolvedHeroTag,
-                            imageAsset: heroImageAsset,
-                            heroImageKey: _heroImageKey,
-                            cartIconKey: _cartIconKey,
-                            badgeLabel: badgeLabel,
-                            badgeColor: badgeColor,
-                            semanticLabel: product.localizedName(lang),
-                            onBack: () {
-                              if (context.canPop()) {
-                                context.pop();
-                              } else {
-                                context.go(AppRoutes.home);
-                              }
-                            },
-                            onToggleWishlist: isLoading
-                                ? null
-                                : () async {
-                                    unawaited(HapticFeedback.selectionClick());
-                                    final wished = await context
-                                        .read<ProductDetailsCubit>()
-                                        .toggleWishlist();
-                                    if (wished == null || !context.mounted) {
-                                      return;
-                                    }
-                                    AppFeedback.showInfo(
-                                      context,
-                                      wished
-                                          ? l10n.wishlistAddedFeedback(
-                                              product.localizedName(lang),
-                                            )
-                                          : l10n.wishlistRemovedFeedback(
-                                              product.localizedName(lang),
-                                            ),
-                                    );
-                                  },
-                            onOpenCart: () => context.go(AppRoutes.cart),
-                          ),
+          return Column(
+            children: <Widget>[
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () => context
+                      .read<ProductDetailsCubit>()
+                      .loadProduct(productId, forceRefresh: true),
+                  child: CustomScrollView(
+                    physics: isLoading
+                        ? const NeverScrollableScrollPhysics()
+                        : const AlwaysScrollableScrollPhysics(),
+                    slivers: <Widget>[
+                      // Hero Image Banner + Floating Top Controls
+                      // Kept outside AppSkeletonizer so Hero flight and fly-to-cart
+                      // GlobalKeys are never duplicated during AnimatedSwitcher crossfades.
+                      SliverToBoxAdapter(
+                        child: _ProductHeroHeader(
+                          product: product,
+                          heroTag: resolvedHeroTag,
+                          imageAsset: heroImageAsset,
+                          heroImageKey: _heroImageKey,
+                          cartIconKey: _cartIconKey,
+                          badgeLabel: badgeLabel,
+                          badgeColor: badgeColor,
+                          semanticLabel: product.localizedName(lang),
+                          onBack: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go(AppRoutes.home);
+                            }
+                          },
+                          onToggleWishlist: isLoading
+                              ? null
+                              : () async {
+                                  unawaited(HapticFeedback.selectionClick());
+                                  final wished = await context
+                                      .read<ProductDetailsCubit>()
+                                      .toggleWishlist();
+                                  if (wished == null || !context.mounted) {
+                                    return;
+                                  }
+                                  AppFeedback.showInfo(
+                                    context,
+                                    wished
+                                        ? l10n.wishlistAddedFeedback(
+                                            product.localizedName(lang),
+                                          )
+                                        : l10n.wishlistRemovedFeedback(
+                                            product.localizedName(lang),
+                                          ),
+                                  );
+                                },
+                          onOpenCart: () => context.go(AppRoutes.cart),
                         ),
+                      ),
 
-                        // Main Product Info Body
-                        SliverToBoxAdapter(
+                      // Main Product Info Body
+                      SliverAppSkeletonizer(
+                        enabled: isLoading,
+                        sliver: SliverToBoxAdapter(
                           child: ResponsiveCenter(
                             maxWidth: 720,
                             padding: const EdgeInsets.fromLTRB(
@@ -493,13 +495,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
 
-                // Sticky Bottom Quantity Stepper + Add-to-Cart CTA
-                Container(
+              // Sticky Bottom Quantity Stepper + Add-to-Cart CTA
+              AppSkeletonizer(
+                enabled: isLoading,
+                child: Container(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.lg + 4,
                     AppSpacing.md,
@@ -631,8 +636,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),

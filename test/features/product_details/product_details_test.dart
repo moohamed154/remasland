@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -157,6 +159,62 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(cartBadgeCubit.state, 4);
+    },
+  );
+
+  testWidgets(
+    'ProductDetailsScreen transitions from loading skeleton to loaded data without duplicate GlobalKey errors',
+    (tester) async {
+      final completer = Completer<Result<ProductDetail>>();
+      when(
+        () => repository.fetchProduct(
+          'cp_milk_full',
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) => completer.future);
+
+      final cubit = ProductDetailsCubit(
+        repository: repository,
+        cartBadgeCubit: cartBadgeCubit,
+        catalogSyncCubit: catalogSyncCubit,
+      );
+      addTearDown(cubit.close);
+      unawaited(cubit.loadProduct('cp_milk_full'));
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<CartBadgeCubit>.value(value: cartBadgeCubit),
+            BlocProvider<ProductDetailsCubit>.value(value: cubit),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            theme: AppTheme.light(const Locale('en')),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            home: ProductDetailsScreen(
+              productId: 'cp_milk_full',
+              heroTag: AppHeroTags.homeProduct('cp_milk_full'),
+              previewImageAsset: ProductDetail.placeholder.imageAsset,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(cubit.state.status, ProductDetailsStatus.loading);
+
+      completer.complete(
+        const Success<ProductDetail>(ProductDetail.placeholder),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(ProductDetail.placeholder.nameEn), findsOneWidget);
     },
   );
 }
