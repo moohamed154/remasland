@@ -6,6 +6,7 @@ import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animation.dart';
 import 'package:remas_land/l10n/generated/app_localizations.dart';
 
 Widget _wrap({
@@ -99,6 +100,56 @@ void main() {
       final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
       final margin = snackBar.margin! as EdgeInsets;
       expect(margin.bottom, AppSpacing.bottomNavBubbleClearance);
+    },
+  );
+
+  testWidgets(
+    'FlyToCartAnimation flies product overlay to CartBounceTarget and triggers bounce',
+    (tester) async {
+      final sourceKey = GlobalKey();
+      final targetKey = GlobalKey();
+      final initialTick = CartFlyTargetRegistry.bounceTick.value;
+
+      await tester.pumpWidget(
+        _wrap(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Builder(
+                builder: (context) => GestureDetector(
+                  key: sourceKey,
+                  onTap: () => FlyToCartAnimation.launch(
+                    context,
+                    sourceKey: sourceKey,
+                    targetKey: targetKey,
+                  ),
+                  child: const SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: Icon(Icons.local_drink),
+                  ),
+                ),
+              ),
+              CartBounceTarget(
+                key: targetKey,
+                child: const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(Icons.shopping_cart_outlined),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(sourceKey));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byIcon(Icons.shopping_bag_rounded), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(CartFlyTargetRegistry.bounceTick.value, initialTick + 1);
+      expect(find.byIcon(Icons.shopping_bag_rounded), findsNothing);
     },
   );
 }

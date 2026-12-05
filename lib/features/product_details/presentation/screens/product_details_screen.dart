@@ -16,6 +16,7 @@ import 'package:remas_land/core/widgets/app_button.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animation.dart';
 import 'package:remas_land/features/product_details/domain/entities/product_detail.dart';
 import 'package:remas_land/features/product_details/presentation/cubit/product_details_cubit.dart';
 import 'package:remas_land/features/product_details/presentation/cubit/product_details_state.dart';
@@ -23,7 +24,7 @@ import 'package:remas_land/l10n/generated/app_localizations.dart';
 
 /// Full-screen Product Details page with Hero image, quantity selector,
 /// wishlist toggle, related dairy items, and live Add-to-Cart action.
-class ProductDetailsScreen extends StatelessWidget {
+class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({
     required this.productId,
     this.heroTag,
@@ -34,6 +35,14 @@ class ProductDetailsScreen extends StatelessWidget {
   final String productId;
   final String? heroTag;
   final String? previewImageAsset;
+
+  @override
+  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+}
+
+class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+  final GlobalKey _heroImageKey = GlobalKey();
+  final GlobalKey _cartIconKey = GlobalKey();
 
   String _categoryLabel(String key, AppLocalizations l10n) {
     return switch (key) {
@@ -49,6 +58,9 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final productId = widget.productId;
+    final heroTag = widget.heroTag;
+    final previewImageAsset = widget.previewImageAsset;
     final l10n = context.l10n;
     final appColors = context.appColors;
     final colorScheme = context.colorScheme;
@@ -145,6 +157,8 @@ class ProductDetailsScreen extends StatelessWidget {
                             product: product,
                             heroTag: resolvedHeroTag,
                             imageAsset: heroImageAsset,
+                            heroImageKey: _heroImageKey,
+                            cartIconKey: _cartIconKey,
                             badgeLabel: badgeLabel,
                             badgeColor: badgeColor,
                             semanticLabel: product.localizedName(lang),
@@ -590,6 +604,12 @@ class ProductDetailsScreen extends StatelessWidget {
                               onPressed: isLoading
                                   ? null
                                   : () async {
+                                      FlyToCartAnimation.launch(
+                                        context,
+                                        sourceKey: _heroImageKey,
+                                        targetKey: _cartIconKey,
+                                        imageAsset: product.imageAsset,
+                                      );
                                       final qty = state.quantity;
                                       final ok = await context
                                           .read<ProductDetailsCubit>()
@@ -625,6 +645,8 @@ class _ProductHeroHeader extends StatelessWidget {
     required this.product,
     required this.heroTag,
     required this.imageAsset,
+    required this.heroImageKey,
+    required this.cartIconKey,
     required this.badgeLabel,
     required this.badgeColor,
     required this.semanticLabel,
@@ -636,6 +658,8 @@ class _ProductHeroHeader extends StatelessWidget {
   final ProductDetail product;
   final String heroTag;
   final String imageAsset;
+  final GlobalKey heroImageKey;
+  final GlobalKey cartIconKey;
   final String badgeLabel;
   final Color badgeColor;
   final String semanticLabel;
@@ -650,6 +674,7 @@ class _ProductHeroHeader extends StatelessWidget {
     final topInset = MediaQuery.paddingOf(context).top;
 
     return Container(
+      key: heroImageKey,
       height: 290 + topInset,
       decoration: BoxDecoration(
         color: appColors.tileSurface,
@@ -716,46 +741,49 @@ class _ProductHeroHeader extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     BlocBuilder<CartBadgeCubit, int>(
                       builder: (context, cartCount) {
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: <Widget>[
-                            _CircleActionButton(
-                              icon: Icons.shopping_cart_outlined,
-                              onTap: onOpenCart,
-                            ),
-                            if (cartCount > 0)
-                              PositionedDirectional(
-                                top: 2,
-                                end: 2,
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                    minWidth: 18,
-                                    minHeight: 18,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: appColors.badgeDiscount,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: colorScheme.surface,
-                                      width: 1.5,
+                        return CartBounceTarget(
+                          key: cartIconKey,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: <Widget>[
+                              _CircleActionButton(
+                                icon: Icons.shopping_cart_outlined,
+                                onTap: onOpenCart,
+                              ),
+                              if (cartCount > 0)
+                                PositionedDirectional(
+                                  top: 2,
+                                  end: 2,
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                      minWidth: 18,
+                                      minHeight: 18,
                                     ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    cartCount > 99 ? '99+' : '$cartCount',
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: appColors.onBanner,
-                                      height: 1,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: appColors.badgeDiscount,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: colorScheme.surface,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      cartCount > 99 ? '99+' : '$cartCount',
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: appColors.onBanner,
+                                        height: 1,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         );
                       },
                     ),

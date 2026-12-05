@@ -3,11 +3,12 @@ import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animation.dart';
 import 'package:remas_land/features/wishlist/domain/entities/wishlist_item.dart';
 import 'package:remas_land/l10n/generated/app_localizations.dart';
 
 /// Detailed Wishlist product card matching Figma `1:230` (Light) & `1:3643` (Dark).
-class WishlistItemCard extends StatelessWidget {
+class WishlistItemCard extends StatefulWidget {
   const WishlistItemCard({
     required this.item,
     required this.onRemove,
@@ -75,16 +76,42 @@ class WishlistItemCard extends StatelessWidget {
   }
 
   @override
+  State<WishlistItemCard> createState() => _WishlistItemCardState();
+}
+
+class _WishlistItemCardState extends State<WishlistItemCard> {
+  final GlobalKey _imageKey = GlobalKey();
+
+  void _handleAddToCart() {
+    FlyToCartAnimation.launch(
+      context,
+      sourceKey: _imageKey,
+      imageAsset: widget.item.imageAsset,
+    );
+    widget.onAddToCart();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
+    final heroTag = widget.heroTag;
+    final onTap = widget.onTap;
+    final onRemove = widget.onRemove;
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
 
     final lang = Localizations.localeOf(context).languageCode;
-    final title = item.customName(lang) ?? localizedTitle(item.key, l10n);
+    final title =
+        item.customName(lang) ??
+        WishlistItemCard.localizedTitle(item.key, l10n);
     final subtitle =
-        item.customSubtitle(lang) ?? localizedSubtitle(item.key, l10n);
-    final (highlightText, highlightIcon) = localizedHighlight(item.key, l10n);
+        item.customSubtitle(lang) ??
+        WishlistItemCard.localizedSubtitle(item.key, l10n);
+    final (highlightText, highlightIcon) = WishlistItemCard.localizedHighlight(
+      item.key,
+      l10n,
+    );
 
     final (stockLabel, stockColor) = switch (item.stockTag) {
       WishlistStockTag.inStock => (l10n.wishlistInStock, appColors.success),
@@ -140,6 +167,7 @@ class WishlistItemCard extends StatelessWidget {
                     child: Stack(
                       children: <Widget>[
                         Container(
+                          key: _imageKey,
                           width: 92,
                           height: 92,
                           decoration: BoxDecoration(
@@ -149,7 +177,7 @@ class WishlistItemCard extends StatelessWidget {
                           clipBehavior: Clip.antiAlias,
                           child: heroTag != null
                               ? Hero(
-                                  tag: heroTag!,
+                                  tag: heroTag,
                                   flightShuttleBuilder:
                                       AppHeroTags.roundedFlightShuttle,
                                   child: Image.asset(
@@ -359,7 +387,7 @@ class WishlistItemCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     FilledButton.icon(
-                      onPressed: onAddToCart,
+                      onPressed: _handleAddToCart,
                       icon: const Icon(Icons.add_shopping_cart, size: 15),
                       label: Text(
                         l10n.wishlistAddToCart,

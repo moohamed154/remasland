@@ -11,6 +11,7 @@ import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animation.dart';
 
 /// Adaptive navigation shell preserving all 5 tab states via `StatefulShellRoute.indexedStack`:
 /// - Mobile (`< 600`): Signature Figma floating-circle Bottom Navigation Bar
@@ -79,11 +80,21 @@ class MainShellScreen extends StatelessWidget {
                     destinations: <NavigationRailDestination>[
                       for (var i = 0; i < items.length; i++)
                         NavigationRailDestination(
-                          icon: _RailIcon(
-                            assetPath: items[i].assetPath,
-                            isSelected: navigationShell.currentIndex == i,
-                            badgeCount: items[i].isCart ? cartCount : 0,
-                          ),
+                          icon: items[i].isCart
+                              ? CartBounceTarget(
+                                  key: CartFlyTargetRegistry.shellCartKey,
+                                  child: _RailIcon(
+                                    assetPath: items[i].assetPath,
+                                    isSelected:
+                                        navigationShell.currentIndex == i,
+                                    badgeCount: cartCount,
+                                  ),
+                                )
+                              : _RailIcon(
+                                  assetPath: items[i].assetPath,
+                                  isSelected: navigationShell.currentIndex == i,
+                                  badgeCount: 0,
+                                ),
                           label: Text(items[i].label),
                         ),
                     ],
@@ -176,13 +187,24 @@ class _RemasBottomNavBar extends StatelessWidget {
                           children: <Widget>[
                             for (var i = 0; i < items.length; i++)
                               Expanded(
-                                child: _BottomNavSlot(
-                                  item: items[i],
-                                  isSelected: i == safeIndex,
-                                  badgeCount: items[i].isCart ? cartCount : 0,
-                                  disableAnimations: disableAnimations,
-                                  onTap: () => onTap(i),
-                                ),
+                                child: items[i].isCart
+                                    ? CartBounceTarget(
+                                        key: CartFlyTargetRegistry.shellCartKey,
+                                        child: _BottomNavSlot(
+                                          item: items[i],
+                                          isSelected: i == safeIndex,
+                                          badgeCount: cartCount,
+                                          disableAnimations: disableAnimations,
+                                          onTap: () => onTap(i),
+                                        ),
+                                      )
+                                    : _BottomNavSlot(
+                                        item: items[i],
+                                        isSelected: i == safeIndex,
+                                        badgeCount: 0,
+                                        disableAnimations: disableAnimations,
+                                        onTap: () => onTap(i),
+                                      ),
                               ),
                           ],
                         ),

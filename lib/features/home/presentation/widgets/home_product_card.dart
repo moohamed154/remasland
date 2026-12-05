@@ -3,11 +3,12 @@ import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animation.dart';
 import 'package:remas_land/features/home/domain/entities/home_product.dart';
 import 'package:remas_land/l10n/generated/app_localizations.dart';
 
 /// Featured dairy product card matching Figma `1:954`.
-class HomeProductCard extends StatelessWidget {
+class HomeProductCard extends StatefulWidget {
   const HomeProductCard({
     required this.product,
     required this.onAddToCart,
@@ -42,13 +43,33 @@ class HomeProductCard extends StatelessWidget {
   }
 
   @override
+  State<HomeProductCard> createState() => _HomeProductCardState();
+}
+
+class _HomeProductCardState extends State<HomeProductCard> {
+  final GlobalKey _imageKey = GlobalKey();
+
+  void _handleAddToCart() {
+    FlyToCartAnimation.launch(
+      context,
+      sourceKey: _imageKey,
+      imageAsset: widget.product.imageAsset,
+    );
+    widget.onAddToCart();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final product = widget.product;
+    final heroTag = widget.heroTag;
+    final onTap = widget.onTap;
+    final onToggleWishlist = widget.onToggleWishlist;
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
 
-    final title = localizedTitle(product.key, l10n);
-    final subtitle = localizedSubtitle(product.key, l10n);
+    final title = HomeProductCard.localizedTitle(product.key, l10n);
+    final subtitle = HomeProductCard.localizedSubtitle(product.key, l10n);
     final (badgeLabel, badgeColor) = switch (product.badgeType) {
       ProductBadgeType.fresh => (l10n.badgeFresh, appColors.badgeFresh),
       ProductBadgeType.discount => (
@@ -78,6 +99,7 @@ class HomeProductCard extends StatelessWidget {
                 child: Stack(
                   children: <Widget>[
                     Container(
+                      key: _imageKey,
                       width: double.infinity,
                       decoration: BoxDecoration(
                         color: appColors.tileSurface,
@@ -88,7 +110,7 @@ class HomeProductCard extends StatelessWidget {
                       child: product.imageAsset != null
                           ? (heroTag != null
                                 ? Hero(
-                                    tag: heroTag!,
+                                    tag: heroTag,
                                     flightShuttleBuilder:
                                         AppHeroTags.roundedFlightShuttle,
                                     child: Image.asset(
@@ -221,7 +243,7 @@ class HomeProductCard extends StatelessWidget {
                     color: colorScheme.primary,
                     borderRadius: AppRadius.smBorder,
                     child: InkWell(
-                      onTap: onAddToCart,
+                      onTap: _handleAddToCart,
                       borderRadius: AppRadius.smBorder,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(

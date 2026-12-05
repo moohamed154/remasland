@@ -9,12 +9,14 @@ import 'package:remas_land/core/constants/app_hero_tags.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
+import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animation.dart';
 import 'package:remas_land/features/categories/domain/entities/category_product.dart';
 import 'package:remas_land/features/categories/domain/entities/dairy_category.dart';
 import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
@@ -41,6 +43,7 @@ class CategoryProductsScreen extends StatefulWidget {
 
 class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final GlobalKey _cartIconKey = GlobalKey();
 
   @override
   void dispose() {
@@ -154,16 +157,65 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: IconButton(
-                          onPressed: () => context.go(AppRoutes.cart),
-                          icon: Icon(
-                            Icons.shopping_cart_outlined,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
+                      BlocBuilder<CartBadgeCubit, int>(
+                        builder: (context, cartCount) {
+                          return CartBounceTarget(
+                            key: _cartIconKey,
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                clipBehavior: Clip.none,
+                                children: <Widget>[
+                                  IconButton(
+                                    onPressed: () => context.go(AppRoutes.cart),
+                                    icon: Icon(
+                                      Icons.shopping_cart_outlined,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                  if (cartCount > 0)
+                                    PositionedDirectional(
+                                      top: 6,
+                                      end: 6,
+                                      child: IgnorePointer(
+                                        child: Container(
+                                          constraints: const BoxConstraints(
+                                            minWidth: 16,
+                                            minHeight: 16,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: appColors.badgeDiscount,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: colorScheme.surface,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            cartCount > 99
+                                                ? '99+'
+                                                : '$cartCount',
+                                            style: TextStyle(
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.w700,
+                                              color: appColors.onBanner,
+                                              height: 1,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -284,6 +336,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                     product: product,
                                     langCode: langCode,
                                     heroTag: prodHeroTag,
+                                    cartTargetKey: _cartIconKey,
                                     onTap: isLoading
                                         ? null
                                         : () {
@@ -348,13 +401,14 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
   }
 }
 
-class _CategoryProductCard extends StatelessWidget {
+class _CategoryProductCard extends StatefulWidget {
   const _CategoryProductCard({
     required this.product,
     required this.langCode,
     required this.onAddToCart,
     required this.onToggleWishlist,
     this.heroTag,
+    this.cartTargetKey,
     this.onTap,
   });
 
@@ -363,10 +417,33 @@ class _CategoryProductCard extends StatelessWidget {
   final VoidCallback onAddToCart;
   final VoidCallback onToggleWishlist;
   final String? heroTag;
+  final GlobalKey? cartTargetKey;
   final VoidCallback? onTap;
 
   @override
+  State<_CategoryProductCard> createState() => _CategoryProductCardState();
+}
+
+class _CategoryProductCardState extends State<_CategoryProductCard> {
+  final GlobalKey _imageKey = GlobalKey();
+
+  void _handleAddToCart() {
+    FlyToCartAnimation.launch(
+      context,
+      sourceKey: _imageKey,
+      targetKey: widget.cartTargetKey,
+      imageAsset: widget.product.imageAsset,
+    );
+    widget.onAddToCart();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final product = widget.product;
+    final langCode = widget.langCode;
+    final heroTag = widget.heroTag;
+    final onTap = widget.onTap;
+    final onToggleWishlist = widget.onToggleWishlist;
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
@@ -401,6 +478,7 @@ class _CategoryProductCard extends StatelessWidget {
                 child: Stack(
                   children: <Widget>[
                     Container(
+                      key: _imageKey,
                       width: double.infinity,
                       decoration: BoxDecoration(
                         color: appColors.tileSurface,
@@ -409,7 +487,7 @@ class _CategoryProductCard extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       child: heroTag != null
                           ? Hero(
-                              tag: heroTag!,
+                              tag: heroTag,
                               flightShuttleBuilder:
                                   AppHeroTags.roundedFlightShuttle,
                               child: Image.asset(
@@ -566,7 +644,7 @@ class _CategoryProductCard extends StatelessWidget {
                     color: colorScheme.primary,
                     borderRadius: AppRadius.smBorder,
                     child: InkWell(
-                      onTap: onAddToCart,
+                      onTap: _handleAddToCart,
                       borderRadius: AppRadius.smBorder,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
