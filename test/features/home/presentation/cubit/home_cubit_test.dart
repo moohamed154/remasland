@@ -196,5 +196,36 @@ void main() {
       act: (cubit) => cubit.setBannerIndex(2),
       expect: () => const <HomeState>[HomeState(activeBannerIndex: 2)],
     );
+
+    blocTest<HomeCubit, HomeState>(
+      'loadHome(forceRefresh: true) emits [loading, success] and bypasses cache',
+      build: () {
+        when(
+          () => repository.fetchFeaturedProducts(
+            query: any(named: 'query'),
+            cancelToken: any(named: 'cancelToken'),
+            forceRefresh: true,
+          ),
+        ).thenAnswer(
+          (_) async => const Success<List<HomeProduct>>(fetaProducts),
+        );
+        return HomeCubit(repository);
+      },
+      seed: () =>
+          const HomeState(status: HomeStatus.success, products: sampleProducts),
+      act: (cubit) => cubit.loadHome(forceRefresh: true),
+      expect: () => const <HomeState>[
+        HomeState(status: HomeStatus.loading, products: sampleProducts),
+        HomeState(status: HomeStatus.success, products: fetaProducts),
+      ],
+      verify: (_) {
+        verify(
+          () => repository.fetchFeaturedProducts(
+            cancelToken: any(named: 'cancelToken'),
+            forceRefresh: true,
+          ),
+        ).called(1);
+      },
+    );
   });
 }

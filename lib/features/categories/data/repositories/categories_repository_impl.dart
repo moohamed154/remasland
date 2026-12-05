@@ -20,6 +20,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     String? type,
     String? sort,
     Object? cancelToken,
+    bool forceRefresh = false,
   }) {
     return safeApiCall<List<DairyCategory>>(() async {
       final trimmed = query?.trim();
@@ -32,6 +33,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
         ApiEndpoints.categories,
         queryParameters: queryParams.isEmpty ? null : queryParams,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
+        forceRefresh: forceRefresh,
       );
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
       return rawList
@@ -46,6 +48,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     String categoryKey, {
     String? query,
     Object? cancelToken,
+    bool forceRefresh = false,
   }) {
     return safeApiCall<List<CategoryProduct>>(() async {
       final trimmed = query?.trim();
@@ -55,6 +58,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
             ? <String, dynamic>{'q': trimmed}
             : null,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
+        forceRefresh: forceRefresh,
       );
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
       return rawList

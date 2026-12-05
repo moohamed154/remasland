@@ -36,10 +36,15 @@ class OrderSuccessCubit extends Cubit<OrderSuccessState> {
   final CheckoutRepository _repository;
   CancelToken? _cancelToken;
 
-  Future<void> loadOrder(String orderId) async {
+  Future<void> loadOrder(String orderId, {bool isRefresh = false}) async {
     _cancelToken?.cancel('Reloading order');
     _cancelToken = CancelToken();
-    emit(const OrderSuccessState(status: OrderSuccessStatus.loading));
+    emit(
+      OrderSuccessState(
+        status: OrderSuccessStatus.loading,
+        order: isRefresh ? state.order : null,
+      ),
+    );
 
     final result = await _repository.fetchOrderById(
       orderId,

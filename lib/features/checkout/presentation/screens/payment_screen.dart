@@ -173,8 +173,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                 context.read<PaymentCubit>().loadCheckout(),
                           )
                         : RefreshIndicator(
-                            onRefresh: () =>
-                                context.read<PaymentCubit>().loadCheckout(),
+                            onRefresh: () => context
+                                .read<PaymentCubit>()
+                                .loadCheckout(forceRefresh: true),
                             child: AppSkeletonizer(
                               enabled: isLoading,
                               child: ListView(

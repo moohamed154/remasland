@@ -3,7 +3,10 @@ import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart
 
 /// Pure Dart domain contract for Checkout & Order Confirmation operations.
 abstract interface class CheckoutRepository {
-  Future<Result<CheckoutSummary>> loadCheckoutSummary({Object? cancelToken});
+  Future<Result<CheckoutSummary>> loadCheckoutSummary({
+    Object? cancelToken,
+    bool forceRefresh = false,
+  });
 
   Future<Result<CouponDiscount>> validateCoupon({
     required String code,

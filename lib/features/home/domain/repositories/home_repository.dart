@@ -6,6 +6,7 @@ abstract interface class HomeRepository {
   Future<Result<List<HomeProduct>>> fetchFeaturedProducts({
     String? query,
     Object? cancelToken,
+    bool forceRefresh = false,
   });
 
   Future<Result<int>> addProductToCart(HomeProduct product);

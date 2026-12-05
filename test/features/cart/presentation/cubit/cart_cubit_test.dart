@@ -87,5 +87,36 @@ void main() {
         expect(cartBadgeCubit.state, 0);
       },
     );
+
+    blocTest<CartCubit, CartState>(
+      'loadCart(forceRefresh: true) emits [loading, success] and forwards forceRefresh',
+      build: () {
+        when(
+          () => repository.fetchCartItems(
+            cancelToken: any(named: 'cancelToken'),
+            forceRefresh: true,
+          ),
+        ).thenAnswer((_) async => const Success<List<CartItem>>(sampleItems));
+        return CartCubit(
+          repository: repository,
+          cartBadgeCubit: cartBadgeCubit,
+        );
+      },
+      seed: () =>
+          const CartState(status: CartStatus.success, items: sampleItems),
+      act: (cubit) => cubit.loadCart(forceRefresh: true),
+      expect: () => const <CartState>[
+        CartState(status: CartStatus.loading, items: sampleItems),
+        CartState(status: CartStatus.success, items: sampleItems),
+      ],
+      verify: (_) {
+        verify(
+          () => repository.fetchCartItems(
+            cancelToken: any(named: 'cancelToken'),
+            forceRefresh: true,
+          ),
+        ).called(1);
+      },
+    );
   });
 }

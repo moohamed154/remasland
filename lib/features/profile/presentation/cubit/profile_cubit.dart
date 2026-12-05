@@ -20,7 +20,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> loadProfile({bool forceRefresh = false}) async {
     _cancelToken?.cancel('Reloading profile');
     _cancelToken = CancelToken();
-    if (state.profile == null) {
+    if (forceRefresh || state.profile == null) {
       emit(state.copyWith(status: ProfileStatus.loading, clearFailure: true));
     }
 

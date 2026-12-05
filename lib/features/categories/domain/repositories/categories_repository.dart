@@ -9,12 +9,14 @@ abstract interface class CategoriesRepository {
     String? type,
     String? sort,
     Object? cancelToken,
+    bool forceRefresh = false,
   });
 
   Future<Result<List<CategoryProduct>>> fetchProductsByCategory(
     String categoryKey, {
     String? query,
     Object? cancelToken,
+    bool forceRefresh = false,
   });
 
   Future<Result<int>> addProductToCart(CategoryProduct product);

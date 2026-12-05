@@ -760,9 +760,8 @@ class ProfileScreen extends StatelessWidget {
             }
 
             final isLoading =
-                (state.status == ProfileStatus.initial ||
-                    state.status == ProfileStatus.loading) &&
-                profile == null;
+                state.status == ProfileStatus.initial ||
+                state.status == ProfileStatus.loading;
 
             final activeProfile =
                 profile ??

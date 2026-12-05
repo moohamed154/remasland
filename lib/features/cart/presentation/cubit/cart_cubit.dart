@@ -16,13 +16,17 @@ class CartCubit extends Cubit<CartState> {
   final CartBadgeCubit _cartBadgeCubit;
   CancelToken? _cancelToken;
 
-  Future<void> loadCart() async {
-    if (state.status == CartStatus.loading) return;
+  Future<void> loadCart({bool forceRefresh = false}) async {
+    if (!forceRefresh && state.status == CartStatus.loading) return;
 
+    _cancelToken?.cancel('Reloading cart');
     _cancelToken = CancelToken();
     emit(state.copyWith(status: CartStatus.loading, clearFailure: true));
 
-    final result = await _repository.fetchCartItems(cancelToken: _cancelToken);
+    final result = await _repository.fetchCartItems(
+      cancelToken: _cancelToken,
+      forceRefresh: forceRefresh,
+    );
     if (isClosed) return;
 
     result.when(

@@ -32,13 +32,14 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     CategoriesSortBy sortBy,
   ) => '$query|${filterType.name}|${sortBy.name}';
 
-  Future<void> loadCategories() async {
+  Future<void> loadCategories({bool forceRefresh = false}) async {
     _searchDebouncer.cancel();
     await _fetchCategories(
       query: state.searchQuery,
       filterType: state.filterType,
       sortBy: state.sortBy,
       isSearch: false,
+      forceRefresh: forceRefresh,
     );
   }
 
@@ -148,6 +149,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     required CategoriesFilterType filterType,
     required CategoriesSortBy sortBy,
     required bool isSearch,
+    bool forceRefresh = false,
   }) async {
     final seq = ++_requestSeq;
     _cancelToken?.cancel('Superseded by newer categories request');
@@ -171,6 +173,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
       type: filterType == CategoriesFilterType.all ? null : filterType.name,
       sort: sortBy == CategoriesSortBy.featured ? null : sortBy.name,
       cancelToken: token,
+      forceRefresh: forceRefresh,
     );
     if (isClosed || seq != _requestSeq) return;
 

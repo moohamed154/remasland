@@ -89,10 +89,16 @@ class OrderSuccessScreen extends StatelessWidget {
                         state.status == OrderSuccessStatus.initial ||
                         state.status == OrderSuccessStatus.loading ||
                         state.order == null;
-                    return AppSkeletonizer(
-                      enabled: isLoading,
-                      child: _OrderSuccessBody(
-                        order: state.order ?? CheckoutOrder.placeholder,
+                    return RefreshIndicator(
+                      onRefresh: () => context
+                          .read<OrderSuccessCubit>()
+                          .loadOrder(orderId, isRefresh: true),
+                      child: AppSkeletonizer(
+                        enabled: isLoading,
+                        child: _OrderSuccessBody(
+                          order: state.order ?? CheckoutOrder.placeholder,
+                          isLoading: isLoading,
+                        ),
                       ),
                     );
                   },
@@ -107,9 +113,10 @@ class OrderSuccessScreen extends StatelessWidget {
 }
 
 class _OrderSuccessBody extends StatelessWidget {
-  const _OrderSuccessBody({required this.order});
+  const _OrderSuccessBody({required this.order, required this.isLoading});
 
   final CheckoutOrder order;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +125,9 @@ class _OrderSuccessBody extends StatelessWidget {
     final appColors = context.appColors;
 
     return ListView(
+      physics: isLoading
+          ? const NeverScrollableScrollPhysics()
+          : const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,

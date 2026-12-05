@@ -293,10 +293,32 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                           : state.products;
 
                       if (items.isEmpty) {
-                        return Center(
-                          child: Text(
-                            l10n.categoriesEmptySearch,
-                            style: TextStyle(color: appColors.textSecondary),
+                        return RefreshIndicator(
+                          onRefresh: () => context
+                              .read<CategoryProductsCubit>()
+                              .loadProducts(
+                                widget.categoryKey,
+                                forceRefresh: true,
+                              ),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) =>
+                                SingleChildScrollView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight: constraints.maxHeight,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        l10n.categoriesEmptySearch,
+                                        style: TextStyle(
+                                          color: appColors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                           ),
                         );
                       }
@@ -312,7 +334,10 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                           return RefreshIndicator(
                             onRefresh: () => context
                                 .read<CategoryProductsCubit>()
-                                .loadProducts(widget.categoryKey),
+                                .loadProducts(
+                                  widget.categoryKey,
+                                  forceRefresh: true,
+                                ),
                             child: AppSkeletonizer(
                               enabled: isBusy,
                               child: GridView.builder(

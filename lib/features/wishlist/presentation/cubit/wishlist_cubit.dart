@@ -24,7 +24,7 @@ class WishlistCubit extends Cubit<WishlistState> {
   Future<void> loadWishlist({bool forceRefresh = false}) async {
     _cancelToken?.cancel('Reloading wishlist');
     _cancelToken = CancelToken();
-    if (state.items.isEmpty) {
+    if (forceRefresh || state.items.isEmpty) {
       emit(state.copyWith(status: WishlistStatus.loading, clearFailure: true));
     }
 

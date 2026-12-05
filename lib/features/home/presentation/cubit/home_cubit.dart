@@ -33,9 +33,13 @@ class HomeCubit extends Cubit<HomeState> {
 
   String _normalizeQuery(String raw) => raw.trim().replaceAll(_multiSpace, ' ');
 
-  Future<void> loadHome() async {
+  Future<void> loadHome({bool forceRefresh = false}) async {
     _searchDebouncer.cancel();
-    await _fetchProducts(query: state.searchQuery, isSearch: false);
+    await _fetchProducts(
+      query: state.searchQuery,
+      isSearch: false,
+      forceRefresh: forceRefresh,
+    );
   }
 
   void setSearchQuery(String query) {
@@ -82,6 +86,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> _fetchProducts({
     required String query,
     required bool isSearch,
+    bool forceRefresh = false,
   }) async {
     final seq = ++_requestSeq;
     _cancelToken?.cancel('Superseded by newer home request');
@@ -103,6 +108,7 @@ class HomeCubit extends Cubit<HomeState> {
     final result = await _repository.fetchFeaturedProducts(
       query: query.isEmpty ? null : query,
       cancelToken: token,
+      forceRefresh: forceRefresh,
     );
 
     if (isClosed || seq != _requestSeq) return;

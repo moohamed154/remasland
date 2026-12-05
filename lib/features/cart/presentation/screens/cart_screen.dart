@@ -68,8 +68,22 @@ class CartScreen extends StatelessWidget {
             }
             if (rawState.items.isEmpty &&
                 rawState.status == CartStatus.success) {
-              return _EmptyCartView(
-                onBrowse: () => context.go(AppRoutes.categories),
+              return RefreshIndicator(
+                onRefresh: () =>
+                    context.read<CartCubit>().loadCart(forceRefresh: true),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: _EmptyCartView(
+                        onBrowse: () => context.go(AppRoutes.categories),
+                      ),
+                    ),
+                  ),
+                ),
               );
             }
 
@@ -86,269 +100,288 @@ class CartScreen extends StatelessWidget {
               grouped.putIfAbsent(item.section, () => <CartItem>[]).add(item);
             }
 
-            return AppSkeletonizer(
-              enabled: isLoading,
-              child: Column(
-                children: <Widget>[
-                  Expanded(
-                    child: CustomScrollView(
-                      slivers: <Widget>[
-                        // Top Brand Header + Item Count Pill + Clear Action
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg + 4,
-                            AppSpacing.sm,
-                            AppSpacing.lg + 4,
-                            AppSpacing.md,
-                          ),
-                          sliver: SliverToBoxAdapter(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                AppBrandHeader(
-                                  showCountNumber: false,
-                                  onNotificationTap: () {},
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: <Widget>[
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: <Widget>[
-                                        Container(
-                                          width: 34,
-                                          height: 34,
-                                          decoration: BoxDecoration(
-                                            color: appColors.tileSurfaceAlt,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          alignment: Alignment.center,
-                                          child: SvgPicture.asset(
-                                            AppAssets.icNavCart,
-                                            width: 17,
-                                            height: 17,
-                                            colorFilter: ColorFilter.mode(
-                                              colorScheme.onSurface,
-                                              BlendMode.srcIn,
+            return Column(
+              children: <Widget>[
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () =>
+                        context.read<CartCubit>().loadCart(forceRefresh: true),
+                    child: AppSkeletonizer(
+                      enabled: isLoading,
+                      child: CustomScrollView(
+                        physics: isLoading
+                            ? const NeverScrollableScrollPhysics()
+                            : const AlwaysScrollableScrollPhysics(),
+                        slivers: <Widget>[
+                          // Top Brand Header + Item Count Pill + Clear Action
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg + 4,
+                              AppSpacing.sm,
+                              AppSpacing.lg + 4,
+                              AppSpacing.md,
+                            ),
+                            sliver: SliverToBoxAdapter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  AppBrandHeader(
+                                    showCountNumber: false,
+                                    onNotificationTap: () {},
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Container(
+                                            width: 34,
+                                            height: 34,
+                                            decoration: BoxDecoration(
+                                              color: appColors.tileSurfaceAlt,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: SvgPicture.asset(
+                                              AppAssets.icNavCart,
+                                              width: 17,
+                                              height: 17,
+                                              colorFilter: ColorFilter.mode(
+                                                colorScheme.onSurface,
+                                                BlendMode.srcIn,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        const SizedBox(width: AppSpacing.sm),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: AppSpacing.md,
-                                            vertical: 5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: context.isDarkMode
-                                                ? appColors.navFabStart
-                                                : appColors.tileSurface,
-                                            borderRadius: AppRadius.pillBorder,
-                                          ),
-                                          child: Text(
-                                            l10n.cartItemsCount(
-                                              state.items.length,
+                                          const SizedBox(width: AppSpacing.sm),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.md,
+                                              vertical: 5,
                                             ),
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
+                                            decoration: BoxDecoration(
                                               color: context.isDarkMode
-                                                  ? appColors.onBanner
-                                                  : colorScheme.primary,
+                                                  ? appColors.navFabStart
+                                                  : appColors.tileSurface,
+                                              borderRadius:
+                                                  AppRadius.pillBorder,
+                                            ),
+                                            child: Text(
+                                              l10n.cartItemsCount(
+                                                state.items.length,
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                color: context.isDarkMode
+                                                    ? appColors.onBanner
+                                                    : colorScheme.primary,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    OutlinedButton.icon(
-                                      onPressed: () =>
-                                          context.read<CartCubit>().clearCart(),
-                                      icon: Icon(
-                                        Icons.delete_sweep_outlined,
-                                        size: 18,
-                                        color: appColors.linkAccent,
+                                        ],
                                       ),
-                                      label: Text(
-                                        l10n.cartClear,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
+                                      OutlinedButton.icon(
+                                        onPressed: () => context
+                                            .read<CartCubit>()
+                                            .clearCart(),
+                                        icon: Icon(
+                                          Icons.delete_sweep_outlined,
+                                          size: 18,
                                           color: appColors.linkAccent,
                                         ),
-                                      ),
-                                      style: OutlinedButton.styleFrom(
-                                        minimumSize: const Size(48, 40),
-                                        side: BorderSide(
-                                          color: appColors.cardBorder,
+                                        label: Text(
+                                          l10n.cartClear,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: appColors.linkAccent,
+                                          ),
                                         ),
-                                        shape: const RoundedRectangleBorder(
-                                          borderRadius: AppRadius.smBorder,
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(48, 40),
+                                          side: BorderSide(
+                                            color: appColors.cardBorder,
+                                          ),
+                                          shape: const RoundedRectangleBorder(
+                                            borderRadius: AppRadius.smBorder,
+                                          ),
                                         ),
                                       ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  FreeShippingBanner(
+                                    remainingAmount:
+                                        state.remainingForFreeShipping,
+                                    progress: state.freeShippingProgress,
+                                    isUnlocked: state.hasFreeShipping,
+                                  ),
+                                  const SizedBox(height: AppSpacing.lg),
+                                  Text(
+                                    l10n.cartSelectedByCategory(
+                                      state.items.length,
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                FreeShippingBanner(
-                                  remainingAmount:
-                                      state.remainingForFreeShipping,
-                                  progress: state.freeShippingProgress,
-                                  isUnlocked: state.hasFreeShipping,
-                                ),
-                                const SizedBox(height: AppSpacing.lg),
-                                Text(
-                                  l10n.cartSelectedByCategory(
-                                    state.items.length,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: colorScheme.onSurface,
+                                    ),
                                   ),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: colorScheme.onSurface,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
 
-                        // Grouped Sections + Cards
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg + 4,
-                            0,
-                            AppSpacing.lg + 4,
-                            AppSpacing.xl,
-                          ),
-                          sliver: SliverList.builder(
-                            itemCount: grouped.length,
-                            itemBuilder: (context, index) {
-                              final entry = grouped.entries.elementAt(index);
-                              final section = entry.key;
-                              final sectionItems = entry.value;
+                          // Grouped Sections + Cards
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg + 4,
+                              0,
+                              AppSpacing.lg + 4,
+                              AppSpacing.xl,
+                            ),
+                            sliver: SliverList.builder(
+                              itemCount: grouped.length,
+                              itemBuilder: (context, index) {
+                                final entry = grouped.entries.elementAt(index);
+                                final section = entry.key;
+                                final sectionItems = entry.value;
 
-                              return Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.lg,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: <Widget>[
-                                        Flexible(
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              SvgPicture.asset(
-                                                _sectionIcon(section),
-                                                width: 18,
-                                                height: 18,
-                                                colorFilter: ColorFilter.mode(
-                                                  appColors.linkAccent,
-                                                  BlendMode.srcIn,
-                                                ),
-                                              ),
-                                              const SizedBox(
-                                                width: AppSpacing.sm,
-                                              ),
-                                              Flexible(
-                                                child: Text(
-                                                  _sectionTitle(section, l10n),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 13.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    color:
-                                                        colorScheme.onSurface,
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.lg,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: <Widget>[
+                                          Flexible(
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: <Widget>[
+                                                SvgPicture.asset(
+                                                  _sectionIcon(section),
+                                                  width: 18,
+                                                  height: 18,
+                                                  colorFilter: ColorFilter.mode(
+                                                    appColors.linkAccent,
+                                                    BlendMode.srcIn,
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: AppSpacing.sm),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: AppSpacing.sm,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: appColors.tileSurfaceAlt,
-                                            borderRadius: AppRadius.pillBorder,
-                                          ),
-                                          child: Text(
-                                            l10n.cartSingleItemCount(
-                                              sectionItems.length,
-                                            ),
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: appColors.textSecondary,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: AppSpacing.sm),
-                                    for (final item
-                                        in sectionItems) ...<Widget>[
-                                      CartItemCard(
-                                        item: item,
-                                        heroTag: isLoading
-                                            ? null
-                                            : AppHeroTags.cartProduct(item.id),
-                                        onTap: isLoading
-                                            ? null
-                                            : () {
-                                                final tag =
-                                                    AppHeroTags.cartProduct(
-                                                      item.id,
-                                                    );
-                                                unawaited(
-                                                  context.push(
-                                                    AppRoutes.productDetailsPath(
-                                                      item.id,
+                                                const SizedBox(
+                                                  width: AppSpacing.sm,
+                                                ),
+                                                Flexible(
+                                                  child: Text(
+                                                    _sectionTitle(
+                                                      section,
+                                                      l10n,
                                                     ),
-                                                    extra: ProductHeroArgs(
-                                                      heroTag: tag,
-                                                      previewImageAsset:
-                                                          item.imageAsset,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 13.5,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color:
+                                                          colorScheme.onSurface,
                                                     ),
                                                   ),
-                                                );
-                                              },
-                                        onIncrement: () => context
-                                            .read<CartCubit>()
-                                            .incrementQuantity(item.id),
-                                        onDecrement: () => context
-                                            .read<CartCubit>()
-                                            .decrementQuantity(item.id),
-                                        onRemove: () => context
-                                            .read<CartCubit>()
-                                            .removeItem(item.id),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: AppSpacing.sm),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.sm,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: appColors.tileSurfaceAlt,
+                                              borderRadius:
+                                                  AppRadius.pillBorder,
+                                            ),
+                                            child: Text(
+                                              l10n.cartSingleItemCount(
+                                                sectionItems.length,
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: appColors.textSecondary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       const SizedBox(height: AppSpacing.sm),
+                                      for (final item
+                                          in sectionItems) ...<Widget>[
+                                        CartItemCard(
+                                          item: item,
+                                          heroTag: isLoading
+                                              ? null
+                                              : AppHeroTags.cartProduct(
+                                                  item.id,
+                                                ),
+                                          onTap: isLoading
+                                              ? null
+                                              : () {
+                                                  final tag =
+                                                      AppHeroTags.cartProduct(
+                                                        item.id,
+                                                      );
+                                                  unawaited(
+                                                    context.push(
+                                                      AppRoutes.productDetailsPath(
+                                                        item.id,
+                                                      ),
+                                                      extra: ProductHeroArgs(
+                                                        heroTag: tag,
+                                                        previewImageAsset:
+                                                            item.imageAsset,
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                          onIncrement: () => context
+                                              .read<CartCubit>()
+                                              .incrementQuantity(item.id),
+                                          onDecrement: () => context
+                                              .read<CartCubit>()
+                                              .decrementQuantity(item.id),
+                                          onRemove: () => context
+                                              .read<CartCubit>()
+                                              .removeItem(item.id),
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                      ],
                                     ],
-                                  ],
-                                ),
-                              );
-                            },
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+                ),
 
-                  // Compact Sticky Checkout Bar
-                  if (state.items.isNotEmpty)
-                    Container(
+                // Compact Sticky Checkout Bar
+                if (state.items.isNotEmpty)
+                  AppSkeletonizer(
+                    enabled: isLoading,
+                    child: Container(
                       key: const Key('cart_sticky_checkout_bar'),
                       padding: EdgeInsets.fromLTRB(
                         AppSpacing.lg + 4,
@@ -402,8 +435,8 @@ class CartScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             );
           },
         ),

@@ -288,6 +288,7 @@ void main() {
 
       // Home tab
       expect(find.text('Product Categories'), findsOneWidget);
+      expect(find.byType(RefreshIndicator), findsOneWidget);
       final bubbleFinder = find.byKey(const Key('remas_nav_floating_bubble'));
       final homeBubbleX = tester.getCenter(bubbleFinder).dx;
 
@@ -295,6 +296,7 @@ void main() {
       await tester.tap(find.text('Categories'));
       await tester.pumpAndSettle();
       expect(find.text('All Categories'), findsOneWidget);
+      expect(find.byType(RefreshIndicator), findsOneWidget);
       final categoriesBubbleX = tester.getCenter(bubbleFinder).dx;
       expect(categoriesBubbleX, greaterThan(homeBubbleX));
 
@@ -302,17 +304,20 @@ void main() {
       await tester.tap(find.text('Cart'));
       await tester.pumpAndSettle();
       expect(find.text('Proceed to Checkout'), findsOneWidget);
+      expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(tester.getCenter(bubbleFinder).dx, greaterThan(categoriesBubbleX));
 
       // Wishlist tab
       await tester.tap(find.text('Wishlist'));
       await tester.pumpAndSettle();
       expect(find.text('Move All to Cart'), findsOneWidget);
+      expect(find.byType(RefreshIndicator), findsOneWidget);
 
       // Profile tab -> toggle AR RTL & Dark Mode via real ProfileScreen controls
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
       expect(find.text('Mohamed Ahmed'), findsOneWidget);
+      expect(find.byType(RefreshIndicator), findsOneWidget);
 
       final languageTile = find.byKey(const Key('profile_language_tile'));
       await tester.ensureVisible(languageTile);

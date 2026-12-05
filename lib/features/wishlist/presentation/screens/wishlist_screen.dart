@@ -59,8 +59,23 @@ class WishlistScreen extends StatelessWidget {
             }
             if (rawState.items.isEmpty &&
                 rawState.status == WishlistStatus.success) {
-              return _EmptyWishlistView(
-                onBrowse: () => context.go(AppRoutes.categories),
+              return RefreshIndicator(
+                onRefresh: () => context.read<WishlistCubit>().loadWishlist(
+                  forceRefresh: true,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: _EmptyWishlistView(
+                        onBrowse: () => context.go(AppRoutes.categories),
+                      ),
+                    ),
+                  ),
+                ),
               );
             }
 
@@ -73,12 +88,12 @@ class WishlistScreen extends StatelessWidget {
 
             final filtered = state.filteredItems;
 
-            return AppSkeletonizer(
-              enabled: isLoading,
-              child: RefreshIndicator(
-                onRefresh: () => context.read<WishlistCubit>().loadWishlist(
-                  forceRefresh: true,
-                ),
+            return RefreshIndicator(
+              onRefresh: () => context.read<WishlistCubit>().loadWishlist(
+                forceRefresh: true,
+              ),
+              child: AppSkeletonizer(
+                enabled: isLoading,
                 child: CustomScrollView(
                   physics: isLoading
                       ? const NeverScrollableScrollPhysics()
