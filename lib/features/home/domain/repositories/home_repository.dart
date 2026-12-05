@@ -4,6 +4,7 @@ import 'package:remas_land/features/home/domain/entities/home_product.dart';
 /// Pure Dart domain contract for Home screen catalog data.
 abstract interface class HomeRepository {
   Future<Result<List<HomeProduct>>> fetchFeaturedProducts({
+    String? query,
     Object? cancelToken,
   });
 

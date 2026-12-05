@@ -15,10 +15,22 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<Result<List<DairyCategory>>> fetchCategories({Object? cancelToken}) {
+  Future<Result<List<DairyCategory>>> fetchCategories({
+    String? query,
+    String? type,
+    String? sort,
+    Object? cancelToken,
+  }) {
     return safeApiCall<List<DairyCategory>>(() async {
+      final trimmed = query?.trim();
+      final queryParams = <String, dynamic>{
+        if (trimmed != null && trimmed.isNotEmpty) 'q': trimmed,
+        if (type != null && type.isNotEmpty && type != 'all') 'type': type,
+        if (sort != null && sort.isNotEmpty && sort != 'featured') 'sort': sort,
+      };
       final response = await _apiClient.get<Map<String, dynamic>>(
         ApiEndpoints.categories,
+        queryParameters: queryParams.isEmpty ? null : queryParams,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
       );
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
@@ -32,11 +44,16 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
   @override
   Future<Result<List<CategoryProduct>>> fetchProductsByCategory(
     String categoryKey, {
+    String? query,
     Object? cancelToken,
   }) {
     return safeApiCall<List<CategoryProduct>>(() async {
+      final trimmed = query?.trim();
       final response = await _apiClient.get<Map<String, dynamic>>(
         ApiEndpoints.categoryProducts(categoryKey),
+        queryParameters: trimmed != null && trimmed.isNotEmpty
+            ? <String, dynamic>{'q': trimmed}
+            : null,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
       );
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];

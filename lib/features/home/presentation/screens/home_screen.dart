@@ -12,7 +12,6 @@ import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
-import 'package:remas_land/core/utils/app_debouncer.dart';
 import 'package:remas_land/core/widgets/app_brand_header.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
@@ -34,19 +33,24 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
-  final _debouncer = AppDebouncer(delay: const Duration(milliseconds: 400));
 
   @override
   void dispose() {
     _searchController.dispose();
-    _debouncer.dispose();
     super.dispose();
   }
 
   void _onSearchChanged(String value) {
-    _debouncer.run(() {
-      if (mounted) context.read<HomeCubit>().setSearchQuery(value);
-    });
+    context.read<HomeCubit>().setSearchQuery(value);
+  }
+
+  void _onSearchSubmitted(String value) {
+    context.read<HomeCubit>().submitSearch(value);
+  }
+
+  void _onSearchCleared() {
+    _searchController.clear();
+    context.read<HomeCubit>().clearSearch();
   }
 
   Future<void> _onAddToCart(HomeProduct product) async {
@@ -120,6 +124,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           controller: _searchController,
                           hintText: l10n.homeSearchHint,
                           onChanged: _onSearchChanged,
+                          onSubmitted: _onSearchSubmitted,
+                          onClear: _onSearchCleared,
                         ),
                       ],
                     ),
@@ -224,14 +230,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   buildWhen: (prev, curr) =>
                       prev.products != curr.products ||
                       prev.searchQuery != curr.searchQuery ||
+                      prev.isSearching != curr.isSearching ||
                       prev.status != curr.status,
                   builder: (context, state) {
                     final isLoading =
                         state.status == HomeStatus.initial ||
                         state.status == HomeStatus.loading;
+                    final isBusy = isLoading || state.isSearching;
 
                     if (state.status == HomeStatus.failure &&
-                        state.products.isEmpty) {
+                        state.products.isEmpty &&
+                        !state.isSearching) {
                       return SliverToBoxAdapter(
                         child: AppErrorView(
                           failure: state.failure,
@@ -242,23 +251,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     }
 
-                    final query = state.searchQuery.toLowerCase();
-                    final source = isLoading
+                    final items = isBusy
                         ? HomeProduct.placeholders
                         : state.products;
-                    final items = query.isEmpty || isLoading
-                        ? source
-                        : source.where((p) {
-                            final title = HomeProductCard.localizedTitle(
-                              p.key,
-                              l10n,
-                            ).toLowerCase();
-                            final sub = HomeProductCard.localizedSubtitle(
-                              p.key,
-                              l10n,
-                            ).toLowerCase();
-                            return title.contains(query) || sub.contains(query);
-                          }).toList();
 
                     if (items.isEmpty) {
                       return SliverPadding(
@@ -282,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         AppSpacing.xxl + AppSpacing.xl,
                       ),
                       sliver: SliverAppSkeletonizer(
-                        enabled: isLoading,
+                        enabled: isBusy,
                         sliver: SliverGrid.builder(
                           itemCount: items.length,
                           gridDelegate:
@@ -294,13 +289,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                           itemBuilder: (context, index) {
                             final product = items[index];
-                            final heroTag = isLoading
+                            final heroTag = isBusy
                                 ? null
                                 : AppHeroTags.homeProduct(product.id);
                             return HomeProductCard(
                               product: product,
                               heroTag: heroTag,
-                              onTap: isLoading
+                              onTap: isBusy
                                   ? null
                                   : () {
                                       unawaited(
@@ -341,11 +336,15 @@ class _HomeSearchPill extends StatelessWidget {
     required this.controller,
     required this.hintText,
     required this.onChanged,
+    required this.onSubmitted,
+    required this.onClear,
   });
 
   final TextEditingController controller;
   final String hintText;
   final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -355,6 +354,7 @@ class _HomeSearchPill extends StatelessWidget {
     return TextField(
       controller: controller,
       onChanged: onChanged,
+      onSubmitted: onSubmitted,
       textInputAction: TextInputAction.search,
       style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
       decoration: InputDecoration(
@@ -374,6 +374,20 @@ class _HomeSearchPill extends StatelessWidget {
             height: 20,
             colorFilter: ColorFilter.mode(appColors.textMuted, BlendMode.srcIn),
           ),
+        ),
+        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            if (value.text.isEmpty) return const SizedBox.shrink();
+            return IconButton(
+              onPressed: onClear,
+              icon: Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: appColors.textMuted,
+              ),
+            );
+          },
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

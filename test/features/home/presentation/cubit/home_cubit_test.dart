@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remas_land/core/errors/failures.dart';
@@ -23,6 +26,16 @@ void main() {
     ),
   ];
 
+  const fetaProducts = <HomeProduct>[
+    HomeProduct(
+      id: 'p2',
+      key: HomeProductKey.premiumFeta,
+      price: 68,
+      badgeType: ProductBadgeType.discount,
+      emoji: '🧀',
+    ),
+  ];
+
   setUp(() {
     repository = _MockHomeRepository();
   });
@@ -33,6 +46,7 @@ void main() {
       build: () {
         when(
           () => repository.fetchFeaturedProducts(
+            query: any(named: 'query'),
             cancelToken: any(named: 'cancelToken'),
           ),
         ).thenAnswer(
@@ -52,6 +66,7 @@ void main() {
       build: () {
         when(
           () => repository.fetchFeaturedProducts(
+            query: any(named: 'query'),
             cancelToken: any(named: 'cancelToken'),
           ),
         ).thenAnswer(
@@ -66,16 +81,120 @@ void main() {
       ],
     );
 
+    test('debounces rapid typing into a single server request and suppresses duplicate normalized queries', () async {
+      when(
+        () => repository.fetchFeaturedProducts(
+          query: any(named: 'query'),
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer(
+        (_) async => const Success<List<HomeProduct>>(sampleProducts),
+      );
+
+      final cubit = HomeCubit(
+        repository,
+        searchDebounce: const Duration(milliseconds: 60),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.loadHome();
+      verify(
+        () => repository.fetchFeaturedProducts(
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).called(1);
+
+      // Rapid burst of 4 keystrokes -> should collapse into 1 server query.
+      cubit
+        ..setSearchQuery('m')
+        ..setSearchQuery('mi')
+        ..setSearchQuery('mil')
+        ..setSearchQuery('  milk   ');
+
+      await Future<void>.delayed(const Duration(milliseconds: 110));
+
+      verify(
+        () => repository.fetchFeaturedProducts(
+          query: 'milk',
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).called(1);
+      expect(cubit.state.searchQuery, 'milk');
+      expect(cubit.state.isSearching, isFalse);
+
+      // Repeating the same query with extra whitespace fires 0 new requests.
+      cubit.setSearchQuery('   milk ');
+      await Future<void>.delayed(const Duration(milliseconds: 110));
+      verifyNoMoreInteractions(repository);
+    });
+
+    test(
+      'cancels superseded in-flight search request and ignores stale response',
+      () async {
+        final slowCompleter = Completer<Result<List<HomeProduct>>>();
+        CancelToken? firstToken;
+        CancelToken? secondToken;
+
+        when(
+          () => repository.fetchFeaturedProducts(
+            query: 'milk',
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((invocation) {
+          firstToken = invocation.namedArguments[#cancelToken] as CancelToken?;
+          return slowCompleter.future;
+        });
+
+        when(
+          () => repository.fetchFeaturedProducts(
+            query: 'feta',
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((invocation) async {
+          secondToken = invocation.namedArguments[#cancelToken] as CancelToken?;
+          return const Success<List<HomeProduct>>(fetaProducts);
+        });
+
+        final cubit = HomeCubit(
+          repository,
+          searchDebounce: const Duration(milliseconds: 20),
+        );
+        addTearDown(cubit.close);
+
+        // Start first (slow) search.
+        cubit.submitSearch('milk');
+        await Future<void>.delayed(Duration.zero);
+        expect(firstToken, isNotNull);
+        expect(firstToken!.isCancelled, isFalse);
+
+        // Supersede with second (fast) search.
+        cubit.submitSearch('feta');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(firstToken!.isCancelled, isTrue);
+        expect(secondToken!.isCancelled, isFalse);
+        expect(cubit.state.products, fetaProducts);
+        expect(cubit.state.status, HomeStatus.success);
+
+        // Complete the old canceled request with a failure -> must be ignored.
+        slowCompleter.complete(
+          const FailureResult<List<HomeProduct>>(
+            UnknownFailure(message: 'Request cancelled.'),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(cubit.state.products, fetaProducts);
+        expect(cubit.state.status, HomeStatus.success);
+        expect(cubit.state.failure, isNull);
+      },
+    );
+
     blocTest<HomeCubit, HomeState>(
-      'updates searchQuery and activeBannerIndex cleanly',
+      'updates activeBannerIndex cleanly',
       build: () => HomeCubit(repository),
-      act: (cubit) => cubit
-        ..setSearchQuery('  milk ')
-        ..setBannerIndex(2),
-      expect: () => const <HomeState>[
-        HomeState(searchQuery: 'milk'),
-        HomeState(searchQuery: 'milk', activeBannerIndex: 2),
-      ],
+      act: (cubit) => cubit.setBannerIndex(2),
+      expect: () => const <HomeState>[HomeState(activeBannerIndex: 2)],
     );
   });
 }

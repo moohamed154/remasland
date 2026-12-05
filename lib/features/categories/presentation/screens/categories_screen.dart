@@ -11,7 +11,6 @@ import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
-import 'package:remas_land/core/utils/app_debouncer.dart';
 import 'package:remas_land/core/widgets/app_brand_header.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
@@ -31,19 +30,24 @@ class CategoriesScreen extends StatefulWidget {
 
 class _CategoriesScreenState extends State<CategoriesScreen> {
   final _searchController = TextEditingController();
-  final _debouncer = AppDebouncer(delay: const Duration(milliseconds: 400));
 
   @override
   void dispose() {
     _searchController.dispose();
-    _debouncer.dispose();
     super.dispose();
   }
 
   void _onSearchChanged(String value) {
-    _debouncer.run(() {
-      if (mounted) context.read<CategoriesCubit>().setSearchQuery(value);
-    });
+    context.read<CategoriesCubit>().setSearchQuery(value);
+  }
+
+  void _onSearchSubmitted(String value) {
+    context.read<CategoriesCubit>().submitSearch(value);
+  }
+
+  void _onSearchCleared() {
+    _searchController.clear();
+    context.read<CategoriesCubit>().clearSearch();
   }
 
   String _filterTypeLabel(CategoriesFilterType type, AppLocalizations l10n) {
@@ -61,21 +65,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       CategoriesSortBy.mostProducts => l10n.categoriesSortMostProducts,
       CategoriesSortBy.fewestProducts => l10n.categoriesSortFewestProducts,
       CategoriesSortBy.alphabetical => l10n.categoriesSortAlphabetical,
-    };
-  }
-
-  bool _matchesFilter(DairyCategory category, CategoriesFilterType filter) {
-    return switch (filter) {
-      CategoriesFilterType.all => true,
-      CategoriesFilterType.dairy =>
-        category.key == DairyCategoryKey.freshMilk ||
-            category.key == DairyCategoryKey.artisanCheese ||
-            category.key == DairyCategoryKey.yogurtRayeb ||
-            category.key == DairyCategoryKey.creamButter,
-      CategoriesFilterType.offers =>
-        category.isBundleOffer || category.key == DairyCategoryKey.valueBoxes,
-      CategoriesFilterType.drinks =>
-        category.key == DairyCategoryKey.juicesCocktails,
     };
   }
 
@@ -301,6 +290,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             child: TextField(
                               controller: _searchController,
                               onChanged: _onSearchChanged,
+                              onSubmitted: _onSearchSubmitted,
                               textInputAction: TextInputAction.search,
                               style: TextStyle(
                                 fontSize: 14,
@@ -327,6 +317,23 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                     ),
                                   ),
                                 ),
+                                suffixIcon:
+                                    ValueListenableBuilder<TextEditingValue>(
+                                      valueListenable: _searchController,
+                                      builder: (context, value, _) {
+                                        if (value.text.isEmpty) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return IconButton(
+                                          onPressed: _onSearchCleared,
+                                          icon: Icon(
+                                            Icons.close_rounded,
+                                            size: 18,
+                                            color: appColors.textMuted,
+                                          ),
+                                        );
+                                      },
+                                    ),
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.lg,
                                   vertical: AppSpacing.md,
@@ -502,6 +509,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 buildWhen: (prev, curr) =>
                     prev.categories != curr.categories ||
                     prev.searchQuery != curr.searchQuery ||
+                    prev.isSearching != curr.isSearching ||
                     prev.filterType != curr.filterType ||
                     prev.sortBy != curr.sortBy ||
                     prev.status != curr.status,
@@ -509,9 +517,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   final isLoading =
                       state.status == CategoriesStatus.initial ||
                       state.status == CategoriesStatus.loading;
+                  final isBusy = isLoading || state.isSearching;
 
                   if (state.status == CategoriesStatus.failure &&
-                      state.categories.isEmpty) {
+                      state.categories.isEmpty &&
+                      !state.isSearching) {
                     return SliverToBoxAdapter(
                       child: AppErrorView(
                         failure: state.failure,
@@ -523,49 +533,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     );
                   }
 
-                  final query = state.searchQuery.toLowerCase();
-                  final source = isLoading
+                  final items = isBusy
                       ? DairyCategory.placeholders
                       : state.categories;
-                  final items = isLoading
-                      ? source
-                      : source.where((c) {
-                          if (!_matchesFilter(c, state.filterType)) {
-                            return false;
-                          }
-                          if (query.isEmpty) return true;
-                          final title = CategoryCard.localizedTitle(
-                            c.key,
-                            l10n,
-                          ).toLowerCase();
-                          final sub = CategoryCard.localizedSubtitle(
-                            c.key,
-                            l10n,
-                          ).toLowerCase();
-                          return title.contains(query) || sub.contains(query);
-                        }).toList();
-
-                  if (!isLoading) {
-                    switch (state.sortBy) {
-                      case CategoriesSortBy.featured:
-                        break;
-                      case CategoriesSortBy.mostProducts:
-                        items.sort(
-                          (a, b) => b.itemCount.compareTo(a.itemCount),
-                        );
-                      case CategoriesSortBy.fewestProducts:
-                        items.sort(
-                          (a, b) => a.itemCount.compareTo(b.itemCount),
-                        );
-                      case CategoriesSortBy.alphabetical:
-                        items.sort(
-                          (a, b) => CategoryCard.localizedTitle(
-                            a.key,
-                            l10n,
-                          ).compareTo(CategoryCard.localizedTitle(b.key, l10n)),
-                        );
-                    }
-                  }
 
                   if (items.isEmpty) {
                     return SliverPadding(
@@ -589,7 +559,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       AppSpacing.xxl + AppSpacing.xl,
                     ),
                     sliver: SliverAppSkeletonizer(
-                      enabled: isLoading,
+                      enabled: isBusy,
                       sliver: SliverGrid.builder(
                         itemCount: items.length,
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -600,27 +570,29 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         ),
                         itemBuilder: (context, index) {
                           final category = items[index];
-                          final catHeroTag = isLoading
+                          final catHeroTag = isBusy
                               ? null
                               : AppHeroTags.categoryIcon(category.key.name);
                           return CategoryCard(
                             category: category,
                             heroTag: catHeroTag,
-                            onTap: () {
-                              unawaited(
-                                context.push(
-                                  AppRoutes.categoryProductsPath(
-                                    category.key.name,
-                                  ),
-                                  extra: catHeroTag == null
-                                      ? null
-                                      : CategoryHeroArgs(
-                                          heroTag: catHeroTag,
-                                          iconAsset: category.iconAsset,
+                            onTap: isBusy
+                                ? () {}
+                                : () {
+                                    unawaited(
+                                      context.push(
+                                        AppRoutes.categoryProductsPath(
+                                          category.key.name,
                                         ),
-                                ),
-                              );
-                            },
+                                        extra: catHeroTag == null
+                                            ? null
+                                            : CategoryHeroArgs(
+                                                heroTag: catHeroTag,
+                                                iconAsset: category.iconAsset,
+                                              ),
+                                      ),
+                                    );
+                                  },
                           );
                         },
                       ),

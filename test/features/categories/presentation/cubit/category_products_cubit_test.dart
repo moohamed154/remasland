@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
@@ -42,6 +45,7 @@ void main() {
     when(
       () => repo.fetchProductsByCategory(
         'freshMilk',
+        query: any(named: 'query'),
         cancelToken: any(named: 'cancelToken'),
       ),
     ).thenAnswer(
@@ -74,5 +78,76 @@ void main() {
     expect(wished, isTrue);
     expect(cubit.state.products.first.isWishlisted, isTrue);
     expect(syncCubit.state.wishlistVersion, 1);
+  });
+
+  test('CategoryProductsCubit debounces server-side search and cancels superseded requests', () async {
+    final repo = _MockCategoriesRepository();
+    final cartBadge = CartBadgeCubit();
+    final syncCubit = CatalogSyncCubit();
+    addTearDown(cartBadge.close);
+    addTearDown(syncCubit.close);
+
+    final slowCompleter = Completer<Result<List<CategoryProduct>>>();
+    CancelToken? canceledToken;
+
+    when(
+      () => repo.fetchProductsByCategory(
+        'freshMilk',
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success<List<CategoryProduct>>(<CategoryProduct>[
+        sampleProduct,
+      ]),
+    );
+    when(
+      () => repo.fetchProductsByCategory(
+        'freshMilk',
+        query: 'حليب',
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((invocation) {
+      canceledToken = invocation.namedArguments[#cancelToken] as CancelToken?;
+      return slowCompleter.future;
+    });
+    when(
+      () => repo.fetchProductsByCategory(
+        'freshMilk',
+        query: 'جاموسي',
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success<List<CategoryProduct>>(<CategoryProduct>[
+        sampleProduct,
+      ]),
+    );
+
+    final cubit = CategoryProductsCubit(
+      repository: repo,
+      cartBadgeCubit: cartBadge,
+      catalogSyncCubit: syncCubit,
+      searchDebounce: const Duration(milliseconds: 40),
+    );
+    addTearDown(cubit.close);
+
+    await cubit.loadProducts('freshMilk');
+
+    // Rapid keystrokes -> only 1 debounced call with 'حليب'.
+    cubit
+      ..updateSearchQuery('ح')
+      ..updateSearchQuery('حل')
+      ..updateSearchQuery('حلي')
+      ..updateSearchQuery('حليب');
+
+    await Future<void>.delayed(const Duration(milliseconds: 70));
+    expect(canceledToken, isNotNull);
+    expect(canceledToken!.isCancelled, isFalse);
+
+    // New query cancels the in-flight 'حليب' request.
+    cubit.submitSearch('جاموسي');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(canceledToken!.isCancelled, isTrue);
+    expect(cubit.state.searchQuery, 'جاموسي');
+    expect(cubit.state.status, CategoryProductsStatus.success);
   });
 }

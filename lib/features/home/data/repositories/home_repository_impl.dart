@@ -15,11 +15,16 @@ class HomeRepositoryImpl implements HomeRepository {
 
   @override
   Future<Result<List<HomeProduct>>> fetchFeaturedProducts({
+    String? query,
     Object? cancelToken,
   }) {
     return safeApiCall<List<HomeProduct>>(() async {
+      final trimmed = query?.trim();
       final response = await _apiClient.get<Map<String, dynamic>>(
         ApiEndpoints.homeFeatured,
+        queryParameters: trimmed != null && trimmed.isNotEmpty
+            ? <String, dynamic>{'q': trimmed}
+            : null,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
       );
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];

@@ -4,10 +4,16 @@ import 'package:remas_land/features/categories/domain/entities/dairy_category.da
 
 /// Pure Dart domain contract for Categories & Category Products catalog actions.
 abstract interface class CategoriesRepository {
-  Future<Result<List<DairyCategory>>> fetchCategories({Object? cancelToken});
+  Future<Result<List<DairyCategory>>> fetchCategories({
+    String? query,
+    String? type,
+    String? sort,
+    Object? cancelToken,
+  });
 
   Future<Result<List<CategoryProduct>>> fetchProductsByCategory(
     String categoryKey, {
+    String? query,
     Object? cancelToken,
   });
 

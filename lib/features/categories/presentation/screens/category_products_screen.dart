@@ -230,12 +230,36 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                   ),
                   child: TextField(
                     controller: _searchController,
+                    textInputAction: TextInputAction.search,
                     onChanged: (q) => context
                         .read<CategoryProductsCubit>()
                         .updateSearchQuery(q),
+                    onSubmitted: (q) =>
+                        context.read<CategoryProductsCubit>().submitSearch(q),
                     decoration: InputDecoration(
                       hintText: l10n.categorySearchProductsHint,
                       prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _searchController,
+                        builder: (context, value, _) {
+                          if (value.text.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              context
+                                  .read<CategoryProductsCubit>()
+                                  .clearSearch();
+                            },
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: appColors.textMuted,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -252,8 +276,10 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                       final isLoading =
                           state.status == CategoryProductsStatus.initial ||
                           state.status == CategoryProductsStatus.loading;
+                      final isBusy = isLoading || state.isSearching;
                       if (state.status == CategoryProductsStatus.failure &&
-                          state.products.isEmpty) {
+                          state.products.isEmpty &&
+                          !state.isSearching) {
                         return AppErrorView(
                           failure: state.failure,
                           onRetry: () => context
@@ -262,25 +288,9 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                         );
                       }
 
-                      final query = state.searchQuery.toLowerCase();
-                      final source = isLoading
+                      final items = isBusy
                           ? CategoryProduct.placeholders
                           : state.products;
-                      final items = query.isEmpty || isLoading
-                          ? source
-                          : source
-                                .where(
-                                  (p) =>
-                                      p.nameEn.toLowerCase().contains(query) ||
-                                      p.nameAr.toLowerCase().contains(query) ||
-                                      p.subtitleEn.toLowerCase().contains(
-                                        query,
-                                      ) ||
-                                      p.subtitleAr.toLowerCase().contains(
-                                        query,
-                                      ),
-                                )
-                                .toList(growable: false);
 
                       if (items.isEmpty) {
                         return Center(
@@ -304,9 +314,9 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                 .read<CategoryProductsCubit>()
                                 .loadProducts(widget.categoryKey),
                             child: AppSkeletonizer(
-                              enabled: isLoading,
+                              enabled: isBusy,
                               child: GridView.builder(
-                                physics: isLoading
+                                physics: isBusy
                                     ? const NeverScrollableScrollPhysics()
                                     : const AlwaysScrollableScrollPhysics(),
                                 padding: const EdgeInsets.fromLTRB(
@@ -326,7 +336,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                 itemBuilder: (context, index) {
                                   final product = items[index];
                                   final title = product.localizedName(langCode);
-                                  final prodHeroTag = isLoading
+                                  final prodHeroTag = isBusy
                                       ? null
                                       : AppHeroTags.categoryProduct(
                                           widget.categoryKey,
@@ -337,7 +347,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                     langCode: langCode,
                                     heroTag: prodHeroTag,
                                     cartTargetKey: _cartIconKey,
-                                    onTap: isLoading
+                                    onTap: isBusy
                                         ? null
                                         : () {
                                             unawaited(

@@ -10,6 +10,7 @@ class HomeState extends Equatable {
     this.status = HomeStatus.initial,
     this.products = const <HomeProduct>[],
     this.searchQuery = '',
+    this.isSearching = false,
     this.activeBannerIndex = 0,
     this.failure,
   });
@@ -17,6 +18,7 @@ class HomeState extends Equatable {
   final HomeStatus status;
   final List<HomeProduct> products;
   final String searchQuery;
+  final bool isSearching;
   final int activeBannerIndex;
   final AppFailure? failure;
 
@@ -24,6 +26,7 @@ class HomeState extends Equatable {
     HomeStatus? status,
     List<HomeProduct>? products,
     String? searchQuery,
+    bool? isSearching,
     int? activeBannerIndex,
     AppFailure? failure,
     bool clearFailure = false,
@@ -32,6 +35,7 @@ class HomeState extends Equatable {
       status: status ?? this.status,
       products: products ?? this.products,
       searchQuery: searchQuery ?? this.searchQuery,
+      isSearching: isSearching ?? this.isSearching,
       activeBannerIndex: activeBannerIndex ?? this.activeBannerIndex,
       failure: clearFailure ? null : (failure ?? this.failure),
     );
@@ -42,6 +46,7 @@ class HomeState extends Equatable {
     status,
     products,
     searchQuery,
+    isSearching,
     activeBannerIndex,
     failure,
   ];
