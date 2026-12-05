@@ -25,6 +25,9 @@ concurrency:
   group: ios-ipa-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build_ipa:
     name: Build Remas Land iOS IPA
@@ -137,6 +140,18 @@ jobs:
           path: build/ios/ipa/*.ipa
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish IPA to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-v1.0.0-b${{ steps.config.outputs.build_number }}
+          name: Remas Land iOS v1.0.0 (Build ${{ steps.config.outputs.build_number }})
+          body: |
+            Automated iOS IPA build from commit `${{ github.sha }}`.
+            - Signed: `${{ steps.config.outputs.signed }}`
+            - Build number: `${{ steps.config.outputs.build_number }}`
+          files: build/ios/ipa/*.ipa
+          make_latest: true
 
       - name: Clean up temporary Keychain
         if: always() && steps.config.outputs.signed == 'true'
