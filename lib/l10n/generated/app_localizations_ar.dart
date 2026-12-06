@@ -955,16 +955,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authCreateAccountSubtitle =>
-      'انضم لريماس لاند لأجود منتجات الألبان الطازجة يومياً';
+      'انضم إلى ريماس لاند لأجود منتجات الألبان';
 
   @override
   String get authFullNameHint => 'الاسم الكامل';
 
   @override
+  String get authFirstNameHint => 'الاسم الأول';
+
+  @override
+  String get authLastNameHint => 'الاسم الثاني';
+
+  @override
   String get authEmailHint => 'البريد الإلكتروني';
 
   @override
+  String get authPhoneHint => 'رقم الهاتف';
+
+  @override
   String get authPhoneOptionalHint => 'رقم الهاتف (اختياري)';
+
+  @override
+  String get authBirthDateHint => 'تاريخ الميلاد';
+
+  @override
+  String get authNationalityHint => 'الجنسية';
+
+  @override
+  String get authSelectCountryTitle => 'اختر البلد / الجنسية';
+
+  @override
+  String get authSearchCountryHint => 'ابحث عن البلد...';
+
+  @override
+  String get authNoCountryFound => 'لا توجد نتائج مطابقة';
+
+  @override
+  String get authGenderLabel => 'النوع';
+
+  @override
+  String get authGenderMale => 'ذكر';
+
+  @override
+  String get authGenderFemale => 'أنثى';
+
+  @override
+  String get authGenderPreferNotToSay => 'أفضل عدم التحديد';
+
+  @override
+  String get authMustSelectGender => 'يرجى اختيار النوع أولاً';
 
   @override
   String get authConfirmPasswordHint => 'تأكيد كلمة المرور';

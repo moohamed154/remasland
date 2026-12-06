@@ -963,16 +963,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCreateAccountSubtitle =>
-      'Join Remas Land for fresh daily dairy';
+      'Join Remas Land for the finest dairy products';
 
   @override
   String get authFullNameHint => 'Full Name';
 
   @override
+  String get authFirstNameHint => 'First Name';
+
+  @override
+  String get authLastNameHint => 'Last Name';
+
+  @override
   String get authEmailHint => 'Email Address';
 
   @override
+  String get authPhoneHint => 'Phone Number';
+
+  @override
   String get authPhoneOptionalHint => 'Phone Number (Optional)';
+
+  @override
+  String get authBirthDateHint => 'Date of Birth';
+
+  @override
+  String get authNationalityHint => 'Nationality';
+
+  @override
+  String get authSelectCountryTitle => 'Select Country / Nationality';
+
+  @override
+  String get authSearchCountryHint => 'Search country...';
+
+  @override
+  String get authNoCountryFound => 'No matching countries found';
+
+  @override
+  String get authGenderLabel => 'Gender';
+
+  @override
+  String get authGenderMale => 'Male';
+
+  @override
+  String get authGenderFemale => 'Female';
+
+  @override
+  String get authGenderPreferNotToSay => 'Prefer not to say';
+
+  @override
+  String get authMustSelectGender => 'Please select your gender first';
 
   @override
   String get authConfirmPasswordHint => 'Confirm Password';

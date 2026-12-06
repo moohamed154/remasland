@@ -1877,7 +1877,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCreateAccountSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join Remas Land for fresh daily dairy'**
+  /// **'Join Remas Land for the finest dairy products'**
   String get authCreateAccountSubtitle;
 
   /// No description provided for @authFullNameHint.
@@ -1886,17 +1886,95 @@ abstract class AppLocalizations {
   /// **'Full Name'**
   String get authFullNameHint;
 
+  /// No description provided for @authFirstNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First Name'**
+  String get authFirstNameHint;
+
+  /// No description provided for @authLastNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Name'**
+  String get authLastNameHint;
+
   /// No description provided for @authEmailHint.
   ///
   /// In en, this message translates to:
   /// **'Email Address'**
   String get authEmailHint;
 
+  /// No description provided for @authPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get authPhoneHint;
+
   /// No description provided for @authPhoneOptionalHint.
   ///
   /// In en, this message translates to:
   /// **'Phone Number (Optional)'**
   String get authPhoneOptionalHint;
+
+  /// No description provided for @authBirthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get authBirthDateHint;
+
+  /// No description provided for @authNationalityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nationality'**
+  String get authNationalityHint;
+
+  /// No description provided for @authSelectCountryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Country / Nationality'**
+  String get authSelectCountryTitle;
+
+  /// No description provided for @authSearchCountryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search country...'**
+  String get authSearchCountryHint;
+
+  /// No description provided for @authNoCountryFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching countries found'**
+  String get authNoCountryFound;
+
+  /// No description provided for @authGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get authGenderLabel;
+
+  /// No description provided for @authGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get authGenderMale;
+
+  /// No description provided for @authGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get authGenderFemale;
+
+  /// No description provided for @authGenderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get authGenderPreferNotToSay;
+
+  /// No description provided for @authMustSelectGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select your gender first'**
+  String get authMustSelectGender;
 
   /// No description provided for @authConfirmPasswordHint.
   ///

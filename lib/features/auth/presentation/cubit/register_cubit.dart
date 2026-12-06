@@ -22,6 +22,9 @@ class RegisterCubit extends Cubit<RegisterState> {
     required String email,
     required String password,
     String? phone,
+    String? birthDate,
+    String? nationality,
+    String? gender,
   }) async {
     if (state.isLoading) return;
 
@@ -32,6 +35,9 @@ class RegisterCubit extends Cubit<RegisterState> {
       name: name.trim(),
       email: email.trim(),
       phone: phone?.trim(),
+      birthDate: birthDate?.trim(),
+      nationality: nationality?.trim(),
+      gender: gender?.trim(),
       password: password,
       cancelToken: _cancelToken,
     );

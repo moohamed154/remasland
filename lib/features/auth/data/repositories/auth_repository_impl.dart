@@ -37,6 +37,9 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
     String? phone,
+    String? birthDate,
+    String? nationality,
+    String? gender,
     Object? cancelToken,
   }) {
     return safeApiCall<AuthSession>(() async {
@@ -44,6 +47,9 @@ class AuthRepositoryImpl implements AuthRepository {
         name: name,
         email: email,
         phone: phone,
+        birthDate: birthDate,
+        nationality: nationality,
+        gender: gender,
         password: password,
         cancelToken: _asToken(cancelToken),
       );

@@ -15,6 +15,9 @@ class AppTextField extends StatefulWidget {
     this.validator,
     this.onFieldSubmitted,
     this.prefixIcon,
+    this.suffixIcon,
+    this.readOnly = false,
+    this.onTap,
     this.enabled = true,
   });
 
@@ -26,6 +29,9 @@ class AppTextField extends StatefulWidget {
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onFieldSubmitted;
   final Widget? prefixIcon;
+  final Widget? suffixIcon;
+  final bool readOnly;
+  final VoidCallback? onTap;
   final bool enabled;
 
   @override
@@ -48,6 +54,8 @@ class _AppTextFieldState extends State<AppTextField> {
     return TextFormField(
       controller: widget.controller,
       enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      onTap: widget.onTap,
       obscureText: _obscureText,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
@@ -81,7 +89,7 @@ class _AppTextFieldState extends State<AppTextField> {
                         size: 20,
                       ),
               )
-            : null,
+            : widget.suffixIcon,
       ),
     );
   }

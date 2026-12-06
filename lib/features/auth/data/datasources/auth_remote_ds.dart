@@ -17,6 +17,9 @@ abstract interface class AuthRemoteDataSource {
     required String email,
     required String password,
     String? phone,
+    String? birthDate,
+    String? nationality,
+    String? gender,
     CancelToken? cancelToken,
   });
 
@@ -65,15 +68,27 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String password,
     String? phone,
+    String? birthDate,
+    String? nationality,
+    String? gender,
     CancelToken? cancelToken,
   }) async {
     final cleanPhone = phone?.trim();
+    final cleanBirthDate = birthDate?.trim();
+    final cleanNationality = nationality?.trim();
+    final cleanGender = gender?.trim();
     final response = await _apiClient.post<Map<String, dynamic>>(
       ApiEndpoints.register,
       data: <String, dynamic>{
         'name': name,
         'email': email,
         if (cleanPhone != null && cleanPhone.isNotEmpty) 'phone': cleanPhone,
+        if (cleanBirthDate != null && cleanBirthDate.isNotEmpty)
+          'birth_date': cleanBirthDate,
+        if (cleanNationality != null && cleanNationality.isNotEmpty)
+          'nationality': cleanNationality,
+        if (cleanGender != null && cleanGender.isNotEmpty)
+          'gender': cleanGender,
         'password': password,
       },
       cancelToken: cancelToken,

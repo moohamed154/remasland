@@ -74,9 +74,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Join Remas Land for fresh daily dairy'),
+        find.text('Join Remas Land for the finest dairy products'),
         findsOneWidget,
       );
+      expect(
+        find.byKey(const Key('register_first_name_field')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('register_last_name_field')), findsOneWidget);
+      expect(
+        find.byKey(const Key('register_nationality_field')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('register_phone_field')), findsOneWidget);
+      expect(
+        find.byKey(const Key('register_birth_date_field')),
+        findsOneWidget,
+      );
+
+      // Nationality must appear before Phone Number.
+      final nationalityTop = tester.getTopLeft(
+        find.byKey(const Key('register_nationality_field')),
+      );
+      final phoneTop = tester.getTopLeft(
+        find.byKey(const Key('register_phone_field')),
+      );
+      expect(phoneTop.dy, greaterThan(nationalityTop.dy));
+      expect(find.byKey(const Key('register_gender_field')), findsOneWidget);
 
       final ctaButton = find.widgetWithText(AppButton, 'Create Account');
       await tester.ensureVisible(ctaButton);
@@ -84,6 +108,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('This field is required'), findsWidgets);
+      expect(find.text('Please select your gender first'), findsOneWidget);
     },
   );
 
@@ -110,7 +135,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('إنشاء حساب جديد'), findsOneWidget);
+    expect(
+      find.text('انضم إلى ريماس لاند لأجود منتجات الألبان'),
+      findsOneWidget,
+    );
+    expect(find.text('الاسم الأول'), findsOneWidget);
+    expect(find.text('الاسم الثاني'), findsOneWidget);
+    expect(find.text('رقم الهاتف'), findsOneWidget);
+    expect(find.text('تاريخ الميلاد'), findsOneWidget);
+    expect(find.text('الجنسية'), findsOneWidget);
+    expect(find.text('النوع'), findsOneWidget);
     expect(find.text('إنشاء الحساب'), findsOneWidget);
+
+    // Tap Gender dropdown, verify all 3 vertical options appear, and select Female.
+    final genderField = find.byKey(const Key('register_gender_field'));
+    await tester.ensureVisible(genderField);
+    await tester.tap(genderField);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ذكر'), findsWidgets);
+    expect(find.text('أنثى'), findsWidgets);
+    expect(find.text('أفضل عدم التحديد'), findsWidgets);
+
+    await tester.tap(find.text('أنثى').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('أنثى'), findsOneWidget);
+
+    // Tap Nationality to open searchable Country Picker and select Egypt.
+    final nationalityField = find.byKey(
+      const Key('register_nationality_field'),
+    );
+    await tester.ensureVisible(nationalityField);
+    await tester.tap(nationalityField);
+    await tester.pumpAndSettle();
+
+    expect(find.text('اختر البلد / الجنسية'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('country_option_EG')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('🇪🇬 مصر'), findsOneWidget);
+    expect(find.byKey(const Key('register_phone_dial_code')), findsOneWidget);
+    expect(find.text('+20'), findsOneWidget);
   });
 
   testWidgets(
