@@ -1676,6 +1676,24 @@ abstract class AppLocalizations {
   /// **'Female'**
   String get profileGenderFemale;
 
+  /// No description provided for @profileGenderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get profileGenderPreferNotToSay;
+
+  /// No description provided for @profileNationalityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nationality'**
+  String get profileNationalityLabel;
+
+  /// No description provided for @profileNationalityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Country / Nationality'**
+  String get profileNationalityHint;
+
   /// No description provided for @profileBirthDateLabel.
   ///
   /// In en, this message translates to:
@@ -1987,6 +2005,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create Account'**
   String get authCreateAccountCta;
+
+  /// No description provided for @authAccountCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created successfully! You can sign in now.'**
+  String get authAccountCreatedSuccess;
 
   /// No description provided for @authAlreadyHaveAccount.
   ///

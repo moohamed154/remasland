@@ -16,6 +16,7 @@ abstract interface class ProfileRepository {
     String? addressLine,
     String? avatarBase64,
     bool removeAvatar = false,
+    String? nationality,
     ProfileGender? gender,
     String? birthDate,
     Object? cancelToken,

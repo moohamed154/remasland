@@ -10,6 +10,11 @@ import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
 import 'package:remas_land/core/theme/app_theme.dart';
 import 'package:remas_land/core/theme/cubit/theme_cubit.dart';
+import 'package:remas_land/features/auth/data/datasources/auth_remote_ds.dart';
+import 'package:remas_land/features/auth/data/models/auth_session_model.dart';
+import 'package:remas_land/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:remas_land/features/profile/data/datasources/profile_remote_ds.dart';
+import 'package:remas_land/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
@@ -21,6 +26,30 @@ class _MockProfileRepository extends Mock implements ProfileRepository;
 class _MockLocalStorage extends Mock implements LocalStorage;
 
 class _MockSecureStorage extends Mock implements SecureStorage;
+
+class _MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource;
+
+class _MockProfileRemoteDataSource extends Mock
+    implements ProfileRemoteDataSource;
+
+class _InMemoryLocalStorage implements LocalStorage {
+  final Map<String, String> _data = <String, String>{};
+
+  @override
+  String? getString(String key) => _data[key];
+
+  @override
+  Future<bool> setString(String key, String value) async {
+    _data[key] = value;
+    return true;
+  }
+
+  @override
+  Future<bool> remove(String key) async {
+    _data.remove(key);
+    return true;
+  }
+}
 
 void main() {
   testWidgets(
@@ -44,13 +73,14 @@ void main() {
         id: 1,
         name: 'Mostafa Tarek',
         email: 'mostafa@remasland.com',
-        phone: '01012345678',
+        phone: '+201012345678',
         points: 200,
         ordersCount: 1,
         wishlistCount: 2,
         addressLabel: 'Home',
         addressLine: 'New Cairo',
-        gender: ProfileGender.male,
+        nationality: 'Egypt',
+        gender: ProfileGender.preferNotToSay,
         birthDate: '1999-04-12',
       );
 
@@ -115,6 +145,17 @@ void main() {
         find.byKey(const Key('account_details_name_field')),
         findsOneWidget,
       );
+      expect(
+        find.byKey(const Key('account_details_nationality_field')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('account_details_address_field')),
+        findsNothing,
+      );
+      expect(find.text('🇪🇬 مصر'), findsOneWidget);
+      expect(find.text('1999-04-12'), findsOneWidget);
+      expect(find.text('أفضل عدم التحديد'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('account_details_name_field')));
       await tester.pump();
@@ -145,4 +186,163 @@ void main() {
       expect(find.byKey(const Key('edit_sheet_email_field')), findsNothing);
     },
   );
+
+  test('registration fields persist into LocalStorage and surface in ProfileRepositoryImpl.fetchProfile', () async {
+    final storage = _InMemoryLocalStorage();
+    final authRemote = _MockAuthRemoteDataSource();
+    final profileRemote = _MockProfileRemoteDataSource();
+
+    when(
+      () => authRemote.register(
+        name: any(named: 'name'),
+        email: any(named: 'email'),
+        phone: any(named: 'phone'),
+        birthDate: any(named: 'birthDate'),
+        nationality: any(named: 'nationality'),
+        gender: any(named: 'gender'),
+        password: any(named: 'password'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const AuthSessionModel(
+        accessToken: 'jwt-123',
+        userId: '77',
+        userName: 'Mostafa Tarek',
+      ),
+    );
+
+    when(
+      () => profileRemote.fetchProfile(
+        cancelToken: any(named: 'cancelToken'),
+        forceRefresh: any(named: 'forceRefresh'),
+      ),
+    ).thenAnswer(
+      (_) async => const UserProfile(
+        id: 77,
+        name: 'Mostafa Tarek',
+        email: 'mostafa@remasland.com',
+        phone: '',
+        points: 0,
+        ordersCount: 0,
+        wishlistCount: 0,
+        addressLabel: 'Home',
+        addressLine: '',
+      ),
+    );
+
+    final authRepo = AuthRepositoryImpl(authRemote, localStorage: storage);
+    final profileRepo = ProfileRepositoryImpl(
+      profileRemote,
+      localStorage: storage,
+    );
+
+    final regResult = await authRepo.register(
+      name: 'Mostafa Tarek',
+      email: 'mostafa@remasland.com',
+      phone: '+201012345678',
+      birthDate: '1999-04-12',
+      nationality: 'Egypt',
+      gender: 'prefer_not_to_say',
+      password: 'password123',
+    );
+    expect(regResult, isA<Success<dynamic>>());
+
+    final fetched = await profileRepo.fetchProfile();
+    expect(fetched, isA<Success<UserProfile>>());
+    final user = (fetched as Success<UserProfile>).data;
+    expect(user.phone, '+201012345678');
+    expect(user.nationality, 'Egypt');
+    expect(user.birthDate, '1999-04-12');
+    expect(user.gender, ProfileGender.preferNotToSay);
+  });
+
+  test('registration fields persist into LocalStorage and surface in ProfileRepositoryImpl.fetchProfile', () async {
+    final storage = _InMemoryLocalStorage();
+    final authRemote = _MockAuthRemoteDataSource();
+    final profileRemote = _MockProfileRemoteDataSource();
+
+    when(
+      () => authRemote.register(
+        name: any(named: 'name'),
+        email: any(named: 'email'),
+        phone: any(named: 'phone'),
+        birthDate: any(named: 'birthDate'),
+        nationality: any(named: 'nationality'),
+        gender: any(named: 'gender'),
+        password: any(named: 'password'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const AuthSessionModel(
+        accessToken: 'jwt-123',
+        userName: 'Mostafa Tarek',
+      ),
+    );
+    when(
+      () => authRemote.login(
+        identifier: any(named: 'identifier'),
+        password: any(named: 'password'),
+        rememberMe: any(named: 'rememberMe'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const AuthSessionModel(
+        accessToken: 'jwt-login-123',
+        userId: '77',
+        userName: 'Mostafa Tarek',
+      ),
+    );
+
+    when(
+      () => profileRemote.fetchProfile(
+        cancelToken: any(named: 'cancelToken'),
+        forceRefresh: any(named: 'forceRefresh'),
+      ),
+    ).thenAnswer(
+      (_) async => const UserProfile(
+        id: 77,
+        name: 'Mostafa Tarek',
+        email: 'mostafa@remasland.com',
+        phone: '',
+        points: 0,
+        ordersCount: 0,
+        wishlistCount: 0,
+        addressLabel: 'Home',
+        addressLine: '',
+      ),
+    );
+
+    final authRepo = AuthRepositoryImpl(authRemote, localStorage: storage);
+    final profileRepo = ProfileRepositoryImpl(
+      profileRemote,
+      localStorage: storage,
+    );
+
+    final regResult = await authRepo.register(
+      name: 'Mostafa Tarek',
+      email: 'mostafa@remasland.com',
+      phone: '+201012345678',
+      birthDate: '1999-04-12',
+      nationality: 'Egypt',
+      gender: 'prefer_not_to_say',
+      password: 'password123',
+    );
+    expect(regResult, isA<Success<dynamic>>());
+
+    // User then signs in on LoginScreen; pending registration extras reconcile to userId 77.
+    final loginResult = await authRepo.login(
+      identifier: 'mostafa@remasland.com',
+      password: 'password123',
+      rememberMe: true,
+    );
+    expect(loginResult, isA<Success<dynamic>>());
+
+    final fetched = await profileRepo.fetchProfile();
+    expect(fetched, isA<Success<UserProfile>>());
+    final user = (fetched as Success<UserProfile>).data;
+    expect(user.phone, '+201012345678');
+    expect(user.nationality, 'Egypt');
+    expect(user.birthDate, '1999-04-12');
+    expect(user.gender, ProfileGender.preferNotToSay);
+  });
 }

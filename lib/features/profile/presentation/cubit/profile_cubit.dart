@@ -55,6 +55,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     String? addressLine,
     String? avatarBase64,
     bool removeAvatar = false,
+    String? nationality,
     ProfileGender? gender,
     String? birthDate,
   }) async {
@@ -69,6 +70,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       addressLine: addressLine,
       avatarBase64: avatarBase64,
       removeAvatar: removeAvatar,
+      nationality: nationality,
       gender: gender,
       birthDate: birthDate,
       cancelToken: _cancelToken,

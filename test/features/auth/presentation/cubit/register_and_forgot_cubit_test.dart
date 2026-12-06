@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remas_land/core/errors/failures.dart';
 import 'package:remas_land/core/network/api_result.dart';
-import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/domain/entities/auth_session.dart';
 import 'package:remas_land/features/auth/domain/repositories/auth_repository.dart';
 import 'package:remas_land/features/auth/presentation/cubit/forgot_password_cubit.dart';
@@ -13,31 +12,17 @@ import 'package:remas_land/features/auth/presentation/cubit/register_state.dart'
 
 class _MockAuthRepository extends Mock implements AuthRepository;
 
-class _MockSessionCubit extends Mock implements SessionCubit;
-
 void main() {
   late _MockAuthRepository authRepository;
-  late _MockSessionCubit sessionCubit;
 
   setUp(() {
     authRepository = _MockAuthRepository();
-    sessionCubit = _MockSessionCubit();
-    when(
-      () => sessionCubit.onAuthenticated(
-        accessToken: any(named: 'accessToken'),
-        refreshToken: any(named: 'refreshToken'),
-        userId: any(named: 'userId'),
-      ),
-    ).thenAnswer((_) async {});
   });
 
   group('RegisterCubit', () {
     blocTest<RegisterCubit, RegisterState>(
       'toggles acceptedTerms flag',
-      build: () => RegisterCubit(
-        authRepository: authRepository,
-        sessionCubit: sessionCubit,
-      ),
+      build: () => RegisterCubit(authRepository: authRepository),
       act: (cubit) => cubit
         ..toggleAcceptedTerms()
         ..toggleAcceptedTerms(),
@@ -48,7 +33,7 @@ void main() {
     );
 
     blocTest<RegisterCubit, RegisterState>(
-      'emits [loading, success] and authenticates SessionCubit on valid signup',
+      'emits [loading, success] on valid signup so user can sign in',
       build: () {
         when(
           () => authRepository.register(
@@ -70,17 +55,14 @@ void main() {
             ),
           ),
         );
-        return RegisterCubit(
-          authRepository: authRepository,
-          sessionCubit: sessionCubit,
-        );
+        return RegisterCubit(authRepository: authRepository);
       },
       act: (cubit) => cubit.register(
         name: 'Ahmed Hassan',
         email: 'ahmed@remasland.com',
-        phone: '01099887766',
+        phone: '+201099887766',
         birthDate: '1999-05-10',
-        nationality: 'Egyptian',
+        nationality: 'Egypt',
         gender: 'male',
         password: 'password123',
       ),
@@ -88,15 +70,6 @@ void main() {
         RegisterState(status: RegisterStatus.loading),
         RegisterState(status: RegisterStatus.success),
       ],
-      verify: (_) {
-        verify(
-          () => sessionCubit.onAuthenticated(
-            accessToken: 'new_jwt_token',
-            refreshToken: 'new_refresh_token',
-            userId: '77',
-          ),
-        ).called(1);
-      },
     );
 
     blocTest<RegisterCubit, RegisterState>(
@@ -115,10 +88,7 @@ void main() {
             ValidationFailure(message: 'Email already registered'),
           ),
         );
-        return RegisterCubit(
-          authRepository: authRepository,
-          sessionCubit: sessionCubit,
-        );
+        return RegisterCubit(authRepository: authRepository);
       },
       act: (cubit) => cubit.register(
         name: 'Ahmed',

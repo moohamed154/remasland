@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/constants/app_countries.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
@@ -18,6 +19,7 @@ import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/country_picker_sheet.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
@@ -1706,7 +1708,7 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _phoneCtrl;
   late final TextEditingController _emailCtrl;
-  late final TextEditingController _addressCtrl;
+  String? _selectedNationality;
   ProfileGender? _selectedGender;
   String? _selectedBirthDate;
   bool _isSaving = false;
@@ -1717,7 +1719,7 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
     _nameCtrl = TextEditingController(text: widget.profile.name);
     _phoneCtrl = TextEditingController(text: widget.profile.phone);
     _emailCtrl = TextEditingController(text: widget.profile.email);
-    _addressCtrl = TextEditingController(text: widget.profile.addressLine);
+    _selectedNationality = widget.profile.nationality;
     _selectedGender = widget.profile.gender;
     _selectedBirthDate = widget.profile.birthDate;
   }
@@ -1727,7 +1729,6 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
-    _addressCtrl.dispose();
     super.dispose();
   }
 
@@ -1743,66 +1744,30 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
     return '$y-$m-$d';
   }
 
+  IconData _genderIcon(ProfileGender? gender) {
+    return switch (gender) {
+      ProfileGender.male => Icons.male_rounded,
+      ProfileGender.female => Icons.female_rounded,
+      ProfileGender.preferNotToSay => Icons.remove_circle_outline_rounded,
+      null => Icons.wc_rounded,
+    };
+  }
+
+  String _nationalityDisplayText(String langCode, String fallbackHint) {
+    final raw = _selectedNationality?.trim();
+    if (raw == null || raw.isEmpty) return fallbackHint;
+    final matched = findCountryByValue(raw);
+    return matched != null ? matched.displayLabel(langCode) : raw;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
-
-    Widget buildGenderOption({
-      required Key optionKey,
-      required ProfileGender value,
-      required String label,
-      required IconData icon,
-    }) {
-      final selected = _selectedGender == value;
-      return Expanded(
-        child: Material(
-          color: selected ? colorScheme.primary : appColors.tileSurface,
-          borderRadius: AppRadius.mdBorder,
-          child: InkWell(
-            key: optionKey,
-            borderRadius: AppRadius.mdBorder,
-            onTap: () => setState(() => _selectedGender = value),
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              decoration: BoxDecoration(
-                borderRadius: AppRadius.mdBorder,
-                border: Border.all(
-                  color: selected ? colorScheme.primary : appColors.cardBorder,
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(
-                    icon,
-                    size: 20,
-                    color: selected ? appColors.onBanner : colorScheme.primary,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: selected
-                            ? appColors.onBanner
-                            : colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
+    final langCode = Localizations.localeOf(context).languageCode;
+    final hasNationality =
+        _selectedNationality != null && _selectedNationality!.trim().isNotEmpty;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -1845,10 +1810,50 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            InkWell(
+              key: const Key('account_details_nationality_field'),
+              borderRadius: AppRadius.mdBorder,
+              onTap: () async {
+                final current = findCountryByValue(_selectedNationality);
+                final picked = await showCountryPickerSheet(
+                  context,
+                  selectedCode: current?.code,
+                );
+                if (picked != null && mounted) {
+                  setState(() => _selectedNationality = picked.nameEn);
+                }
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.profileNationalityLabel,
+                  prefixIcon: const Icon(Icons.public_outlined),
+                  suffixIcon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 22,
+                  ),
+                ),
+                child: Text(
+                  _nationalityDisplayText(
+                    langCode,
+                    l10n.profileNationalityHint,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: hasNationality
+                        ? colorScheme.onSurface
+                        : appColors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             TextField(
               key: const Key('account_details_phone_field'),
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
               decoration: InputDecoration(
                 labelText: l10n.profilePhoneLabel,
                 prefixIcon: const Icon(Icons.phone_outlined),
@@ -1863,42 +1868,6 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
                 labelText: l10n.profileEmailLabel,
                 prefixIcon: const Icon(Icons.email_outlined),
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              key: const Key('account_details_address_field'),
-              controller: _addressCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.profileAddressLabel,
-                prefixIcon: const Icon(Icons.location_on_outlined),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.profileGenderLabel,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: appColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: <Widget>[
-                buildGenderOption(
-                  optionKey: const Key('account_details_gender_male'),
-                  value: ProfileGender.male,
-                  label: l10n.profileGenderMale,
-                  icon: Icons.male_rounded,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                buildGenderOption(
-                  optionKey: const Key('account_details_gender_female'),
-                  value: ProfileGender.female,
-                  label: l10n.profileGenderFemale,
-                  icon: Icons.female_rounded,
-                ),
-              ],
             ),
             const SizedBox(height: AppSpacing.md),
             InkWell(
@@ -1938,6 +1907,120 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
                 ),
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            DropdownButtonFormField<ProfileGender>(
+              key: const Key('account_details_gender_field'),
+              initialValue: _selectedGender,
+              isExpanded: true,
+              dropdownColor: colorScheme.surface,
+              borderRadius: AppRadius.mdBorder,
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 22,
+                color: appColors.textMuted,
+              ),
+              style: TextStyle(
+                fontSize: 14,
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.profileGenderLabel,
+                prefixIcon: Icon(_genderIcon(_selectedGender)),
+              ),
+              onChanged: (value) => setState(() => _selectedGender = value),
+              selectedItemBuilder: (context) => <Widget>[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l10n.profileGenderMale,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l10n.profileGenderFemale,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l10n.profileGenderPreferNotToSay,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+              items: <DropdownMenuItem<ProfileGender>>[
+                DropdownMenuItem<ProfileGender>(
+                  key: const Key('account_details_gender_male'),
+                  value: ProfileGender.male,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.male_rounded,
+                        size: 20,
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.profileGenderMale,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                DropdownMenuItem<ProfileGender>(
+                  key: const Key('account_details_gender_female'),
+                  value: ProfileGender.female,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.female_rounded,
+                        size: 20,
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.profileGenderFemale,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                DropdownMenuItem<ProfileGender>(
+                  key: const Key('account_details_gender_prefer_not_to_say'),
+                  value: ProfileGender.preferNotToSay,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.remove_circle_outline_rounded,
+                        size: 20,
+                        color: appColors.textMuted,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.profileGenderPreferNotToSay,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.lg),
             SizedBox(
               height: 48,
@@ -1956,7 +2039,7 @@ class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
                                   trimmedEmail != widget.profile.email
                               ? trimmedEmail
                               : null,
-                          addressLine: _addressCtrl.text,
+                          nationality: _selectedNationality,
                           gender: _selectedGender,
                           birthDate: _selectedBirthDate,
                         );

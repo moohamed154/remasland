@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:remas_land/core/network/api_result.dart';
-import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/theme/app_theme.dart';
 import 'package:remas_land/core/widgets/app_button.dart';
 import 'package:remas_land/features/auth/domain/repositories/auth_repository.dart';
@@ -15,15 +14,11 @@ import 'package:remas_land/l10n/generated/app_localizations.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository;
 
-class _MockSessionCubit extends Mock implements SessionCubit;
-
 void main() {
   late _MockAuthRepository authRepository;
-  late _MockSessionCubit sessionCubit;
 
   setUp(() {
     authRepository = _MockAuthRepository();
-    sessionCubit = _MockSessionCubit();
   });
 
   Widget wrapScreen({
@@ -62,10 +57,7 @@ void main() {
             locale: const Locale('en'),
             themeMode: ThemeMode.light,
             child: BlocProvider<RegisterCubit>(
-              create: (_) => RegisterCubit(
-                authRepository: authRepository,
-                sessionCubit: sessionCubit,
-              ),
+              create: (_) => RegisterCubit(authRepository: authRepository),
               child: const RegisterScreen(),
             ),
           ),
@@ -124,10 +116,7 @@ void main() {
         locale: const Locale('ar'),
         themeMode: ThemeMode.dark,
         child: BlocProvider<RegisterCubit>(
-          create: (_) => RegisterCubit(
-            authRepository: authRepository,
-            sessionCubit: sessionCubit,
-          ),
+          create: (_) => RegisterCubit(authRepository: authRepository),
           child: const RegisterScreen(),
         ),
       ),

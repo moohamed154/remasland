@@ -21,6 +21,21 @@ class AppCountry {
       '$flag ${localizedName(languageCode)}';
 }
 
+/// Finds an [AppCountry] by ISO code, English name, or Arabic name.
+AppCountry? findCountryByValue(String? raw) {
+  final value = raw?.trim();
+  if (value == null || value.isEmpty) return null;
+  final lower = value.toLowerCase();
+  for (final country in appCountries) {
+    if (country.code.toLowerCase() == lower ||
+        country.nameEn.toLowerCase() == lower ||
+        country.nameAr == value) {
+      return country;
+    }
+  }
+  return null;
+}
+
 /// Curated list of Arab & international countries (Egypt first for Remas Land).
 const List<AppCountry> appCountries = <AppCountry>[
   // Arab Countries

@@ -6,7 +6,16 @@ abstract final class ProfileModels {
     return switch (value) {
       'male' => ProfileGender.male,
       'female' => ProfileGender.female,
+      'prefer_not_to_say' || 'prefernottosay' => ProfileGender.preferNotToSay,
       _ => null,
+    };
+  }
+
+  static String serializeGender(ProfileGender gender) {
+    return switch (gender) {
+      ProfileGender.male => 'male',
+      ProfileGender.female => 'female',
+      ProfileGender.preferNotToSay => 'prefer_not_to_say',
     };
   }
 
@@ -14,6 +23,7 @@ abstract final class ProfileModels {
     final rawBirthDate = (json['birth_date'] ?? json['date_of_birth'])
         ?.toString()
         .trim();
+    final rawNationality = json['nationality']?.toString().trim();
     return UserProfile(
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: (json['name'] ?? 'Mohamed Ahmed').toString(),
@@ -27,6 +37,9 @@ abstract final class ProfileModels {
       avatarBase64: (json['avatar_base64'] as String?)?.trim().isEmpty ?? true
           ? null
           : (json['avatar_base64'] as String).trim(),
+      nationality: rawNationality != null && rawNationality.isNotEmpty
+          ? rawNationality
+          : null,
       gender: parseGender(json['gender']),
       birthDate: rawBirthDate != null && rawBirthDate.isNotEmpty
           ? rawBirthDate

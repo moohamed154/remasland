@@ -856,6 +856,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileGenderFemale => 'Female';
 
   @override
+  String get profileGenderPreferNotToSay => 'Prefer not to say';
+
+  @override
+  String get profileNationalityLabel => 'Nationality';
+
+  @override
+  String get profileNationalityHint => 'Select Country / Nationality';
+
+  @override
   String get profileBirthDateLabel => 'Date of Birth';
 
   @override
@@ -1018,6 +1027,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCreateAccountCta => 'Create Account';
+
+  @override
+  String get authAccountCreatedSuccess =>
+      'Account created successfully! You can sign in now.';
 
   @override
   String get authAlreadyHaveAccount => 'Already have an account?';

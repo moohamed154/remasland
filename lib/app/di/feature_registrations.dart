@@ -45,7 +45,10 @@ void registerFeatureDependencies() {
       () => AuthRemoteDataSourceImpl(sl<ApiClient>()),
     )
     ..registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryImpl(sl<AuthRemoteDataSource>()),
+      () => AuthRepositoryImpl(
+        sl<AuthRemoteDataSource>(),
+        localStorage: sl<LocalStorage>(),
+      ),
     )
     ..registerFactory<LoginCubit>(
       () => LoginCubit(
@@ -54,10 +57,7 @@ void registerFeatureDependencies() {
       ),
     )
     ..registerFactory<RegisterCubit>(
-      () => RegisterCubit(
-        authRepository: sl<AuthRepository>(),
-        sessionCubit: sl<SessionCubit>(),
-      ),
+      () => RegisterCubit(authRepository: sl<AuthRepository>()),
     )
     ..registerFactory<ForgotPasswordCubit>(
       () => ForgotPasswordCubit(sl<AuthRepository>()),
