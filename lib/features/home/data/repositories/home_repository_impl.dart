@@ -17,6 +17,7 @@ class HomeRepositoryImpl implements HomeRepository {
   Future<Result<List<HomeProduct>>> fetchFeaturedProducts({
     String? query,
     Object? cancelToken,
+    bool forceRefresh = false,
   }) {
     return safeApiCall<List<HomeProduct>>(() async {
       final trimmed = query?.trim();
@@ -26,6 +27,7 @@ class HomeRepositoryImpl implements HomeRepository {
             ? <String, dynamic>{'q': trimmed}
             : null,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
+        forceRefresh: forceRefresh,
       );
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
       return rawList

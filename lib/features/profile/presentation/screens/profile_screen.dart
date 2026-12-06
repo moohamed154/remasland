@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
+import 'package:remas_land/core/constants/app_countries.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
@@ -18,6 +19,7 @@ import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/country_picker_sheet.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
@@ -52,6 +54,98 @@ class ProfileScreen extends StatelessWidget {
     } on Exception {
       return (base64: null, error: l10n.profilePhotoPickFailed);
     }
+  }
+
+  Future<void> _showPhotoPreviewDialog(
+    BuildContext context, {
+    required String avatarBase64,
+    required String initials,
+  }) {
+    final colorScheme = context.colorScheme;
+    final l10n = context.l10n;
+    Uint8List? bytes;
+    try {
+      bytes = base64Decode(avatarBase64);
+    } on FormatException {
+      bytes = null;
+    }
+
+    return showDialog<void>(
+      context: context,
+      barrierColor: colorScheme.scrim.withValues(alpha: 0.85),
+      builder: (dialogCtx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(AppSpacing.lg),
+          child: Stack(
+            alignment: Alignment.center,
+            children: <Widget>[
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 420,
+                  maxHeight: 520,
+                ),
+                child: ClipRRect(
+                  borderRadius: AppRadius.xlBorder,
+                  child: ColoredBox(
+                    color: colorScheme.surface,
+                    child: bytes != null
+                        ? InteractiveViewer(
+                            maxScale: 4,
+                            child: Image.memory(
+                              bytes,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                              errorBuilder: (_, _, _) => Padding(
+                                padding: const EdgeInsets.all(AppSpacing.xxl),
+                                child: _ProfileAvatar(
+                                  initials: initials,
+                                  borderColor: colorScheme.primary,
+                                  size: 140,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.all(AppSpacing.xxl),
+                            child: _ProfileAvatar(
+                              initials: initials,
+                              borderColor: colorScheme.primary,
+                              size: 140,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                top: AppSpacing.sm,
+                end: AppSpacing.sm,
+                child: Semantics(
+                  button: true,
+                  label: l10n.profileCancel,
+                  child: Material(
+                    color: colorScheme.surface.withValues(alpha: 0.9),
+                    shape: const CircleBorder(),
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: IconButton(
+                        key: const Key('photo_preview_close_btn'),
+                        onPressed: () => Navigator.of(dialogCtx).pop(),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<_PhotoAction?> _showPhotoSourceSheet(
@@ -102,6 +196,19 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                if (hasPhoto)
+                  ListTile(
+                    key: const Key('photo_source_view'),
+                    leading: Icon(
+                      Icons.visibility_outlined,
+                      color: colorScheme.primary,
+                    ),
+                    title: Text(l10n.profileViewPhoto),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadius.mdBorder,
+                    ),
+                    onTap: () => Navigator.of(sheetCtx).pop(_PhotoAction.view),
+                  ),
                 ListTile(
                   key: const Key('photo_source_gallery'),
                   leading: Icon(
@@ -163,6 +270,15 @@ class ProfileScreen extends StatelessWidget {
     );
     if (action == null || !context.mounted) return;
 
+    if (action == _PhotoAction.view && profile.hasAvatar) {
+      await _showPhotoPreviewDialog(
+        context,
+        avatarBase64: profile.avatarBase64!,
+        initials: profile.initials,
+      );
+      return;
+    }
+
     if (action == _PhotoAction.remove) {
       final ok = await cubit.updateProfile(removeAvatar: true);
       if (ok && context.mounted) {
@@ -194,14 +310,8 @@ class ProfileScreen extends StatelessWidget {
   ) async {
     final l10n = context.l10n;
     final cubit = context.read<ProfileCubit>();
-    final nameCtrl = TextEditingController(text: profile.name);
-    final phoneCtrl = TextEditingController(text: profile.phone);
-    var draftAvatar = profile.avatarBase64;
-    var avatarChanged = false;
-    var isSaving = false;
-    String? inlinePhotoError;
 
-    await showModalBottomSheet<void>(
+    final saved = await showModalBottomSheet<bool>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -209,255 +319,41 @@ class ProfileScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (sheetCtx, setSheetState) {
-            final colorScheme = sheetCtx.colorScheme;
-            final appColors = sheetCtx.appColors;
-            final hasDraftPhoto =
-                draftAvatar != null && draftAvatar!.isNotEmpty;
-
-            Future<void> choosePhoto() async {
-              final action = await _showPhotoSourceSheet(
-                sheetCtx,
-                hasPhoto: hasDraftPhoto,
-              );
-              if (action == null || !sheetCtx.mounted) return;
-
-              if (action == _PhotoAction.remove) {
-                setSheetState(() {
-                  draftAvatar = null;
-                  avatarChanged = true;
-                  inlinePhotoError = null;
-                });
-                return;
-              }
-
-              final source = action == _PhotoAction.camera
-                  ? ImageSource.camera
-                  : ImageSource.gallery;
-              final result = await _pickAvatarBase64(sheetCtx, source);
-              if (!sheetCtx.mounted) return;
-              if (result.error != null) {
-                setSheetState(() => inlinePhotoError = result.error);
-                return;
-              }
-              if (result.base64 != null) {
-                setSheetState(() {
-                  draftAvatar = result.base64;
-                  avatarChanged = true;
-                  inlinePhotoError = null;
-                });
-              }
-            }
-
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  left: AppSpacing.lg,
-                  right: AppSpacing.lg,
-                  top: AppSpacing.md,
-                  bottom:
-                      MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.lg,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: appColors.cardBorder,
-                          borderRadius: AppRadius.pillBorder,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      l10n.profileEditTitle,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    // Interactive Profile Photo Picker
-                    Center(
-                      child: Column(
-                        children: <Widget>[
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: <Widget>[
-                              _ProfileAvatar(
-                                initials: profile.initials,
-                                avatarBase64: draftAvatar,
-                                size: 84,
-                                borderColor: colorScheme.primary.withValues(
-                                  alpha: 0.35,
-                                ),
-                                onTap: choosePhoto,
-                              ),
-                              PositionedDirectional(
-                                bottom: 0,
-                                end: 0,
-                                child: Material(
-                                  color: colorScheme.primary,
-                                  shape: CircleBorder(
-                                    side: BorderSide(
-                                      color: colorScheme.surface,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: InkWell(
-                                    key: const Key('edit_sheet_photo_badge'),
-                                    customBorder: const CircleBorder(),
-                                    onTap: choosePhoto,
-                                    child: SizedBox(
-                                      width: 28,
-                                      height: 28,
-                                      child: Icon(
-                                        Icons.camera_alt_outlined,
-                                        size: 14,
-                                        color: appColors.onBanner,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.xs,
-                            children: <Widget>[
-                              OutlinedButton.icon(
-                                key: const Key('edit_sheet_change_photo_btn'),
-                                onPressed: choosePhoto,
-                                icon: const Icon(
-                                  Icons.photo_camera_outlined,
-                                  size: 17,
-                                ),
-                                label: Text(
-                                  hasDraftPhoto
-                                      ? l10n.profileChangePhoto
-                                      : l10n.profileAddPhoto,
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(48, 38),
-                                  side: BorderSide(color: appColors.cardBorder),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: AppRadius.pillBorder,
-                                  ),
-                                ),
-                              ),
-                              if (hasDraftPhoto)
-                                TextButton.icon(
-                                  key: const Key('edit_sheet_remove_photo_btn'),
-                                  onPressed: () {
-                                    setSheetState(() {
-                                      draftAvatar = null;
-                                      avatarChanged = true;
-                                    });
-                                  },
-                                  icon: Icon(
-                                    Icons.delete_outline_rounded,
-                                    size: 17,
-                                    color: colorScheme.error,
-                                  ),
-                                  label: Text(
-                                    l10n.profileRemovePhoto,
-                                    style: TextStyle(color: colorScheme.error),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          if (inlinePhotoError != null) ...<Widget>[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              inlinePhotoError!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.error,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextField(
-                      controller: nameCtrl,
-                      decoration: InputDecoration(
-                        labelText: l10n.profileNameLabel,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextField(
-                      controller: phoneCtrl,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        labelText: l10n.profilePhoneLabel,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        onPressed: isSaving
-                            ? null
-                            : () async {
-                                setSheetState(() => isSaving = true);
-                                final ok = await cubit.updateProfile(
-                                  name: nameCtrl.text,
-                                  phone: phoneCtrl.text,
-                                  avatarBase64: avatarChanged && hasDraftPhoto
-                                      ? draftAvatar
-                                      : null,
-                                  removeAvatar: avatarChanged && !hasDraftPhoto,
-                                );
-                                if (!sheetCtx.mounted) return;
-                                if (ok) {
-                                  Navigator.of(sheetCtx).pop();
-                                  if (context.mounted) {
-                                    AppFeedback.showSuccess(
-                                      context,
-                                      l10n.profileUpdated,
-                                    );
-                                  }
-                                } else {
-                                  setSheetState(() => isSaving = false);
-                                }
-                              },
-                        child: isSaving
-                            ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: appColors.onBanner,
-                                ),
-                              )
-                            : Text(l10n.profileSave),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      builder: (_) => _EditProfileSheetBody(
+        profile: profile,
+        cubit: cubit,
+        onShowPhotoSourceSheet: _showPhotoSourceSheet,
+        onPickAvatarBase64: _pickAvatarBase64,
+        onShowPhotoPreview: _showPhotoPreviewDialog,
+      ),
     );
 
-    nameCtrl.dispose();
-    phoneCtrl.dispose();
+    if (saved == true && context.mounted) {
+      AppFeedback.showSuccess(context, l10n.profileUpdated);
+    }
+  }
+
+  Future<void> _showAccountDetailsSheet(
+    BuildContext context,
+    UserProfile profile,
+  ) async {
+    final l10n = context.l10n;
+    final cubit = context.read<ProfileCubit>();
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: context.colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      builder: (_) => _AccountDetailsSheetBody(profile: profile, cubit: cubit),
+    );
+
+    if (saved == true && context.mounted) {
+      AppFeedback.showSuccess(context, l10n.profileUpdated);
+    }
   }
 
   Future<void> _showEditAddressSheet(
@@ -466,78 +362,21 @@ class ProfileScreen extends StatelessWidget {
   ) async {
     final l10n = context.l10n;
     final cubit = context.read<ProfileCubit>();
-    final labelCtrl = TextEditingController(text: profile.addressLabel);
-    final lineCtrl = TextEditingController(text: profile.addressLine);
 
-    await showModalBottomSheet<void>(
+    final saved = await showModalBottomSheet<bool>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: context.colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      builder: (sheetCtx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
-            top: AppSpacing.lg,
-            bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.xl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(
-                l10n.paymentEditAddressTitle,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: sheetCtx.colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: labelCtrl,
-                decoration: InputDecoration(
-                  labelText: l10n.paymentAddressLabelField,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: lineCtrl,
-                maxLines: 2,
-                decoration: InputDecoration(
-                  labelText: l10n.paymentAddressLineField,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                height: 48,
-                child: FilledButton(
-                  onPressed: () async {
-                    final ok = await cubit.updateProfile(
-                      addressLabel: labelCtrl.text,
-                      addressLine: lineCtrl.text,
-                    );
-                    if (ok && sheetCtx.mounted) {
-                      Navigator.of(sheetCtx).pop();
-                      if (context.mounted) {
-                        AppFeedback.showSuccess(context, l10n.profileUpdated);
-                      }
-                    }
-                  },
-                  child: Text(l10n.paymentSaveAddress),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => _EditAddressSheetBody(profile: profile, cubit: cubit),
     );
 
-    labelCtrl.dispose();
-    lineCtrl.dispose();
+    if (saved == true && context.mounted) {
+      AppFeedback.showSuccess(context, l10n.profileUpdated);
+    }
   }
 
   Future<void> _showMyOrdersSheet(BuildContext context) async {
@@ -760,9 +599,8 @@ class ProfileScreen extends StatelessWidget {
             }
 
             final isLoading =
-                (state.status == ProfileStatus.initial ||
-                    state.status == ProfileStatus.loading) &&
-                profile == null;
+                state.status == ProfileStatus.initial ||
+                state.status == ProfileStatus.loading;
 
             final activeProfile =
                 profile ??
@@ -914,6 +752,17 @@ class ProfileScreen extends StatelessWidget {
                             _ProfileSectionCard(
                               title: l10n.profileAccountSection,
                               children: <Widget>[
+                                _ProfileMenuTile(
+                                  key: const Key(
+                                    'profile_account_details_tile',
+                                  ),
+                                  icon: Icons.badge_outlined,
+                                  title: l10n.profileAccountDetails,
+                                  onTap: () => _showAccountDetailsSheet(
+                                    context,
+                                    activeProfile,
+                                  ),
+                                ),
                                 _ProfileMenuTile(
                                   icon: Icons.receipt_long_outlined,
                                   title: l10n.profileMyOrders,
@@ -1512,7 +1361,820 @@ class _ProfileAvatar extends StatelessWidget {
   }
 }
 
-enum _PhotoAction { gallery, camera, remove }
+enum _PhotoAction { view, gallery, camera, remove }
+
+class _EditProfileSheetBody extends StatefulWidget {
+  const _EditProfileSheetBody({
+    required this.profile,
+    required this.cubit,
+    required this.onShowPhotoSourceSheet,
+    required this.onPickAvatarBase64,
+    required this.onShowPhotoPreview,
+  });
+
+  final UserProfile profile;
+  final ProfileCubit cubit;
+  final Future<_PhotoAction?> Function(
+    BuildContext context, {
+    required bool hasPhoto,
+  })
+  onShowPhotoSourceSheet;
+  final Future<({String? base64, String? error})> Function(
+    BuildContext context,
+    ImageSource source,
+  )
+  onPickAvatarBase64;
+  final Future<void> Function(
+    BuildContext context, {
+    required String avatarBase64,
+    required String initials,
+  })
+  onShowPhotoPreview;
+
+  @override
+  State<_EditProfileSheetBody> createState() => _EditProfileSheetBodyState();
+}
+
+class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _phoneCtrl;
+  late final TextEditingController _emailCtrl;
+  String? _draftAvatar;
+  bool _avatarChanged = false;
+  bool _isSaving = false;
+  String? _inlinePhotoError;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.profile.name);
+    _phoneCtrl = TextEditingController(text: widget.profile.phone);
+    _emailCtrl = TextEditingController(text: widget.profile.email);
+    _draftAvatar = widget.profile.avatarBase64;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
+  bool get _hasDraftPhoto => _draftAvatar != null && _draftAvatar!.isNotEmpty;
+
+  Future<void> _choosePhoto() async {
+    final action = await widget.onShowPhotoSourceSheet(
+      context,
+      hasPhoto: _hasDraftPhoto,
+    );
+    if (action == null || !mounted) return;
+
+    if (action == _PhotoAction.view && _hasDraftPhoto) {
+      await widget.onShowPhotoPreview(
+        context,
+        avatarBase64: _draftAvatar!,
+        initials: widget.profile.initials,
+      );
+      return;
+    }
+
+    if (action == _PhotoAction.remove) {
+      setState(() {
+        _draftAvatar = null;
+        _avatarChanged = true;
+        _inlinePhotoError = null;
+      });
+      return;
+    }
+
+    final source = action == _PhotoAction.camera
+        ? ImageSource.camera
+        : ImageSource.gallery;
+    final result = await widget.onPickAvatarBase64(context, source);
+    if (!mounted) return;
+    if (result.error != null) {
+      setState(() => _inlinePhotoError = result.error);
+      return;
+    }
+    if (result.base64 != null) {
+      setState(() {
+        _draftAvatar = result.base64;
+        _avatarChanged = true;
+        _inlinePhotoError = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          left: AppSpacing.lg,
+          right: AppSpacing.lg,
+          top: AppSpacing.md,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: appColors.cardBorder,
+                  borderRadius: AppRadius.pillBorder,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.profileEditTitle,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: Column(
+                children: <Widget>[
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: <Widget>[
+                      _ProfileAvatar(
+                        initials: widget.profile.initials,
+                        avatarBase64: _draftAvatar,
+                        size: 84,
+                        borderColor: colorScheme.primary.withValues(
+                          alpha: 0.35,
+                        ),
+                        onTap: _choosePhoto,
+                      ),
+                      PositionedDirectional(
+                        bottom: 0,
+                        end: 0,
+                        child: Material(
+                          color: colorScheme.primary,
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: colorScheme.surface,
+                              width: 2,
+                            ),
+                          ),
+                          child: InkWell(
+                            key: const Key('edit_sheet_photo_badge'),
+                            customBorder: const CircleBorder(),
+                            onTap: _choosePhoto,
+                            child: SizedBox(
+                              width: 28,
+                              height: 28,
+                              child: Icon(
+                                Icons.camera_alt_outlined,
+                                size: 14,
+                                color: appColors.onBanner,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: <Widget>[
+                      if (_hasDraftPhoto)
+                        OutlinedButton.icon(
+                          key: const Key('edit_sheet_view_photo_btn'),
+                          onPressed: () => unawaited(
+                            widget.onShowPhotoPreview(
+                              context,
+                              avatarBase64: _draftAvatar!,
+                              initials: widget.profile.initials,
+                            ),
+                          ),
+                          icon: const Icon(Icons.visibility_outlined, size: 17),
+                          label: Text(l10n.profileViewPhoto),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(48, 38),
+                            side: BorderSide(color: appColors.cardBorder),
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: AppRadius.pillBorder,
+                            ),
+                          ),
+                        ),
+                      OutlinedButton.icon(
+                        key: const Key('edit_sheet_change_photo_btn'),
+                        onPressed: _choosePhoto,
+                        icon: const Icon(Icons.photo_camera_outlined, size: 17),
+                        label: Text(
+                          _hasDraftPhoto
+                              ? l10n.profileChangePhoto
+                              : l10n.profileAddPhoto,
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 38),
+                          side: BorderSide(color: appColors.cardBorder),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: AppRadius.pillBorder,
+                          ),
+                        ),
+                      ),
+                      if (_hasDraftPhoto)
+                        TextButton.icon(
+                          key: const Key('edit_sheet_remove_photo_btn'),
+                          onPressed: () {
+                            setState(() {
+                              _draftAvatar = null;
+                              _avatarChanged = true;
+                            });
+                          },
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            size: 17,
+                            color: colorScheme.error,
+                          ),
+                          label: Text(
+                            l10n.profileRemovePhoto,
+                            style: TextStyle(color: colorScheme.error),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (_inlinePhotoError != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      _inlinePhotoError!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _nameCtrl,
+              decoration: InputDecoration(labelText: l10n.profileNameLabel),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: l10n.profilePhoneLabel),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              key: const Key('edit_sheet_email_field'),
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(labelText: l10n.profileEmailLabel),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              height: 48,
+              child: FilledButton(
+                onPressed: _isSaving
+                    ? null
+                    : () async {
+                        setState(() => _isSaving = true);
+                        final trimmedEmail = _emailCtrl.text.trim();
+                        final ok = await widget.cubit.updateProfile(
+                          name: _nameCtrl.text,
+                          phone: _phoneCtrl.text,
+                          email:
+                              trimmedEmail.isNotEmpty &&
+                                  trimmedEmail != widget.profile.email
+                              ? trimmedEmail
+                              : null,
+                          avatarBase64: _avatarChanged && _hasDraftPhoto
+                              ? _draftAvatar
+                              : null,
+                          removeAvatar: _avatarChanged && !_hasDraftPhoto,
+                        );
+                        if (!context.mounted) return;
+                        if (ok) {
+                          Navigator.of(context).pop(true);
+                        } else {
+                          setState(() => _isSaving = false);
+                        }
+                      },
+                child: _isSaving
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: appColors.onBanner,
+                        ),
+                      )
+                    : Text(l10n.profileSave),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountDetailsSheetBody extends StatefulWidget {
+  const _AccountDetailsSheetBody({required this.profile, required this.cubit});
+
+  final UserProfile profile;
+  final ProfileCubit cubit;
+
+  @override
+  State<_AccountDetailsSheetBody> createState() =>
+      _AccountDetailsSheetBodyState();
+}
+
+class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _phoneCtrl;
+  late final TextEditingController _emailCtrl;
+  String? _selectedNationality;
+  ProfileGender? _selectedGender;
+  String? _selectedBirthDate;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.profile.name);
+    _phoneCtrl = TextEditingController(text: widget.profile.phone);
+    _emailCtrl = TextEditingController(text: widget.profile.email);
+    _selectedNationality = widget.profile.nationality;
+    _selectedGender = widget.profile.gender;
+    _selectedBirthDate = widget.profile.birthDate;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
+  DateTime? _parseIsoDate(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  String _formatIsoDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  IconData _genderIcon(ProfileGender? gender) {
+    return switch (gender) {
+      ProfileGender.male => Icons.male_rounded,
+      ProfileGender.female => Icons.female_rounded,
+      ProfileGender.preferNotToSay => Icons.remove_circle_outline_rounded,
+      null => Icons.wc_rounded,
+    };
+  }
+
+  String _nationalityDisplayText(String langCode, String fallbackHint) {
+    final raw = _selectedNationality?.trim();
+    if (raw == null || raw.isEmpty) return fallbackHint;
+    final matched = findCountryByValue(raw);
+    return matched != null ? matched.displayLabel(langCode) : raw;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
+    final langCode = Localizations.localeOf(context).languageCode;
+    final hasNationality =
+        _selectedNationality != null && _selectedNationality!.trim().isNotEmpty;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          left: AppSpacing.lg,
+          right: AppSpacing.lg,
+          top: AppSpacing.md,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: appColors.cardBorder,
+                  borderRadius: AppRadius.pillBorder,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.profileAccountDetails,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              key: const Key('account_details_name_field'),
+              controller: _nameCtrl,
+              decoration: InputDecoration(
+                labelText: l10n.profileNameLabel,
+                prefixIcon: const Icon(Icons.person_outline_rounded),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            InkWell(
+              key: const Key('account_details_nationality_field'),
+              borderRadius: AppRadius.mdBorder,
+              onTap: () async {
+                final current = findCountryByValue(_selectedNationality);
+                final picked = await showCountryPickerSheet(
+                  context,
+                  selectedCode: current?.code,
+                );
+                if (picked != null && mounted) {
+                  setState(() => _selectedNationality = picked.nameEn);
+                }
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.profileNationalityLabel,
+                  prefixIcon: const Icon(Icons.public_outlined),
+                  suffixIcon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 22,
+                  ),
+                ),
+                child: Text(
+                  _nationalityDisplayText(
+                    langCode,
+                    l10n.profileNationalityHint,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: hasNationality
+                        ? colorScheme.onSurface
+                        : appColors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              key: const Key('account_details_phone_field'),
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                labelText: l10n.profilePhoneLabel,
+                prefixIcon: const Icon(Icons.phone_outlined),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              key: const Key('account_details_email_field'),
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(
+                labelText: l10n.profileEmailLabel,
+                prefixIcon: const Icon(Icons.email_outlined),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            InkWell(
+              key: const Key('account_details_birth_date_field'),
+              borderRadius: AppRadius.mdBorder,
+              onTap: () async {
+                final now = DateTime.now();
+                final initial =
+                    _parseIsoDate(_selectedBirthDate) ?? DateTime(2000);
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: initial.isAfter(now) ? now : initial,
+                  firstDate: DateTime(1920),
+                  lastDate: now,
+                );
+                if (picked != null && mounted) {
+                  setState(() => _selectedBirthDate = _formatIsoDate(picked));
+                }
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.profileBirthDateLabel,
+                  prefixIcon: const Icon(Icons.cake_outlined),
+                  suffixIcon: const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 18,
+                  ),
+                ),
+                child: Text(
+                  _selectedBirthDate ?? l10n.profileBirthDateHint,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: _selectedBirthDate != null
+                        ? colorScheme.onSurface
+                        : appColors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            DropdownButtonFormField<ProfileGender>(
+              key: const Key('account_details_gender_field'),
+              initialValue: _selectedGender,
+              isExpanded: true,
+              dropdownColor: colorScheme.surface,
+              borderRadius: AppRadius.mdBorder,
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 22,
+                color: appColors.textMuted,
+              ),
+              style: TextStyle(
+                fontSize: 14,
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+              decoration: InputDecoration(
+                labelText: l10n.profileGenderLabel,
+                prefixIcon: Icon(_genderIcon(_selectedGender)),
+              ),
+              onChanged: (value) => setState(() => _selectedGender = value),
+              selectedItemBuilder: (context) => <Widget>[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l10n.profileGenderMale,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l10n.profileGenderFemale,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l10n.profileGenderPreferNotToSay,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+              items: <DropdownMenuItem<ProfileGender>>[
+                DropdownMenuItem<ProfileGender>(
+                  key: const Key('account_details_gender_male'),
+                  value: ProfileGender.male,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.male_rounded,
+                        size: 20,
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.profileGenderMale,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                DropdownMenuItem<ProfileGender>(
+                  key: const Key('account_details_gender_female'),
+                  value: ProfileGender.female,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.female_rounded,
+                        size: 20,
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.profileGenderFemale,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                DropdownMenuItem<ProfileGender>(
+                  key: const Key('account_details_gender_prefer_not_to_say'),
+                  value: ProfileGender.preferNotToSay,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.remove_circle_outline_rounded,
+                        size: 20,
+                        color: appColors.textMuted,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.profileGenderPreferNotToSay,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              height: 48,
+              child: FilledButton(
+                key: const Key('account_details_save_btn'),
+                onPressed: _isSaving
+                    ? null
+                    : () async {
+                        setState(() => _isSaving = true);
+                        final trimmedEmail = _emailCtrl.text.trim();
+                        final ok = await widget.cubit.updateProfile(
+                          name: _nameCtrl.text,
+                          phone: _phoneCtrl.text,
+                          email:
+                              trimmedEmail.isNotEmpty &&
+                                  trimmedEmail != widget.profile.email
+                              ? trimmedEmail
+                              : null,
+                          nationality: _selectedNationality,
+                          gender: _selectedGender,
+                          birthDate: _selectedBirthDate,
+                        );
+                        if (!context.mounted) return;
+                        if (ok) {
+                          Navigator.of(context).pop(true);
+                        } else {
+                          setState(() => _isSaving = false);
+                        }
+                      },
+                child: _isSaving
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: appColors.onBanner,
+                        ),
+                      )
+                    : Text(l10n.profileSave),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EditAddressSheetBody extends StatefulWidget {
+  const _EditAddressSheetBody({required this.profile, required this.cubit});
+
+  final UserProfile profile;
+  final ProfileCubit cubit;
+
+  @override
+  State<_EditAddressSheetBody> createState() => _EditAddressSheetBodyState();
+}
+
+class _EditAddressSheetBodyState extends State<_EditAddressSheetBody> {
+  late final TextEditingController _labelCtrl;
+  late final TextEditingController _lineCtrl;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _labelCtrl = TextEditingController(text: widget.profile.addressLabel);
+    _lineCtrl = TextEditingController(text: widget.profile.addressLine);
+  }
+
+  @override
+  void dispose() {
+    _labelCtrl.dispose();
+    _lineCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final appColors = context.appColors;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          left: AppSpacing.lg,
+          right: AppSpacing.lg,
+          top: AppSpacing.lg,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              l10n.paymentEditAddressTitle,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: context.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _labelCtrl,
+              decoration: InputDecoration(
+                labelText: l10n.paymentAddressLabelField,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _lineCtrl,
+              maxLines: 2,
+              decoration: InputDecoration(
+                labelText: l10n.paymentAddressLineField,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              height: 48,
+              child: FilledButton(
+                onPressed: _isSaving
+                    ? null
+                    : () async {
+                        setState(() => _isSaving = true);
+                        final ok = await widget.cubit.updateProfile(
+                          addressLabel: _labelCtrl.text,
+                          addressLine: _lineCtrl.text,
+                        );
+                        if (!context.mounted) return;
+                        if (ok) {
+                          Navigator.of(context).pop(true);
+                        } else {
+                          setState(() => _isSaving = false);
+                        }
+                      },
+                child: _isSaving
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: appColors.onBanner,
+                        ),
+                      )
+                    : Text(l10n.paymentSaveAddress),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _InitialsText extends StatelessWidget {
   const _InitialsText({

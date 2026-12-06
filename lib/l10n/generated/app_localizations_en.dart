@@ -196,7 +196,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authContinueWithFacebook => 'Continue with Facebook';
 
   @override
-  String get homeSearchHint => 'Search milk, cheese, butter...';
+  String get homeSearchHint => 'Search Remas Land products...';
 
   @override
   String get homeNaturalBadge => '100% Natural';
@@ -608,7 +608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentCardUseAnother => 'Use another card';
 
   @override
-  String get paymentWalletTitle => 'Smart Wallets';
+  String get paymentWalletTitle => 'E-Wallets';
 
   @override
   String get paymentWalletBadge => 'Fast';
@@ -841,6 +841,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAccountSection => 'Account';
 
   @override
+  String get profileAccountDetails => 'Account Details';
+
+  @override
+  String get profileAddressLabel => 'Address';
+
+  @override
+  String get profileGenderLabel => 'Gender';
+
+  @override
+  String get profileGenderMale => 'Male';
+
+  @override
+  String get profileGenderFemale => 'Female';
+
+  @override
+  String get profileGenderPreferNotToSay => 'Prefer not to say';
+
+  @override
+  String get profileNationalityLabel => 'Nationality';
+
+  @override
+  String get profileNationalityHint => 'Select Country / Nationality';
+
+  @override
+  String get profileBirthDateLabel => 'Date of Birth';
+
+  @override
+  String get profileBirthDateHint => 'Select date of birth';
+
+  @override
   String get profileMyOrders => 'My Orders';
 
   @override
@@ -880,6 +910,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhoneLabel => 'Phone Number';
 
   @override
+  String get profileEmailLabel => 'Email Address';
+
+  @override
   String get profileSave => 'Save Changes';
 
   @override
@@ -909,7 +942,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSavedCardsTitle => 'Saved Payment Methods';
 
   @override
-  String get profileSupportPhone => 'Hotline: 19842 • Daily 8 AM – 12 AM';
+  String get profileSupportPhone => 'Hotline: 15446 • Available 24/7';
 
   @override
   String wishlistAddedFeedback(String productName) {
@@ -939,22 +972,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCreateAccountSubtitle =>
-      'Join Remas Land for fresh daily dairy';
+      'Join Remas Land for the finest dairy products';
 
   @override
   String get authFullNameHint => 'Full Name';
 
   @override
+  String get authFirstNameHint => 'First Name';
+
+  @override
+  String get authLastNameHint => 'Last Name';
+
+  @override
   String get authEmailHint => 'Email Address';
 
   @override
+  String get authPhoneHint => 'Phone Number';
+
+  @override
   String get authPhoneOptionalHint => 'Phone Number (Optional)';
+
+  @override
+  String get authBirthDateHint => 'Date of Birth';
+
+  @override
+  String get authNationalityHint => 'Nationality';
+
+  @override
+  String get authSelectCountryTitle => 'Select Country / Nationality';
+
+  @override
+  String get authSearchCountryHint => 'Search country...';
+
+  @override
+  String get authNoCountryFound => 'No matching countries found';
+
+  @override
+  String get authGenderLabel => 'Gender';
+
+  @override
+  String get authGenderMale => 'Male';
+
+  @override
+  String get authGenderFemale => 'Female';
+
+  @override
+  String get authGenderPreferNotToSay => 'Prefer not to say';
+
+  @override
+  String get authMustSelectGender => 'Please select your gender first';
 
   @override
   String get authConfirmPasswordHint => 'Confirm Password';
 
   @override
   String get authCreateAccountCta => 'Create Account';
+
+  @override
+  String get authAccountCreatedSuccess =>
+      'Account created successfully! You can sign in now.';
 
   @override
   String get authAlreadyHaveAccount => 'Already have an account?';
@@ -1013,6 +1089,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAddPhoto => 'Add Photo';
+
+  @override
+  String get profileViewPhoto => 'View Photo';
 
   @override
   String get profileChangePhoto => 'Change Photo';

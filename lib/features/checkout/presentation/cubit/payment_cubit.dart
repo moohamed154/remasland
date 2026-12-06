@@ -18,13 +18,14 @@ class PaymentCubit extends Cubit<PaymentState> {
   final CatalogSyncCubit? _catalogSyncCubit;
   CancelToken? _cancelToken;
 
-  Future<void> loadCheckout() async {
+  Future<void> loadCheckout({bool forceRefresh = false}) async {
     _cancelToken?.cancel('Reloading checkout');
     _cancelToken = CancelToken();
     emit(state.copyWith(status: PaymentStatus.loading, clearFailure: true));
 
     final result = await _repository.loadCheckoutSummary(
       cancelToken: _cancelToken,
+      forceRefresh: forceRefresh,
     );
     if (isClosed) return;
 

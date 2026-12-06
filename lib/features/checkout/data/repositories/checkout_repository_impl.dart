@@ -13,10 +13,14 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   CancelToken? _asToken(Object? token) => token is CancelToken ? token : null;
 
   @override
-  Future<Result<CheckoutSummary>> loadCheckoutSummary({Object? cancelToken}) {
+  Future<Result<CheckoutSummary>> loadCheckoutSummary({
+    Object? cancelToken,
+    bool forceRefresh = false,
+  }) {
     return safeApiCall(
       () => _remoteDataSource.loadCheckoutSummary(
         cancelToken: _asToken(cancelToken),
+        forceRefresh: forceRefresh,
       ),
     );
   }

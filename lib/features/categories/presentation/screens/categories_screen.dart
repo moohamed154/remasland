@@ -263,344 +263,357 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               ? 3
               : 2;
 
-          return CustomScrollView(
-            slivers: <Widget>[
-              // Top Brand Header + Search & Filter Controls
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg + 4,
-                  AppSpacing.sm,
-                  AppSpacing.lg + 4,
-                  AppSpacing.md,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      AppBrandHeader(
-                        showCountNumber: false,
-                        onNotificationTap: () {
-                          // TODO: Navigate to Notifications screen
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: TextField(
-                              controller: _searchController,
-                              onChanged: _onSearchChanged,
-                              onSubmitted: _onSearchSubmitted,
-                              textInputAction: TextInputAction.search,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: colorScheme.onSurface,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: l10n.categoriesSearchHint,
-                                filled: true,
-                                fillColor: context.isDarkMode
-                                    ? appColors.inputFill
-                                    : colorScheme.surface,
-                                prefixIcon: Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: AppSpacing.md + 2,
-                                    end: AppSpacing.sm,
-                                  ),
-                                  child: SvgPicture.asset(
-                                    AppAssets.icSearch,
-                                    width: 20,
-                                    height: 20,
-                                    colorFilter: ColorFilter.mode(
-                                      appColors.textMuted,
-                                      BlendMode.srcIn,
+          return RefreshIndicator(
+            onRefresh: () => context.read<CategoriesCubit>().loadCategories(
+              forceRefresh: true,
+            ),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: <Widget>[
+                // Top Brand Header + Search & Filter Controls
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg + 4,
+                    AppSpacing.sm,
+                    AppSpacing.lg + 4,
+                    AppSpacing.md,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        AppBrandHeader(
+                          showCountNumber: false,
+                          onNotificationTap: () {
+                            // TODO: Navigate to Notifications screen
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: TextField(
+                                controller: _searchController,
+                                onChanged: _onSearchChanged,
+                                onSubmitted: _onSearchSubmitted,
+                                textInputAction: TextInputAction.search,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: colorScheme.onSurface,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: l10n.categoriesSearchHint,
+                                  filled: true,
+                                  fillColor: context.isDarkMode
+                                      ? appColors.inputFill
+                                      : colorScheme.surface,
+                                  prefixIcon: Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: AppSpacing.md + 2,
+                                      end: AppSpacing.sm,
+                                    ),
+                                    child: SvgPicture.asset(
+                                      AppAssets.icSearch,
+                                      width: 20,
+                                      height: 20,
+                                      colorFilter: ColorFilter.mode(
+                                        appColors.textMuted,
+                                        BlendMode.srcIn,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                suffixIcon:
-                                    ValueListenableBuilder<TextEditingValue>(
-                                      valueListenable: _searchController,
-                                      builder: (context, value, _) {
-                                        if (value.text.isEmpty) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return IconButton(
-                                          onPressed: _onSearchCleared,
-                                          icon: Icon(
-                                            Icons.close_rounded,
-                                            size: 18,
-                                            color: appColors.textMuted,
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.lg,
-                                  vertical: AppSpacing.md,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: AppRadius.mdBorder,
-                                  borderSide: BorderSide(
-                                    color: appColors.cardBorder,
+                                  suffixIcon:
+                                      ValueListenableBuilder<TextEditingValue>(
+                                        valueListenable: _searchController,
+                                        builder: (context, value, _) {
+                                          if (value.text.isEmpty) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          return IconButton(
+                                            onPressed: _onSearchCleared,
+                                            icon: Icon(
+                                              Icons.close_rounded,
+                                              size: 18,
+                                              color: appColors.textMuted,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.lg,
+                                    vertical: AppSpacing.md,
                                   ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: AppRadius.mdBorder,
-                                  borderSide: BorderSide(
-                                    color: appColors.cardBorder,
+                                  border: OutlineInputBorder(
+                                    borderRadius: AppRadius.mdBorder,
+                                    borderSide: BorderSide(
+                                      color: appColors.cardBorder,
+                                    ),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: AppRadius.mdBorder,
+                                    borderSide: BorderSide(
+                                      color: appColors.cardBorder,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          BlocSelector<CategoriesCubit, CategoriesState, bool>(
-                            selector: (s) => s.hasActiveFilter,
-                            builder: (context, hasActiveFilter) {
-                              return Semantics(
-                                button: true,
-                                label: l10n.commonFilter,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: <Widget>[
-                                    Material(
-                                      color: hasActiveFilter
-                                          ? colorScheme.primary
-                                          : (context.isDarkMode
-                                                ? appColors.tileSurfaceAlt
-                                                : colorScheme.primary),
-                                      borderRadius: AppRadius.mdBorder,
-                                      child: InkWell(
-                                        key: const Key(
-                                          'categories_filter_button',
-                                        ),
-                                        onTap: () => unawaited(
-                                          _showFilterSheet(context),
-                                        ),
+                            const SizedBox(width: AppSpacing.sm),
+                            BlocSelector<
+                              CategoriesCubit,
+                              CategoriesState,
+                              bool
+                            >(
+                              selector: (s) => s.hasActiveFilter,
+                              builder: (context, hasActiveFilter) {
+                                return Semantics(
+                                  button: true,
+                                  label: l10n.commonFilter,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: <Widget>[
+                                      Material(
+                                        color: hasActiveFilter
+                                            ? colorScheme.primary
+                                            : (context.isDarkMode
+                                                  ? appColors.tileSurfaceAlt
+                                                  : colorScheme.primary),
                                         borderRadius: AppRadius.mdBorder,
-                                        child: SizedBox(
-                                          width: 48,
-                                          height: 48,
-                                          child: Center(
-                                            child: SvgPicture.asset(
-                                              AppAssets.icFilter,
-                                              width: 20,
-                                              height: 20,
-                                              colorFilter: ColorFilter.mode(
-                                                appColors.onBanner,
-                                                BlendMode.srcIn,
+                                        child: InkWell(
+                                          key: const Key(
+                                            'categories_filter_button',
+                                          ),
+                                          onTap: () => unawaited(
+                                            _showFilterSheet(context),
+                                          ),
+                                          borderRadius: AppRadius.mdBorder,
+                                          child: SizedBox(
+                                            width: 48,
+                                            height: 48,
+                                            child: Center(
+                                              child: SvgPicture.asset(
+                                                AppAssets.icFilter,
+                                                width: 20,
+                                                height: 20,
+                                                colorFilter: ColorFilter.mode(
+                                                  appColors.onBanner,
+                                                  BlendMode.srcIn,
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    if (hasActiveFilter)
-                                      PositionedDirectional(
-                                        top: -3,
-                                        end: -3,
-                                        child: Container(
-                                          width: 11,
-                                          height: 11,
-                                          decoration: BoxDecoration(
-                                            color: appColors.badgeDiscount,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: colorScheme.surface,
-                                              width: 1.5,
+                                      if (hasActiveFilter)
+                                        PositionedDirectional(
+                                          top: -3,
+                                          end: -3,
+                                          child: Container(
+                                            width: 11,
+                                            height: 11,
+                                            decoration: BoxDecoration(
+                                              color: appColors.badgeDiscount,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: colorScheme.surface,
+                                                width: 1.5,
+                                              ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Featured Seasonal Hero Card
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg + 4,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: _SeasonalHeroCard(
-                    onTap: () {
-                      unawaited(
-                        context.push(AppRoutes.categoryProductsPath('offers')),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-              // Section Title ("All Categories" + "6 Main Categories")
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg + 4,
-                  AppSpacing.lg + 4,
-                  AppSpacing.lg + 4,
-                  AppSpacing.md,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: BlocSelector<CategoriesCubit, CategoriesState, int>(
-                    selector: (state) => state.categories.length,
-                    builder: (context, totalCount) {
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Flexible(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Container(
-                                  width: 6,
-                                  height: 20,
-                                  decoration: BoxDecoration(
-                                    color: appColors.linkAccent,
-                                    borderRadius: AppRadius.pillBorder,
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Flexible(
-                                  child: Text(
-                                    l10n.categoriesAllTitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: colorScheme.onSurface,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Featured Seasonal Hero Card
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg + 4,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _SeasonalHeroCard(
+                      onTap: () {
+                        unawaited(
+                          context.push(
+                            AppRoutes.categoryProductsPath('offers'),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+
+                // Section Title ("All Categories" + "6 Main Categories")
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg + 4,
+                    AppSpacing.lg + 4,
+                    AppSpacing.lg + 4,
+                    AppSpacing.md,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: BlocSelector<CategoriesCubit, CategoriesState, int>(
+                      selector: (state) => state.categories.length,
+                      builder: (context, totalCount) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Flexible(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Container(
+                                    width: 6,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      color: appColors.linkAccent,
+                                      borderRadius: AppRadius.pillBorder,
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Flexible(
-                            child: Text(
-                              l10n.categoriesMainCount(totalCount),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.end,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: appColors.linkAccent,
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Flexible(
+                                    child: Text(
+                                      l10n.categoriesAllTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                        color: colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
+                            const SizedBox(width: AppSpacing.sm),
+                            Flexible(
+                              child: Text(
+                                l10n.categoriesMainCount(totalCount),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: appColors.linkAccent,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
 
-              // Adaptive Categories SliverGrid (120 FPS)
-              BlocBuilder<CategoriesCubit, CategoriesState>(
-                buildWhen: (prev, curr) =>
-                    prev.categories != curr.categories ||
-                    prev.searchQuery != curr.searchQuery ||
-                    prev.isSearching != curr.isSearching ||
-                    prev.filterType != curr.filterType ||
-                    prev.sortBy != curr.sortBy ||
-                    prev.status != curr.status,
-                builder: (context, state) {
-                  final isLoading =
-                      state.status == CategoriesStatus.initial ||
-                      state.status == CategoriesStatus.loading;
-                  final isBusy = isLoading || state.isSearching;
+                // Adaptive Categories SliverGrid (120 FPS)
+                BlocBuilder<CategoriesCubit, CategoriesState>(
+                  buildWhen: (prev, curr) =>
+                      prev.categories != curr.categories ||
+                      prev.searchQuery != curr.searchQuery ||
+                      prev.isSearching != curr.isSearching ||
+                      prev.filterType != curr.filterType ||
+                      prev.sortBy != curr.sortBy ||
+                      prev.status != curr.status,
+                  builder: (context, state) {
+                    final isLoading =
+                        state.status == CategoriesStatus.initial ||
+                        state.status == CategoriesStatus.loading;
+                    final isBusy = isLoading || state.isSearching;
 
-                  if (state.status == CategoriesStatus.failure &&
-                      state.categories.isEmpty &&
-                      !state.isSearching) {
-                    return SliverToBoxAdapter(
-                      child: AppErrorView(
-                        failure: state.failure,
-                        compact: true,
-                        onRetry: () => unawaited(
-                          context.read<CategoriesCubit>().loadCategories(),
-                        ),
-                      ),
-                    );
-                  }
-
-                  final items = isBusy
-                      ? DairyCategory.placeholders
-                      : state.categories;
-
-                  if (items.isEmpty) {
-                    return SliverPadding(
-                      padding: const EdgeInsets.all(AppSpacing.xxl),
-                      sliver: SliverToBoxAdapter(
-                        child: Center(
-                          child: Text(
-                            l10n.categoriesEmptySearch,
-                            style: TextStyle(color: appColors.textSecondary),
+                    if (state.status == CategoriesStatus.failure &&
+                        state.categories.isEmpty &&
+                        !state.isSearching) {
+                      return SliverToBoxAdapter(
+                        child: AppErrorView(
+                          failure: state.failure,
+                          compact: true,
+                          onRetry: () => unawaited(
+                            context.read<CategoriesCubit>().loadCategories(),
                           ),
                         ),
+                      );
+                    }
+
+                    final items = isBusy
+                        ? DairyCategory.placeholders
+                        : state.categories;
+
+                    if (items.isEmpty) {
+                      return SliverPadding(
+                        padding: const EdgeInsets.all(AppSpacing.xxl),
+                        sliver: SliverToBoxAdapter(
+                          child: Center(
+                            child: Text(
+                              l10n.categoriesEmptySearch,
+                              style: TextStyle(color: appColors.textSecondary),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg + 4,
+                        0,
+                        AppSpacing.lg + 4,
+                        AppSpacing.xxl + AppSpacing.xl,
+                      ),
+                      sliver: SliverAppSkeletonizer(
+                        enabled: isBusy,
+                        sliver: SliverGrid.builder(
+                          itemCount: items.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: gridColumns,
+                                crossAxisSpacing: AppSpacing.sm + 2,
+                                mainAxisSpacing: AppSpacing.sm + 2,
+                                childAspectRatio: 0.67,
+                              ),
+                          itemBuilder: (context, index) {
+                            final category = items[index];
+                            final catHeroTag = isBusy
+                                ? null
+                                : AppHeroTags.categoryIcon(category.key.name);
+                            return CategoryCard(
+                              category: category,
+                              heroTag: catHeroTag,
+                              onTap: isBusy
+                                  ? () {}
+                                  : () {
+                                      unawaited(
+                                        context.push(
+                                          AppRoutes.categoryProductsPath(
+                                            category.key.name,
+                                          ),
+                                          extra: catHeroTag == null
+                                              ? null
+                                              : CategoryHeroArgs(
+                                                  heroTag: catHeroTag,
+                                                  iconAsset: category.iconAsset,
+                                                ),
+                                        ),
+                                      );
+                                    },
+                            );
+                          },
+                        ),
                       ),
                     );
-                  }
-
-                  return SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg + 4,
-                      0,
-                      AppSpacing.lg + 4,
-                      AppSpacing.xxl + AppSpacing.xl,
-                    ),
-                    sliver: SliverAppSkeletonizer(
-                      enabled: isBusy,
-                      sliver: SliverGrid.builder(
-                        itemCount: items.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: gridColumns,
-                          crossAxisSpacing: AppSpacing.sm + 2,
-                          mainAxisSpacing: AppSpacing.sm + 2,
-                          childAspectRatio: 0.67,
-                        ),
-                        itemBuilder: (context, index) {
-                          final category = items[index];
-                          final catHeroTag = isBusy
-                              ? null
-                              : AppHeroTags.categoryIcon(category.key.name);
-                          return CategoryCard(
-                            category: category,
-                            heroTag: catHeroTag,
-                            onTap: isBusy
-                                ? () {}
-                                : () {
-                                    unawaited(
-                                      context.push(
-                                        AppRoutes.categoryProductsPath(
-                                          category.key.name,
-                                        ),
-                                        extra: catHeroTag == null
-                                            ? null
-                                            : CategoryHeroArgs(
-                                                heroTag: catHeroTag,
-                                                iconAsset: category.iconAsset,
-                                              ),
-                                      ),
-                                    );
-                                  },
-                          );
-                        },
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                  },
+                ),
+              ],
+            ),
           );
         },
       ),

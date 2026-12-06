@@ -15,6 +15,9 @@ abstract interface class AuthRepository {
     required String email,
     required String password,
     String? phone,
+    String? birthDate,
+    String? nationality,
+    String? gender,
     Object? cancelToken,
   });
 

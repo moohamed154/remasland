@@ -116,5 +116,46 @@ void main() {
       ).called(1);
       expect(cubit.state.hasActiveFilter, isFalse);
     });
+
+    blocTest<CategoriesCubit, CategoriesState>(
+      'loadCategories(forceRefresh: true) emits [loading, success] and forwards forceRefresh',
+      build: () {
+        when(
+          () => repository.fetchCategories(
+            query: any(named: 'query'),
+            type: any(named: 'type'),
+            sort: any(named: 'sort'),
+            cancelToken: any(named: 'cancelToken'),
+            forceRefresh: true,
+          ),
+        ).thenAnswer(
+          (_) async => const Success<List<DairyCategory>>(sampleCategories),
+        );
+        return CategoriesCubit(repository);
+      },
+      seed: () => const CategoriesState(
+        status: CategoriesStatus.success,
+        categories: sampleCategories,
+      ),
+      act: (cubit) => cubit.loadCategories(forceRefresh: true),
+      expect: () => const <CategoriesState>[
+        CategoriesState(
+          status: CategoriesStatus.loading,
+          categories: sampleCategories,
+        ),
+        CategoriesState(
+          status: CategoriesStatus.success,
+          categories: sampleCategories,
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => repository.fetchCategories(
+            cancelToken: any(named: 'cancelToken'),
+            forceRefresh: true,
+          ),
+        ).called(1);
+      },
+    );
   });
 }

@@ -31,6 +31,14 @@ abstract final class AppValidators {
     return l10n.validationInvalidEmailOrPhone;
   }
 
+  static String? phone(String? value, AppLocalizations l10n) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return l10n.validationRequired;
+    final cleanPhone = trimmed.replaceAll(RegExp(r'[\s-]'), '');
+    if (!_phoneRegex.hasMatch(cleanPhone)) return l10n.validationInvalidPhone;
+    return null;
+  }
+
   static String? password(
     String? value,
     AppLocalizations l10n, {

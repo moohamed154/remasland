@@ -1,16 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/features/auth/domain/repositories/auth_repository.dart';
 import 'package:remas_land/features/auth/presentation/cubit/register_state.dart';
 
-/// Handles Sign Up state, duplicate submission lock, and session onboarding.
+/// Handles Sign Up state and duplicate submission lock.
+///
+/// Successful registration does not auto-login; the UI displays confirmation
+/// and routes the user to the Login screen.
 class RegisterCubit extends Cubit<RegisterState> {
-  RegisterCubit({required this._authRepository, required this._sessionCubit})
-    : super(const RegisterState());
+  RegisterCubit({required this._authRepository}) : super(const RegisterState());
 
   final AuthRepository _authRepository;
-  final SessionCubit _sessionCubit;
   CancelToken? _cancelToken;
 
   void toggleAcceptedTerms() {
@@ -22,6 +22,9 @@ class RegisterCubit extends Cubit<RegisterState> {
     required String email,
     required String password,
     String? phone,
+    String? birthDate,
+    String? nationality,
+    String? gender,
   }) async {
     if (state.isLoading) return;
 
@@ -32,26 +35,22 @@ class RegisterCubit extends Cubit<RegisterState> {
       name: name.trim(),
       email: email.trim(),
       phone: phone?.trim(),
+      birthDate: birthDate?.trim(),
+      nationality: nationality?.trim(),
+      gender: gender?.trim(),
       password: password,
       cancelToken: _cancelToken,
     );
 
     if (isClosed) return;
 
-    await result.when(
-      success: (session) async {
-        await _sessionCubit.onAuthenticated(
-          accessToken: session.accessToken,
-          refreshToken: session.refreshToken,
-          userId: session.userId,
+    result.when(
+      success: (_) {
+        emit(
+          state.copyWith(status: RegisterStatus.success, clearFailure: true),
         );
-        if (!isClosed) {
-          emit(
-            state.copyWith(status: RegisterStatus.success, clearFailure: true),
-          );
-        }
       },
-      failure: (failure) async {
+      failure: (failure) {
         emit(state.copyWith(status: RegisterStatus.failure, failure: failure));
       },
     );

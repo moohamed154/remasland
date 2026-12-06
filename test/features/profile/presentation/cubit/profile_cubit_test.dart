@@ -154,4 +154,81 @@ void main() {
       expect(cubit.state.profile?.hasAvatar, isFalse);
     },
   );
+
+  test('ProfileCubit forwards updated email to repository', () async {
+    const updated = UserProfile(
+      id: 1,
+      name: 'Mohamed Ahmed',
+      email: 'mostafa@remasland.com',
+      phone: '01012345678',
+      points: 350,
+      ordersCount: 2,
+      wishlistCount: 5,
+      addressLabel: 'Home',
+      addressLine: 'New Cairo',
+    );
+
+    when(
+      () => repository.updateProfile(
+        email: 'mostafa@remasland.com',
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((_) async => const Success<UserProfile>(updated));
+
+    final cubit = ProfileCubit(
+      repository: repository,
+      sessionCubit: sessionCubit,
+    );
+    addTearDown(cubit.close);
+
+    final ok = await cubit.updateProfile(email: 'mostafa@remasland.com');
+    expect(ok, isTrue);
+    expect(cubit.state.profile?.email, 'mostafa@remasland.com');
+  });
+
+  test('ProfileCubit forwards gender and birthDate to repository', () async {
+    const updated = UserProfile(
+      id: 1,
+      name: 'Mostafa Tarek',
+      email: 'mostafa@remasland.com',
+      phone: '01012345678',
+      points: 350,
+      ordersCount: 2,
+      wishlistCount: 5,
+      addressLabel: 'Home',
+      addressLine: 'New Cairo',
+      gender: ProfileGender.male,
+      birthDate: '1999-04-12',
+    );
+
+    when(
+      () => repository.updateProfile(
+        name: 'Mostafa Tarek',
+        phone: '01012345678',
+        email: 'mostafa@remasland.com',
+        addressLine: 'New Cairo',
+        gender: ProfileGender.male,
+        birthDate: '1999-04-12',
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((_) async => const Success<UserProfile>(updated));
+
+    final cubit = ProfileCubit(
+      repository: repository,
+      sessionCubit: sessionCubit,
+    );
+    addTearDown(cubit.close);
+
+    final ok = await cubit.updateProfile(
+      name: 'Mostafa Tarek',
+      phone: '01012345678',
+      email: 'mostafa@remasland.com',
+      addressLine: 'New Cairo',
+      gender: ProfileGender.male,
+      birthDate: '1999-04-12',
+    );
+    expect(ok, isTrue);
+    expect(cubit.state.profile?.gender, ProfileGender.male);
+    expect(cubit.state.profile?.birthDate, '1999-04-12');
+  });
 }

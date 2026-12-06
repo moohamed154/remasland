@@ -5,7 +5,10 @@ import 'package:remas_land/features/checkout/data/models/checkout_models.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 
 abstract interface class CheckoutRemoteDataSource {
-  Future<CheckoutSummary> loadCheckoutSummary({CancelToken? cancelToken});
+  Future<CheckoutSummary> loadCheckoutSummary({
+    CancelToken? cancelToken,
+    bool forceRefresh = false,
+  });
 
   Future<CouponDiscount> validateCoupon({
     required String code,
@@ -37,16 +40,19 @@ class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
   @override
   Future<CheckoutSummary> loadCheckoutSummary({
     CancelToken? cancelToken,
+    bool forceRefresh = false,
   }) async {
     final results = await Future.wait<Response<Map<String, dynamic>>>(
       <Future<Response<Map<String, dynamic>>>>[
         _apiClient.get<Map<String, dynamic>>(
           ApiEndpoints.cart,
           cancelToken: cancelToken,
+          forceRefresh: forceRefresh,
         ),
         _apiClient.get<Map<String, dynamic>>(
           ApiEndpoints.userProfile,
           cancelToken: cancelToken,
+          forceRefresh: forceRefresh,
         ),
       ],
     );

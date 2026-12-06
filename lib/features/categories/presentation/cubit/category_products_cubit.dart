@@ -80,7 +80,10 @@ class CategoryProductsCubit extends Cubit<CategoryProductsState> {
   String _signatureFor(String categoryKey, String query) =>
       '$categoryKey|$query';
 
-  Future<void> loadProducts(String categoryKey) async {
+  Future<void> loadProducts(
+    String categoryKey, {
+    bool forceRefresh = false,
+  }) async {
     _searchDebouncer.cancel();
     final isSameCategory = _activeCategoryKey == categoryKey;
     _activeCategoryKey = categoryKey;
@@ -92,6 +95,7 @@ class CategoryProductsCubit extends Cubit<CategoryProductsState> {
       categoryKey: categoryKey,
       query: activeQuery,
       isSearch: false,
+      forceRefresh: forceRefresh,
     );
   }
 
@@ -161,6 +165,7 @@ class CategoryProductsCubit extends Cubit<CategoryProductsState> {
     required String categoryKey,
     required String query,
     required bool isSearch,
+    bool forceRefresh = false,
   }) async {
     final seq = ++_requestSeq;
     _cancelToken?.cancel('Superseded by newer category products request');
@@ -183,6 +188,7 @@ class CategoryProductsCubit extends Cubit<CategoryProductsState> {
       categoryKey,
       query: query.isEmpty ? null : query,
       cancelToken: token,
+      forceRefresh: forceRefresh,
     );
     if (isClosed || seq != _requestSeq) return;
 

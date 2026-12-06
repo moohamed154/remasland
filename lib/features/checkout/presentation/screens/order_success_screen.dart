@@ -89,10 +89,16 @@ class OrderSuccessScreen extends StatelessWidget {
                         state.status == OrderSuccessStatus.initial ||
                         state.status == OrderSuccessStatus.loading ||
                         state.order == null;
-                    return AppSkeletonizer(
-                      enabled: isLoading,
-                      child: _OrderSuccessBody(
-                        order: state.order ?? CheckoutOrder.placeholder,
+                    return RefreshIndicator(
+                      onRefresh: () => context
+                          .read<OrderSuccessCubit>()
+                          .loadOrder(orderId, isRefresh: true),
+                      child: AppSkeletonizer(
+                        enabled: isLoading,
+                        child: _OrderSuccessBody(
+                          order: state.order ?? CheckoutOrder.placeholder,
+                          isLoading: isLoading,
+                        ),
                       ),
                     );
                   },
@@ -107,9 +113,10 @@ class OrderSuccessScreen extends StatelessWidget {
 }
 
 class _OrderSuccessBody extends StatelessWidget {
-  const _OrderSuccessBody({required this.order});
+  const _OrderSuccessBody({required this.order, required this.isLoading});
 
   final CheckoutOrder order;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +125,9 @@ class _OrderSuccessBody extends StatelessWidget {
     final appColors = context.appColors;
 
     return ListView(
+      physics: isLoading
+          ? const NeverScrollableScrollPhysics()
+          : const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
@@ -136,7 +146,7 @@ class _OrderSuccessBody extends StatelessWidget {
                   height: 108,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: appColors.bannerBadgeBg,
+                    color: appColors.success.withValues(alpha: 0.12),
                   ),
                 ),
                 Container(
@@ -144,7 +154,7 @@ class _OrderSuccessBody extends StatelessWidget {
                   height: 84,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: appColors.tileSurface,
+                    color: appColors.success.withValues(alpha: 0.22),
                   ),
                 ),
                 Container(
@@ -152,12 +162,7 @@ class _OrderSuccessBody extends StatelessWidget {
                   height: 62,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: <Color>[
-                        appColors.bannerStart,
-                        appColors.bannerEnd,
-                      ],
-                    ),
+                    color: appColors.success,
                   ),
                   child: Icon(
                     Icons.check_circle_rounded,
@@ -171,7 +176,7 @@ class _OrderSuccessBody extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: appColors.bannerBadgeBg,
+                color: appColors.success.withValues(alpha: 0.12),
                 borderRadius: AppRadius.pillBorder,
               ),
               child: Row(
@@ -180,7 +185,7 @@ class _OrderSuccessBody extends StatelessWidget {
                   Icon(
                     Icons.verified_rounded,
                     size: 14,
-                    color: appColors.linkAccent,
+                    color: appColors.success,
                   ),
                   const SizedBox(width: 5),
                   Text(
@@ -188,7 +193,7 @@ class _OrderSuccessBody extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: appColors.linkAccent,
+                      color: appColors.success,
                     ),
                   ),
                 ],
@@ -676,7 +681,9 @@ class _DeliveryStagesCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: i <= _activeIndex
-                                  ? colorScheme.primary
+                                  ? (i == 0
+                                        ? appColors.success
+                                        : colorScheme.primary)
                                   : appColors.tileSurfaceAlt,
                             ),
                             child: Icon(

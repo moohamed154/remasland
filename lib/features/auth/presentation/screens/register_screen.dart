@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_countries.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/tokens/app_durations.dart';
@@ -15,6 +16,7 @@ import 'package:remas_land/core/utils/app_validators.dart';
 import 'package:remas_land/core/widgets/app_button.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_text_field.dart';
+import 'package:remas_land/core/widgets/country_picker_sheet.dart';
 import 'package:remas_land/features/auth/presentation/cubit/register_cubit.dart';
 import 'package:remas_land/features/auth/presentation/cubit/register_state.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header.dart';
@@ -29,36 +31,110 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  final _firstNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _birthDateController = TextEditingController();
+  final _nationalityController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  AppCountry? _selectedCountry;
+  String? _selectedGender;
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _birthDateController.dispose();
+    _nationalityController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
   }
 
+  String _formatIsoDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  Future<void> _pickBirthDate() async {
+    FocusScope.of(context).unfocus();
+    final now = DateTime.now();
+    final existing = DateTime.tryParse(_birthDateController.text.trim());
+    final initial = existing ?? DateTime(2000);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial.isAfter(now) ? now : initial,
+      firstDate: DateTime(1920),
+      lastDate: now,
+    );
+    if (picked != null && mounted) {
+      setState(() => _birthDateController.text = _formatIsoDate(picked));
+    }
+  }
+
+  Future<void> _pickCountry() async {
+    FocusScope.of(context).unfocus();
+    final langCode = Localizations.localeOf(context).languageCode;
+    final picked = await showCountryPickerSheet(
+      context,
+      selectedCode: _selectedCountry?.code,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedCountry = picked;
+        _nationalityController.text = picked.displayLabel(langCode);
+      });
+    }
+  }
+
+  IconData _genderIcon(String? gender) {
+    return switch (gender) {
+      'male' => Icons.male_rounded,
+      'female' => Icons.female_rounded,
+      'prefer_not_to_say' => Icons.remove_circle_outline_rounded,
+      _ => Icons.wc_rounded,
+    };
+  }
+
+  String _composeFullPhone(String rawPhone) {
+    final trimmed = rawPhone.trim();
+    if (trimmed.isEmpty) return '';
+    final dialCode = _selectedCountry?.dialCode;
+    if (dialCode == null || trimmed.startsWith('+')) {
+      return trimmed;
+    }
+    return '$dialCode$trimmed';
+  }
+
   void _onSubmit() {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_selectedGender == null) {
+      AppFeedback.showError(context, context.l10n.authMustSelectGender);
+      return;
+    }
     final cubit = context.read<RegisterCubit>();
     if (!cubit.state.acceptedTerms) {
       AppFeedback.showError(context, context.l10n.authMustAcceptTerms);
       return;
     }
 
+    final fullName =
+        '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}';
     unawaited(
       cubit.register(
-        name: _nameController.text,
+        name: fullName,
         email: _emailController.text,
-        phone: _phoneController.text,
+        phone: _composeFullPhone(_phoneController.text),
+        birthDate: _birthDateController.text,
+        nationality: _selectedCountry?.nameEn ?? _nationalityController.text,
+        gender: _selectedGender,
         password: _passwordController.text,
       ),
     );
@@ -73,8 +149,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     return BlocListener<RegisterCubit, RegisterState>(
       listenWhen: (prev, curr) =>
-          curr.status == RegisterStatus.failure && curr.failure != prev.failure,
+          (curr.status == RegisterStatus.failure &&
+              curr.failure != prev.failure) ||
+          (curr.status == RegisterStatus.success &&
+              prev.status != RegisterStatus.success),
       listener: (context, state) {
+        if (state.status == RegisterStatus.success) {
+          AppFeedback.showSuccess(
+            context,
+            context.l10n.authAccountCreatedSuccess,
+          );
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.login);
+          }
+          return;
+        }
         final failure = state.failure;
         if (failure == null) return;
         AppFeedback.showFailure(context, failure);
@@ -115,18 +206,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           title: l10n.authCreateAccountTitle,
                           subtitle: l10n.authCreateAccountSubtitle,
                         ),
-                        // Full Name
-                        AppTextField(
-                          controller: _nameController,
-                          hintText: l10n.authFullNameHint,
-                          textInputAction: TextInputAction.next,
-                          validator: (v) =>
-                              AppValidators.requiredField(v, l10n),
-                          prefixIcon: Icon(
-                            Icons.person_outline_rounded,
-                            size: 20,
-                            color: appColors.textMuted,
-                          ),
+                        // First Name & Last Name
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: AppTextField(
+                                key: const Key('register_first_name_field'),
+                                controller: _firstNameController,
+                                hintText: l10n.authFirstNameHint,
+                                textInputAction: TextInputAction.next,
+                                validator: (v) =>
+                                    AppValidators.requiredField(v, l10n),
+                                prefixIcon: Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 20,
+                                  color: appColors.textMuted,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: AppTextField(
+                                key: const Key('register_last_name_field'),
+                                controller: _lastNameController,
+                                hintText: l10n.authLastNameHint,
+                                textInputAction: TextInputAction.next,
+                                validator: (v) =>
+                                    AppValidators.requiredField(v, l10n),
+                                prefixIcon: Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 20,
+                                  color: appColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.md),
                         // Email
@@ -143,17 +258,235 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        // Phone (Optional)
+                        // Nationality (Country Picker — linked to Phone dial code)
                         AppTextField(
-                          controller: _phoneController,
-                          hintText: l10n.authPhoneOptionalHint,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.next,
+                          key: const Key('register_nationality_field'),
+                          controller: _nationalityController,
+                          hintText: l10n.authNationalityHint,
+                          readOnly: true,
+                          onTap: () => unawaited(_pickCountry()),
+                          validator: (v) =>
+                              AppValidators.requiredField(v, l10n),
                           prefixIcon: Icon(
-                            Icons.phone_outlined,
+                            Icons.public_outlined,
                             size: 20,
                             color: appColors.textMuted,
                           ),
+                          suffixIcon: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 22,
+                            color: appColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Phone (auto-linked with selected country's dial code)
+                        AppTextField(
+                          key: const Key('register_phone_field'),
+                          controller: _phoneController,
+                          hintText: l10n.authPhoneHint,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                          validator: (v) => AppValidators.phone(
+                            _composeFullPhone(v ?? ''),
+                            l10n,
+                          ),
+                          prefixIcon: _selectedCountry == null
+                              ? Icon(
+                                  Icons.phone_outlined,
+                                  size: 20,
+                                  color: appColors.textMuted,
+                                )
+                              : Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: AppSpacing.md,
+                                    end: AppSpacing.sm,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Icon(
+                                        Icons.phone_outlined,
+                                        size: 18,
+                                        color: appColors.textMuted,
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: Text(
+                                          _selectedCountry!.dialCode,
+                                          key: const Key(
+                                            'register_phone_dial_code',
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: colorScheme.primary,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Container(
+                                        width: 1,
+                                        height: 20,
+                                        color: appColors.cardBorder,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Birth Date
+                        AppTextField(
+                          key: const Key('register_birth_date_field'),
+                          controller: _birthDateController,
+                          hintText: l10n.authBirthDateHint,
+                          readOnly: true,
+                          onTap: () => unawaited(_pickBirthDate()),
+                          validator: (v) =>
+                              AppValidators.requiredField(v, l10n),
+                          prefixIcon: Icon(
+                            Icons.cake_outlined,
+                            size: 20,
+                            color: appColors.textMuted,
+                          ),
+                          suffixIcon: Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                            color: appColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Gender Dropdown (Single field: Male / Female / Prefer not to say)
+                        DropdownButtonFormField<String>(
+                          key: const Key('register_gender_field'),
+                          initialValue: _selectedGender,
+                          isExpanded: true,
+                          dropdownColor: colorScheme.surface,
+                          borderRadius: AppRadius.mdBorder,
+                          icon: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 22,
+                            color: appColors.textMuted,
+                          ),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          hint: Text(
+                            l10n.authGenderLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: appColors.textMuted,
+                            ),
+                          ),
+                          decoration: InputDecoration(
+                            prefixIcon: Icon(
+                              _genderIcon(_selectedGender),
+                              size: 20,
+                              color: appColors.textMuted,
+                            ),
+                          ),
+                          validator: (v) => v == null || v.isEmpty
+                              ? l10n.authMustSelectGender
+                              : null,
+                          onChanged: (value) =>
+                              setState(() => _selectedGender = value),
+                          selectedItemBuilder: (context) => <Widget>[
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                l10n.authGenderMale,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                l10n.authGenderFemale,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                l10n.authGenderPreferNotToSay,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                          items: <DropdownMenuItem<String>>[
+                            DropdownMenuItem<String>(
+                              key: const Key('register_gender_male'),
+                              value: 'male',
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.male_rounded,
+                                    size: 20,
+                                    color: colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.authGenderMale,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            DropdownMenuItem<String>(
+                              key: const Key('register_gender_female'),
+                              value: 'female',
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.female_rounded,
+                                    size: 20,
+                                    color: colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.authGenderFemale,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            DropdownMenuItem<String>(
+                              key: const Key(
+                                'register_gender_prefer_not_to_say',
+                              ),
+                              value: 'prefer_not_to_say',
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.remove_circle_outline_rounded,
+                                    size: 20,
+                                    color: appColors.textMuted,
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.authGenderPreferNotToSay,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.md),
                         // Password

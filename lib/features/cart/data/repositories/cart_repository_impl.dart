@@ -14,11 +14,15 @@ class CartRepositoryImpl implements CartRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<Result<List<CartItem>>> fetchCartItems({Object? cancelToken}) {
+  Future<Result<List<CartItem>>> fetchCartItems({
+    Object? cancelToken,
+    bool forceRefresh = false,
+  }) {
     return safeApiCall<List<CartItem>>(() async {
       final response = await _apiClient.get<Map<String, dynamic>>(
         ApiEndpoints.cart,
         cancelToken: cancelToken is CancelToken ? cancelToken : null,
+        forceRefresh: forceRefresh,
       );
       return _parseList(response.data);
     });

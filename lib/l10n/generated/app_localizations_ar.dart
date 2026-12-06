@@ -194,7 +194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authContinueWithFacebook => 'المتابعة باستخدام فيسبوك';
 
   @override
-  String get homeSearchHint => 'ابحث عن الحليب، الأجبان، الزبدة...';
+  String get homeSearchHint => 'ابحث عن منتجات ريماس لاند...';
 
   @override
   String get homeNaturalBadge => 'طبيعي 100%';
@@ -603,7 +603,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentCardUseAnother => 'استخدام بطاقة أخرى جديدة';
 
   @override
-  String get paymentWalletTitle => 'المحافظ الإلكترونية الذكية';
+  String get paymentWalletTitle => 'المحافظ الإلكترونية';
 
   @override
   String get paymentWalletBadge => 'سريع';
@@ -834,6 +834,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileAccountSection => 'الحساب';
 
   @override
+  String get profileAccountDetails => 'بيانات الحساب';
+
+  @override
+  String get profileAddressLabel => 'العنوان';
+
+  @override
+  String get profileGenderLabel => 'النوع';
+
+  @override
+  String get profileGenderMale => 'ذكر';
+
+  @override
+  String get profileGenderFemale => 'أنثى';
+
+  @override
+  String get profileGenderPreferNotToSay => 'أفضل عدم التحديد';
+
+  @override
+  String get profileNationalityLabel => 'الجنسية';
+
+  @override
+  String get profileNationalityHint => 'اختر البلد / الجنسية';
+
+  @override
+  String get profileBirthDateLabel => 'تاريخ الميلاد';
+
+  @override
+  String get profileBirthDateHint => 'اختر تاريخ الميلاد';
+
+  @override
   String get profileMyOrders => 'طلباتي';
 
   @override
@@ -873,6 +903,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePhoneLabel => 'رقم الهاتف';
 
   @override
+  String get profileEmailLabel => 'البريد الإلكتروني';
+
+  @override
   String get profileSave => 'حفظ التغييرات';
 
   @override
@@ -902,7 +935,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSavedCardsTitle => 'طرق الدفع المحفوظة';
 
   @override
-  String get profileSupportPhone => 'الخط الساخن: 19842 • يومياً 8 ص – 12 ص';
+  String get profileSupportPhone => 'الخط الساخن: 15446 • على مدار 24 ساعة';
 
   @override
   String wishlistAddedFeedback(String productName) {
@@ -931,22 +964,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authCreateAccountSubtitle =>
-      'انضم لريماس لاند لأجود منتجات الألبان الطازجة يومياً';
+      'انضم إلى ريماس لاند لأجود منتجات الألبان';
 
   @override
   String get authFullNameHint => 'الاسم الكامل';
 
   @override
+  String get authFirstNameHint => 'الاسم الأول';
+
+  @override
+  String get authLastNameHint => 'الاسم الثاني';
+
+  @override
   String get authEmailHint => 'البريد الإلكتروني';
 
   @override
+  String get authPhoneHint => 'رقم الهاتف';
+
+  @override
   String get authPhoneOptionalHint => 'رقم الهاتف (اختياري)';
+
+  @override
+  String get authBirthDateHint => 'تاريخ الميلاد';
+
+  @override
+  String get authNationalityHint => 'الجنسية';
+
+  @override
+  String get authSelectCountryTitle => 'اختر البلد / الجنسية';
+
+  @override
+  String get authSearchCountryHint => 'ابحث عن البلد...';
+
+  @override
+  String get authNoCountryFound => 'لا توجد نتائج مطابقة';
+
+  @override
+  String get authGenderLabel => 'النوع';
+
+  @override
+  String get authGenderMale => 'ذكر';
+
+  @override
+  String get authGenderFemale => 'أنثى';
+
+  @override
+  String get authGenderPreferNotToSay => 'أفضل عدم التحديد';
+
+  @override
+  String get authMustSelectGender => 'يرجى اختيار النوع أولاً';
 
   @override
   String get authConfirmPasswordHint => 'تأكيد كلمة المرور';
 
   @override
   String get authCreateAccountCta => 'إنشاء الحساب';
+
+  @override
+  String get authAccountCreatedSuccess =>
+      'تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن';
 
   @override
   String get authAlreadyHaveAccount => 'لديك حساب بالفعل؟';
@@ -1005,6 +1081,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileAddPhoto => 'إضافة صورة';
+
+  @override
+  String get profileViewPhoto => 'عرض الصورة';
 
   @override
   String get profileChangePhoto => 'تغيير الصورة';

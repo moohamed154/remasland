@@ -455,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search milk, cheese, butter...'**
+  /// **'Search Remas Land products...'**
   String get homeSearchHint;
 
   /// No description provided for @homeNaturalBadge.
@@ -1223,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentWalletTitle.
   ///
   /// In en, this message translates to:
-  /// **'Smart Wallets'**
+  /// **'E-Wallets'**
   String get paymentWalletTitle;
 
   /// No description provided for @paymentWalletBadge.
@@ -1646,6 +1646,66 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get profileAccountSection;
 
+  /// No description provided for @profileAccountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Details'**
+  String get profileAccountDetails;
+
+  /// No description provided for @profileAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get profileAddressLabel;
+
+  /// No description provided for @profileGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get profileGenderLabel;
+
+  /// No description provided for @profileGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get profileGenderMale;
+
+  /// No description provided for @profileGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get profileGenderFemale;
+
+  /// No description provided for @profileGenderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get profileGenderPreferNotToSay;
+
+  /// No description provided for @profileNationalityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nationality'**
+  String get profileNationalityLabel;
+
+  /// No description provided for @profileNationalityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Country / Nationality'**
+  String get profileNationalityHint;
+
+  /// No description provided for @profileBirthDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get profileBirthDateLabel;
+
+  /// No description provided for @profileBirthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date of birth'**
+  String get profileBirthDateHint;
+
   /// No description provided for @profileMyOrders.
   ///
   /// In en, this message translates to:
@@ -1724,6 +1784,12 @@ abstract class AppLocalizations {
   /// **'Phone Number'**
   String get profilePhoneLabel;
 
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get profileEmailLabel;
+
   /// No description provided for @profileSave.
   ///
   /// In en, this message translates to:
@@ -1781,7 +1847,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSupportPhone.
   ///
   /// In en, this message translates to:
-  /// **'Hotline: 19842 • Daily 8 AM – 12 AM'**
+  /// **'Hotline: 15446 • Available 24/7'**
   String get profileSupportPhone;
 
   /// No description provided for @wishlistAddedFeedback.
@@ -1829,7 +1895,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCreateAccountSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join Remas Land for fresh daily dairy'**
+  /// **'Join Remas Land for the finest dairy products'**
   String get authCreateAccountSubtitle;
 
   /// No description provided for @authFullNameHint.
@@ -1838,17 +1904,95 @@ abstract class AppLocalizations {
   /// **'Full Name'**
   String get authFullNameHint;
 
+  /// No description provided for @authFirstNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First Name'**
+  String get authFirstNameHint;
+
+  /// No description provided for @authLastNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Name'**
+  String get authLastNameHint;
+
   /// No description provided for @authEmailHint.
   ///
   /// In en, this message translates to:
   /// **'Email Address'**
   String get authEmailHint;
 
+  /// No description provided for @authPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get authPhoneHint;
+
   /// No description provided for @authPhoneOptionalHint.
   ///
   /// In en, this message translates to:
   /// **'Phone Number (Optional)'**
   String get authPhoneOptionalHint;
+
+  /// No description provided for @authBirthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get authBirthDateHint;
+
+  /// No description provided for @authNationalityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nationality'**
+  String get authNationalityHint;
+
+  /// No description provided for @authSelectCountryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Country / Nationality'**
+  String get authSelectCountryTitle;
+
+  /// No description provided for @authSearchCountryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search country...'**
+  String get authSearchCountryHint;
+
+  /// No description provided for @authNoCountryFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching countries found'**
+  String get authNoCountryFound;
+
+  /// No description provided for @authGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get authGenderLabel;
+
+  /// No description provided for @authGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get authGenderMale;
+
+  /// No description provided for @authGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get authGenderFemale;
+
+  /// No description provided for @authGenderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get authGenderPreferNotToSay;
+
+  /// No description provided for @authMustSelectGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select your gender first'**
+  String get authMustSelectGender;
 
   /// No description provided for @authConfirmPasswordHint.
   ///
@@ -1861,6 +2005,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create Account'**
   String get authCreateAccountCta;
+
+  /// No description provided for @authAccountCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created successfully! You can sign in now.'**
+  String get authAccountCreatedSuccess;
 
   /// No description provided for @authAlreadyHaveAccount.
   ///
@@ -1963,6 +2113,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Photo'**
   String get profileAddPhoto;
+
+  /// No description provided for @profileViewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'View Photo'**
+  String get profileViewPhoto;
 
   /// No description provided for @profileChangePhoto.
   ///
