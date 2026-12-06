@@ -194,6 +194,12 @@ abstract class AppLocalizations {
   /// **'Cart'**
   String get navCart;
 
+  /// No description provided for @navChatbot.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get navChatbot;
+
   /// No description provided for @navWishlist.
   ///
   /// In en, this message translates to:
@@ -2299,6 +2305,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset'**
   String get categoriesFilterReset;
+
+  /// No description provided for @chatbotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remas Land Assistant'**
+  String get chatbotTitle;
+
+  /// No description provided for @chatbotOnlineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Online • Ready to help'**
+  String get chatbotOnlineStatus;
+
+  /// No description provided for @chatbotWelcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Remas Land! 🥛 I\'m your smart assistant. Ask me about our fresh dairy products, weekly offers, chilled delivery, or customer care.'**
+  String get chatbotWelcomeMessage;
+
+  /// No description provided for @chatbotInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your message...'**
+  String get chatbotInputHint;
+
+  /// No description provided for @chatbotSendTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatbotSendTooltip;
+
+  /// No description provided for @chatbotClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get chatbotClearTooltip;
+
+  /// No description provided for @chatbotQuickProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh Products'**
+  String get chatbotQuickProducts;
+
+  /// No description provided for @chatbotQuickOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Offers'**
+  String get chatbotQuickOffers;
+
+  /// No description provided for @chatbotQuickDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Chilled Delivery'**
+  String get chatbotQuickDelivery;
+
+  /// No description provided for @chatbotQuickHotline.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotline 15446'**
+  String get chatbotQuickHotline;
+
+  /// No description provided for @chatbotReplyProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'We offer daily fresh pasteurized milk, natural cheeses (Feta & Baramili), pure farm butter & cream, and 100% natural yogurt. Explore them all in the Categories tab!'**
+  String get chatbotReplyProducts;
+
+  /// No description provided for @chatbotReplyOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy weekly offers and value boxes with exclusive savings plus free chilled delivery on eligible orders. Check Categories -> Weekly Offers!'**
+  String get chatbotReplyOffers;
+
+  /// No description provided for @chatbotReplyDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'All orders are transported in continuously refrigerated vehicles so your dairy arrives farm-fresh to your door within 60 minutes.'**
+  String get chatbotReplyDelivery;
+
+  /// No description provided for @chatbotReplyHotline.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reach Remas Land Customer Care anytime on hotline 15446 — available 24/7!'**
+  String get chatbotReplyHotline;
+
+  /// No description provided for @chatbotReplyDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for messaging Remas Land Assistant! 😊 Ask me about our products, weekly offers, chilled delivery, or call our 24/7 hotline 15446 anytime.'**
+  String get chatbotReplyDefault;
 }
 
 class _AppLocalizationsDelegate

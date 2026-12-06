@@ -68,6 +68,7 @@ abstract final class AppAssets {
   static const String icNavHome = 'assets/icons/ic_nav_home.svg';
   static const String icNavCategories = 'assets/icons/ic_nav_categories.svg';
   static const String icNavCart = 'assets/icons/ic_nav_cart.svg';
+  static const String icNavChatbot = 'assets/icons/ic_nav_chatbot.svg';
   static const String icNavWishlist = 'assets/icons/ic_nav_wishlist.svg';
   static const String icNavProfile = 'assets/icons/ic_nav_profile.svg';
 

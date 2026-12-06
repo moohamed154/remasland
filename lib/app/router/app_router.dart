@@ -20,6 +20,7 @@ import 'package:remas_land/features/categories/presentation/cubit/categories_cub
 import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
 import 'package:remas_land/features/categories/presentation/screens/categories_screen.dart';
 import 'package:remas_land/features/categories/presentation/screens/category_products_screen.dart';
+import 'package:remas_land/features/chatbot/presentation/screens/chatbot_screen.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/order_success_cubit.dart';
@@ -164,6 +165,17 @@ GoRouter createAppRouter(
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.wishlist,
+        builder: (context, state) => BlocProvider<WishlistCubit>(
+          create: (_) {
+            final cubit = sl<WishlistCubit>();
+            unawaited(cubit.loadWishlist());
+            return cubit;
+          },
+          child: const WishlistScreen(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShellScreen(navigationShell: navigationShell);
@@ -217,19 +229,12 @@ GoRouter createAppRouter(
               ),
             ],
           ),
-          // Branch 3: Wishlist
+          // Branch 3: Chatbot
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
-                path: AppRoutes.wishlist,
-                builder: (context, state) => BlocProvider<WishlistCubit>(
-                  create: (_) {
-                    final cubit = sl<WishlistCubit>();
-                    unawaited(cubit.loadWishlist());
-                    return cubit;
-                  },
-                  child: const WishlistScreen(),
-                ),
+                path: AppRoutes.chatbot,
+                builder: (context, state) => const ChatbotScreen(),
               ),
             ],
           ),

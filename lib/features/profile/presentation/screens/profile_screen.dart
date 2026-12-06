@@ -736,7 +736,7 @@ class ProfileScreen extends StatelessWidget {
                               points: activeProfile.points,
                               onOrdersTap: () => _showMyOrdersSheet(context),
                               onWishlistTap: () =>
-                                  context.go(AppRoutes.wishlist),
+                                  unawaited(context.push(AppRoutes.wishlist)),
                             ),
                           ),
                         ],
@@ -767,6 +767,14 @@ class ProfileScreen extends StatelessWidget {
                                   icon: Icons.receipt_long_outlined,
                                   title: l10n.profileMyOrders,
                                   onTap: () => _showMyOrdersSheet(context),
+                                ),
+                                _ProfileMenuTile(
+                                  key: const Key('profile_wishlist_tile'),
+                                  icon: Icons.favorite_border_rounded,
+                                  title: l10n.navWishlist,
+                                  onTap: () => unawaited(
+                                    context.push(AppRoutes.wishlist),
+                                  ),
                                 ),
                                 _ProfileMenuTile(
                                   icon: Icons.location_on_outlined,

@@ -9,6 +9,7 @@ abstract final class AppRoutes {
   static const String categoryProducts = '/categories/:categoryKey';
   static const String productDetails = '/product/:productId';
   static const String cart = '/cart';
+  static const String chatbot = '/chatbot';
   static const String wishlist = '/wishlist';
   static const String profile = '/profile';
   static const String payment = '/payment';

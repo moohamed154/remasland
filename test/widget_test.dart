@@ -271,7 +271,7 @@ void main() {
   });
 
   testWidgets(
-    'navigates all 5 tabs (Home, Categories, Cart, Wishlist, Profile) and toggles AR RTL + Dark Mode',
+    'navigates all 5 tabs (Home, Categories, Cart, Chatbot, Profile), opens Wishlist from Profile, and toggles AR RTL + Dark Mode',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -307,17 +307,29 @@ void main() {
       expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(tester.getCenter(bubbleFinder).dx, greaterThan(categoriesBubbleX));
 
-      // Wishlist tab
-      await tester.tap(find.text('Wishlist'));
+      // Chatbot tab (replaces Wishlist in bottom nav)
+      await tester.tap(find.text('Assistant'));
       await tester.pumpAndSettle();
-      expect(find.text('Move All to Cart'), findsOneWidget);
-      expect(find.byType(RefreshIndicator), findsOneWidget);
+      expect(find.text('Remas Land Assistant'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('chatbot_quick_chip_3')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('15446'), findsWidgets);
 
-      // Profile tab -> toggle AR RTL & Dark Mode via real ProfileScreen controls
+      // Profile tab -> open Wishlist from inside Profile, then pop back
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
       expect(find.text('Mohamed Ahmed'), findsOneWidget);
       expect(find.byType(RefreshIndicator), findsOneWidget);
+
+      final wishlistTile = find.byKey(const Key('profile_wishlist_tile'));
+      await tester.ensureVisible(wishlistTile);
+      await tester.tap(wishlistTile);
+      await tester.pumpAndSettle();
+      expect(find.text('Move All to Cart'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('wishlist_back_button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('profile_wishlist_tile')), findsOneWidget);
 
       final languageTile = find.byKey(const Key('profile_language_tile'));
       await tester.ensureVisible(languageTile);

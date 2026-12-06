@@ -46,7 +46,7 @@ class MainShellScreen extends StatelessWidget {
         assetPath: AppAssets.icNavCart,
         isCart: true,
       ),
-      _NavItemData(label: l10n.navWishlist, assetPath: AppAssets.icNavWishlist),
+      _NavItemData(label: l10n.navChatbot, assetPath: AppAssets.icNavChatbot),
       _NavItemData(label: l10n.navProfile, assetPath: AppAssets.icNavProfile),
     ];
 

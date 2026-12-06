@@ -10,7 +10,6 @@ import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
-import 'package:remas_land/core/widgets/app_brand_header.dart';
 import 'package:remas_land/core/widgets/app_button.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
@@ -45,388 +44,412 @@ class WishlistScreen extends StatelessWidget {
       listener: (context, _) {
         unawaited(context.read<WishlistCubit>().loadWishlist());
       },
-      child: SafeArea(
-        bottom: false,
-        child: BlocBuilder<WishlistCubit, WishlistState>(
-          builder: (context, rawState) {
-            if (rawState.status == WishlistStatus.failure &&
-                rawState.items.isEmpty) {
-              return AppErrorView(
-                failure: rawState.failure,
-                onRetry: () =>
-                    unawaited(context.read<WishlistCubit>().loadWishlist()),
-              );
-            }
-            if (rawState.items.isEmpty &&
-                rawState.status == WishlistStatus.success) {
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            key: const Key('wishlist_back_button'),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(AppRoutes.profile);
+              }
+            },
+            icon: Icon(Icons.arrow_back_rounded, color: colorScheme.onSurface),
+          ),
+          title: Text(
+            l10n.navWishlist,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: colorScheme.onSurface,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: BlocBuilder<WishlistCubit, WishlistState>(
+            builder: (context, rawState) {
+              if (rawState.status == WishlistStatus.failure &&
+                  rawState.items.isEmpty) {
+                return AppErrorView(
+                  failure: rawState.failure,
+                  onRetry: () =>
+                      unawaited(context.read<WishlistCubit>().loadWishlist()),
+                );
+              }
+              if (rawState.items.isEmpty &&
+                  rawState.status == WishlistStatus.success) {
+                return RefreshIndicator(
+                  onRefresh: () => context.read<WishlistCubit>().loadWishlist(
+                    forceRefresh: true,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: _EmptyWishlistView(
+                          onBrowse: () => context.go(AppRoutes.categories),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              final isLoading =
+                  rawState.status == WishlistStatus.initial ||
+                  rawState.status == WishlistStatus.loading;
+              final state = isLoading
+                  ? rawState.copyWith(items: WishlistItem.placeholders)
+                  : rawState;
+
+              final filtered = state.filteredItems;
+
               return RefreshIndicator(
                 onRefresh: () => context.read<WishlistCubit>().loadWishlist(
                   forceRefresh: true,
                 ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: _EmptyWishlistView(
-                        onBrowse: () => context.go(AppRoutes.categories),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }
-
-            final isLoading =
-                rawState.status == WishlistStatus.initial ||
-                rawState.status == WishlistStatus.loading;
-            final state = isLoading
-                ? rawState.copyWith(items: WishlistItem.placeholders)
-                : rawState;
-
-            final filtered = state.filteredItems;
-
-            return RefreshIndicator(
-              onRefresh: () => context.read<WishlistCubit>().loadWishlist(
-                forceRefresh: true,
-              ),
-              child: AppSkeletonizer(
-                enabled: isLoading,
-                child: CustomScrollView(
-                  physics: isLoading
-                      ? const NeverScrollableScrollPhysics()
-                      : const AlwaysScrollableScrollPhysics(),
-                  slivers: <Widget>[
-                    // Top Brand Header + Bulk Move All to Cart + Price Alert Banner
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg + 4,
-                        AppSpacing.sm,
-                        AppSpacing.lg + 4,
-                        AppSpacing.md,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            AppBrandHeader(
-                              showCountNumber: false,
-                              onNotificationTap: () {},
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Flexible(
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          color: appColors.tileSurface,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Icon(
-                                          Icons.favorite,
-                                          size: 20,
-                                          color: colorScheme.primary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: AppSpacing.sm),
-                                      Flexible(
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: AppSpacing.md,
-                                            vertical: 6,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: appColors.tileSurfaceAlt,
-                                            borderRadius: AppRadius.pillBorder,
-                                          ),
-                                          child: Text(
-                                            l10n.cartItemsCount(
-                                              state.items.length,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: colorScheme.onSurface,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Flexible(
-                                  child: OutlinedButton.icon(
-                                    onPressed: () {
-                                      final moved = context
-                                          .read<WishlistCubit>()
-                                          .moveAllToCart();
-                                      if (moved > 0) {
-                                        AppFeedback.showSuccess(
-                                          context,
-                                          l10n.wishlistMovedAllToCart,
-                                        );
-                                      }
-                                    },
-                                    icon: Icon(
-                                      Icons.shopping_cart_checkout,
-                                      size: 16,
-                                      color: colorScheme.onSurface,
-                                    ),
-                                    label: Text(
-                                      l10n.wishlistMoveAllToCart,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: colorScheme.onSurface,
-                                      ),
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(48, 38),
-                                      side: BorderSide(
-                                        color: appColors.cardBorder,
-                                      ),
-                                      shape: const RoundedRectangleBorder(
-                                        borderRadius: AppRadius.pillBorder,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            // Price Alert Banner
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md + 2,
-                                vertical: AppSpacing.md,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: AppRadius.mdBorder,
-                                gradient: LinearGradient(
-                                  begin: AlignmentDirectional.centerStart,
-                                  end: AlignmentDirectional.centerEnd,
-                                  colors: <Color>[
-                                    appColors.bannerStart,
-                                    appColors.bannerEnd,
-                                  ],
-                                ),
-                                border: context.isDarkMode
-                                    ? Border.all(color: appColors.cardBorder)
-                                    : null,
-                              ),
-                              child: Row(
+                child: AppSkeletonizer(
+                  enabled: isLoading,
+                  child: CustomScrollView(
+                    physics: isLoading
+                        ? const NeverScrollableScrollPhysics()
+                        : const AlwaysScrollableScrollPhysics(),
+                    slivers: <Widget>[
+                      // Top Brand Header + Bulk Move All to Cart + Price Alert Banner
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg + 4,
+                          AppSpacing.sm,
+                          AppSpacing.lg + 4,
+                          AppSpacing.md,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
-                                  Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      color: appColors.bannerBadgeBg,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Icon(
-                                      Icons.notifications_active_outlined,
-                                      size: 18,
-                                      color: appColors.bannerBadgeText,
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                  Flexible(
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: <Widget>[
-                                        Text(
-                                          l10n.wishlistPriceAlertTitle,
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: appColors.onBanner,
+                                        Container(
+                                          width: 38,
+                                          height: 38,
+                                          decoration: BoxDecoration(
+                                            color: appColors.tileSurface,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          alignment: Alignment.center,
+                                          child: Icon(
+                                            Icons.favorite,
+                                            size: 20,
+                                            color: colorScheme.primary,
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          l10n.wishlistPriceAlertSub,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            color: appColors.bannerSubtitle,
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Flexible(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.md,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: appColors.tileSurfaceAlt,
+                                              borderRadius:
+                                                  AppRadius.pillBorder,
+                                            ),
+                                            child: Text(
+                                              l10n.cartItemsCount(
+                                                state.items.length,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                color: colorScheme.onSurface,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  Icon(
-                                    Icons.chevron_right,
-                                    size: 18,
-                                    color: appColors.bannerSubtitle,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    // Horizontal Filter Chips
-                    SliverToBoxAdapter(
-                      child: SizedBox(
-                        height: 44,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg + 4,
-                          ),
-                          itemCount: WishlistFilter.values.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(width: AppSpacing.sm),
-                          itemBuilder: (context, index) {
-                            final filter = WishlistFilter.values[index];
-                            final isSelected = state.activeFilter == filter;
-                            final count = state.countFor(filter);
-
-                            return ChoiceChip(
-                              selected: isSelected,
-                              onSelected: (_) => context
-                                  .read<WishlistCubit>()
-                                  .setFilter(filter),
-                              showCheckmark: false,
-                              backgroundColor: colorScheme.surface,
-                              selectedColor: colorScheme.primary,
-                              side: BorderSide(
-                                color: isSelected
-                                    ? colorScheme.primary
-                                    : appColors.cardBorder,
-                              ),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: AppRadius.pillBorder,
-                              ),
-                              label: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    _filterLabel(filter, l10n),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: isSelected
-                                          ? colorScheme.onPrimary
-                                          : colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 1,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? colorScheme.onPrimary.withValues(
-                                              alpha: 0.2,
-                                            )
-                                          : appColors.tileSurfaceAlt,
-                                      borderRadius: AppRadius.pillBorder,
-                                    ),
-                                    child: Text(
-                                      '$count',
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: isSelected
-                                            ? colorScheme.onPrimary
-                                            : appColors.textSecondary,
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Flexible(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () {
+                                        final moved = context
+                                            .read<WishlistCubit>()
+                                            .moveAllToCart();
+                                        if (moved > 0) {
+                                          AppFeedback.showSuccess(
+                                            context,
+                                            l10n.wishlistMovedAllToCart,
+                                          );
+                                        }
+                                      },
+                                      icon: Icon(
+                                        Icons.shopping_cart_checkout,
+                                        size: 16,
+                                        color: colorScheme.onSurface,
+                                      ),
+                                      label: Text(
+                                        l10n.wishlistMoveAllToCart,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(48, 38),
+                                        side: BorderSide(
+                                          color: appColors.cardBorder,
+                                        ),
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius: AppRadius.pillBorder,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: AppSpacing.md),
+                              // Price Alert Banner
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.md + 2,
+                                  vertical: AppSpacing.md,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: AppRadius.mdBorder,
+                                  gradient: LinearGradient(
+                                    begin: AlignmentDirectional.centerStart,
+                                    end: AlignmentDirectional.centerEnd,
+                                    colors: <Color>[
+                                      appColors.bannerStart,
+                                      appColors.bannerEnd,
+                                    ],
+                                  ),
+                                  border: context.isDarkMode
+                                      ? Border.all(color: appColors.cardBorder)
+                                      : null,
+                                ),
+                                child: Row(
+                                  children: <Widget>[
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: BoxDecoration(
+                                        color: appColors.bannerBadgeBg,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Icon(
+                                        Icons.notifications_active_outlined,
+                                        size: 18,
+                                        color: appColors.bannerBadgeText,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Text(
+                                            l10n.wishlistPriceAlertTitle,
+                                            style: TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: appColors.onBanner,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            l10n.wishlistPriceAlertSub,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              color: appColors.bannerSubtitle,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.chevron_right,
+                                      size: 18,
+                                      color: appColors.bannerSubtitle,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      // Horizontal Filter Chips
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: 44,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg + 4,
+                            ),
+                            itemCount: WishlistFilter.values.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: AppSpacing.sm),
+                            itemBuilder: (context, index) {
+                              final filter = WishlistFilter.values[index];
+                              final isSelected = state.activeFilter == filter;
+                              final count = state.countFor(filter);
+
+                              return ChoiceChip(
+                                selected: isSelected,
+                                onSelected: (_) => context
+                                    .read<WishlistCubit>()
+                                    .setFilter(filter),
+                                showCheckmark: false,
+                                backgroundColor: colorScheme.surface,
+                                selectedColor: colorScheme.primary,
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? colorScheme.primary
+                                      : appColors.cardBorder,
+                                ),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: AppRadius.pillBorder,
+                                ),
+                                label: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      _filterLabel(filter, l10n),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: isSelected
+                                            ? colorScheme.onPrimary
+                                            : colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 1,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? colorScheme.onPrimary.withValues(
+                                                alpha: 0.2,
+                                              )
+                                            : appColors.tileSurfaceAlt,
+                                        borderRadius: AppRadius.pillBorder,
+                                      ),
+                                      child: Text(
+                                        '$count',
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: isSelected
+                                              ? colorScheme.onPrimary
+                                              : appColors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+
+                      // Wishlist Cards SliverList (120 FPS)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg + 4,
+                          AppSpacing.md,
+                          AppSpacing.lg + 4,
+                          AppSpacing.xxl + AppSpacing.xl,
+                        ),
+                        sliver: SliverList.separated(
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            final item = filtered[index];
+                            final heroTag = isLoading
+                                ? null
+                                : AppHeroTags.wishlistProduct(item.id);
+                            return WishlistItemCard(
+                              item: item,
+                              heroTag: heroTag,
+                              onTap: isLoading
+                                  ? null
+                                  : () {
+                                      unawaited(
+                                        context.push(
+                                          AppRoutes.productDetailsPath(item.id),
+                                          extra: ProductHeroArgs(
+                                            heroTag: heroTag!,
+                                            previewImageAsset: item.imageAsset,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                              onRemove: () => context
+                                  .read<WishlistCubit>()
+                                  .removeItem(item.id),
+                              onAddToCart: () async {
+                                final ok = await context
+                                    .read<WishlistCubit>()
+                                    .addSingleToCart(item);
+                                if (!ok || !context.mounted) return;
+                                final lang = Localizations.localeOf(context)
+                                    .languageCode;
+                                final title =
+                                    item.customName(lang) ??
+                                    WishlistItemCard.localizedTitle(
+                                      item.key,
+                                      l10n,
+                                    );
+                                AppFeedback.showSuccess(
+                                  context,
+                                  l10n.homeAddedToCart(title),
+                                );
+                              },
                             );
                           },
                         ),
                       ),
-                    ),
-
-                    // Wishlist Cards SliverList (120 FPS)
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg + 4,
-                        AppSpacing.md,
-                        AppSpacing.lg + 4,
-                        AppSpacing.xxl + AppSpacing.xl,
-                      ),
-                      sliver: SliverList.separated(
-                        itemCount: filtered.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.md),
-                        itemBuilder: (context, index) {
-                          final item = filtered[index];
-                          final heroTag = isLoading
-                              ? null
-                              : AppHeroTags.wishlistProduct(item.id);
-                          return WishlistItemCard(
-                            item: item,
-                            heroTag: heroTag,
-                            onTap: isLoading
-                                ? null
-                                : () {
-                                    unawaited(
-                                      context.push(
-                                        AppRoutes.productDetailsPath(item.id),
-                                        extra: ProductHeroArgs(
-                                          heroTag: heroTag!,
-                                          previewImageAsset: item.imageAsset,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                            onRemove: () => context
-                                .read<WishlistCubit>()
-                                .removeItem(item.id),
-                            onAddToCart: () async {
-                              final ok = await context
-                                  .read<WishlistCubit>()
-                                  .addSingleToCart(item);
-                              if (!ok || !context.mounted) return;
-                              final lang = Localizations.localeOf(context)
-                                  .languageCode;
-                              final title =
-                                  item.customName(lang) ??
-                                  WishlistItemCard.localizedTitle(
-                                    item.key,
-                                    l10n,
-                                  );
-                              AppFeedback.showSuccess(
-                                context,
-                                l10n.homeAddedToCart(title),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

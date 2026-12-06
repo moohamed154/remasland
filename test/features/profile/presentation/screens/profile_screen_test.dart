@@ -167,7 +167,9 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('account_details_name_field')), findsNothing);
 
-      // Open Edit Profile sheet, focus email field, then press Back (pop).
+      // Scroll back to top so the header edit button is in viewport, then open Edit Profile sheet.
+      await tester.drag(find.byType(ListView), const Offset(0, 400));
+      await tester.pumpAndSettle();
       final editBtn = find.byKey(const Key('profile_edit_btn'));
       await tester.ensureVisible(editBtn);
       await tester.pumpAndSettle();

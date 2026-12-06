@@ -58,6 +58,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navCart => 'السلة';
 
   @override
+  String get navChatbot => 'مساعد آلي';
+
+  @override
   String get navWishlist => 'المفضلة';
 
   @override
@@ -1180,4 +1183,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoriesFilterReset => 'إعادة تعيين';
+
+  @override
+  String get chatbotTitle => 'مساعد ريماس لاند';
+
+  @override
+  String get chatbotOnlineStatus => 'متصل الآن • جاهز لمساعدتك';
+
+  @override
+  String get chatbotWelcomeMessage =>
+      'أهلاً بك في ريماس لاند! 🥛 أنا مساعدك الذكي، اسألني عن منتجاتنا الطازجة، عروض الأسبوع، التوصيل المبرد، أو خدمة العملاء.';
+
+  @override
+  String get chatbotInputHint => 'اكتب رسالتك هنا...';
+
+  @override
+  String get chatbotSendTooltip => 'إرسال';
+
+  @override
+  String get chatbotClearTooltip => 'محادثة جديدة';
+
+  @override
+  String get chatbotQuickProducts => 'المنتجات الطازجة';
+
+  @override
+  String get chatbotQuickOffers => 'عروض الأسبوع';
+
+  @override
+  String get chatbotQuickDelivery => 'التوصيل المبرد';
+
+  @override
+  String get chatbotQuickHotline => 'الخط الساخن 15446';
+
+  @override
+  String get chatbotReplyProducts =>
+      'لدينا تشكيلة يومية طازجة من الحليب المبستر، الأجبان الطبيعية (فيتا وبراميلي)، الزبدة والقشطة البلدي، والزبادي الطبيعي 100%. يمكنك تصفحها كلها من قسم الأقسام.';
+
+  @override
+  String get chatbotReplyOffers =>
+      'تقدر تستفيد من عروض الأسبوع وكرتون التوفير بخصومات حصرية وتوصيل مبرد مجاني على الطلبات المؤهلة. افتح قسم الأقسام ← عروض الأسبوع!';
+
+  @override
+  String get chatbotReplyDelivery =>
+      'بنوصل كل منتجاتنا بسيارات مجهزة بنظام تبريد مستمر عشان توصلك طازجة لباب البيت خلال 60 دقيقة.';
+
+  @override
+  String get chatbotReplyHotline =>
+      'تقدر تتواصل مع خدمة عملاء ريماس لاند في أي وقت على الخط الساخن 15446 — متاحين على مدار 24 ساعة!';
+
+  @override
+  String get chatbotReplyDefault =>
+      'شكراً لتواصلك مع مساعد ريماس لاند! 😊 تقدر تسألني عن المنتجات، عروض الأسبوع، التوصيل المبرد، أو تتواصل معنا مباشرة على الخط الساخن 15446 على مدار 24 ساعة.';
 }

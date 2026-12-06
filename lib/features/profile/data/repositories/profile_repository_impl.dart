@@ -77,7 +77,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       }
       await storage.remove(StorageKeys.pendingProfileEmail);
       await storage.remove(StorageKeys.pendingProfileEmail);
-    await storage.remove(StorageKeys.pendingProfileGender);
+      await storage.remove(StorageKeys.pendingProfileGender);
       await storage.remove(StorageKeys.pendingProfileBirthDate);
       await storage.remove(StorageKeys.pendingProfileNationality);
       await storage.remove(StorageKeys.pendingProfilePhone);

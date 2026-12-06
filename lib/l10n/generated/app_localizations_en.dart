@@ -58,6 +58,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCart => 'Cart';
 
   @override
+  String get navChatbot => 'Assistant';
+
+  @override
   String get navWishlist => 'Wishlist';
 
   @override
@@ -1189,4 +1192,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesFilterReset => 'Reset';
+
+  @override
+  String get chatbotTitle => 'Remas Land Assistant';
+
+  @override
+  String get chatbotOnlineStatus => 'Online • Ready to help';
+
+  @override
+  String get chatbotWelcomeMessage =>
+      'Welcome to Remas Land! 🥛 I\'m your smart assistant. Ask me about our fresh dairy products, weekly offers, chilled delivery, or customer care.';
+
+  @override
+  String get chatbotInputHint => 'Type your message...';
+
+  @override
+  String get chatbotSendTooltip => 'Send';
+
+  @override
+  String get chatbotClearTooltip => 'New chat';
+
+  @override
+  String get chatbotQuickProducts => 'Fresh Products';
+
+  @override
+  String get chatbotQuickOffers => 'Weekly Offers';
+
+  @override
+  String get chatbotQuickDelivery => 'Chilled Delivery';
+
+  @override
+  String get chatbotQuickHotline => 'Hotline 15446';
+
+  @override
+  String get chatbotReplyProducts =>
+      'We offer daily fresh pasteurized milk, natural cheeses (Feta & Baramili), pure farm butter & cream, and 100% natural yogurt. Explore them all in the Categories tab!';
+
+  @override
+  String get chatbotReplyOffers =>
+      'Enjoy weekly offers and value boxes with exclusive savings plus free chilled delivery on eligible orders. Check Categories -> Weekly Offers!';
+
+  @override
+  String get chatbotReplyDelivery =>
+      'All orders are transported in continuously refrigerated vehicles so your dairy arrives farm-fresh to your door within 60 minutes.';
+
+  @override
+  String get chatbotReplyHotline =>
+      'You can reach Remas Land Customer Care anytime on hotline 15446 — available 24/7!';
+
+  @override
+  String get chatbotReplyDefault =>
+      'Thanks for messaging Remas Land Assistant! 😊 Ask me about our products, weekly offers, chilled delivery, or call our 24/7 hotline 15446 anytime.';
 }
