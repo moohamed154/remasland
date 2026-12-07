@@ -189,6 +189,112 @@ void main() {
     },
   );
 
+  testWidgets(
+    'profile photo preview opens full-screen viewer across full viewport width and closes cleanly',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      // Valid 1x1 transparent PNG base64
+      const samplePngBase64 =
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+      final repo = _MockProfileRepository();
+      final localStorage = _MockLocalStorage();
+      final secureStorage = _MockSecureStorage();
+
+      when(() => localStorage.getString(any())).thenReturn(null);
+      when(() => localStorage.setString(any(), any()))
+          .thenAnswer((_) async => true);
+      when(secureStorage.readAccessToken).thenAnswer((_) async => 'token');
+      when(secureStorage.clearAll).thenAnswer((_) async {});
+
+      const profile = UserProfile(
+        id: 1,
+        name: 'Mostafa Tarek',
+        email: 'mostafa@remasland.com',
+        phone: '+201012345678',
+        points: 200,
+        ordersCount: 1,
+        wishlistCount: 2,
+        addressLabel: 'Home',
+        addressLine: 'New Cairo',
+        avatarBase64: samplePngBase64,
+      );
+
+      when(
+        () => repo.fetchProfile(
+          cancelToken: any(named: 'cancelToken'),
+          forceRefresh: any(named: 'forceRefresh'),
+        ),
+      ).thenAnswer((_) async => const Success<UserProfile>(profile));
+
+      final sessionCubit = SessionCubit(secureStorage);
+      final themeCubit = ThemeCubit(localStorage);
+      final localeCubit = LocaleCubit(localStorage);
+      final catalogSyncCubit = CatalogSyncCubit();
+      final profileCubit = ProfileCubit(
+        repository: repo,
+        sessionCubit: sessionCubit,
+      );
+      await profileCubit.loadProfile();
+
+      addTearDown(() async {
+        await profileCubit.close();
+        await catalogSyncCubit.close();
+        await localeCubit.close();
+        await themeCubit.close();
+        await sessionCubit.close();
+      });
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<SessionCubit>.value(value: sessionCubit),
+            BlocProvider<ThemeCubit>.value(value: themeCubit),
+            BlocProvider<LocaleCubit>.value(value: localeCubit),
+            BlocProvider<CatalogSyncCubit>.value(value: catalogSyncCubit),
+            BlocProvider<ProfileCubit>.value(value: profileCubit),
+          ],
+          child: MaterialApp(
+            locale: const Locale('ar'),
+            theme: AppTheme.light(const Locale('ar')),
+            darkTheme: AppTheme.dark(const Locale('ar')),
+            themeMode: ThemeMode.dark,
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ProfileScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('profile_header_avatar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('photo_source_view')));
+      await tester.pumpAndSettle();
+
+      final fullscreenFinder = find.byKey(
+        const Key('photo_preview_fullscreen'),
+      );
+      expect(fullscreenFinder, findsOneWidget);
+      expect(tester.getSize(fullscreenFinder), const Size(390, 844));
+      expect(find.byKey(const Key('photo_preview_image')), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const Key('photo_preview_image'))).width,
+        390,
+      );
+
+      await tester.tap(find.byKey(const Key('photo_preview_close_btn')));
+      await tester.pumpAndSettle();
+      expect(fullscreenFinder, findsNothing);
+    },
+  );
+
   test('registration fields persist into LocalStorage and surface in ProfileRepositoryImpl.fetchProfile', () async {
     final storage = _InMemoryLocalStorage();
     final authRemote = _MockAuthRemoteDataSource();

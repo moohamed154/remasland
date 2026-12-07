@@ -37,9 +37,9 @@ class ProfileScreen extends StatelessWidget {
       final picker = ImagePicker();
       final picked = await picker.pickImage(
         source: source,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 78,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
       );
       if (picked == null) return (base64: null, error: null);
       final bytes = await picked.readAsBytes();
@@ -62,6 +62,7 @@ class ProfileScreen extends StatelessWidget {
     required String initials,
   }) {
     final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
     final l10n = context.l10n;
     Uint8List? bytes;
     try {
@@ -72,70 +73,105 @@ class ProfileScreen extends StatelessWidget {
 
     return showDialog<void>(
       context: context,
-      barrierColor: colorScheme.scrim.withValues(alpha: 0.85),
+      useSafeArea: false,
+      barrierColor: colorScheme.scrim,
       builder: (dialogCtx) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(AppSpacing.lg),
+        return Dialog.fullscreen(
+          key: const Key('photo_preview_fullscreen'),
+          backgroundColor: colorScheme.scrim,
           child: Stack(
-            alignment: Alignment.center,
+            fit: StackFit.expand,
             children: <Widget>[
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 420,
-                  maxHeight: 520,
+              // Full-screen zoomable & pannable photo canvas
+              if (bytes != null)
+                InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 4,
+                  child: SizedBox.expand(
+                    child: Center(
+                      child: Image.memory(
+                        bytes,
+                        key: const Key('photo_preview_image'),
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => _ProfileAvatar(
+                          initials: initials,
+                          borderColor: appColors.onBanner,
+                          size: 160,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Center(
+                  child: _ProfileAvatar(
+                    initials: initials,
+                    borderColor: appColors.onBanner,
+                    size: 160,
+                  ),
                 ),
-                child: ClipRRect(
-                  borderRadius: AppRadius.xlBorder,
-                  child: ColoredBox(
-                    color: colorScheme.surface,
-                    child: bytes != null
-                        ? InteractiveViewer(
-                            maxScale: 4,
-                            child: Image.memory(
-                              bytes,
-                              fit: BoxFit.contain,
-                              gaplessPlayback: true,
-                              errorBuilder: (_, _, _) => Padding(
-                                padding: const EdgeInsets.all(AppSpacing.xxl),
-                                child: _ProfileAvatar(
-                                  initials: initials,
-                                  borderColor: colorScheme.primary,
-                                  size: 140,
+              // Subtle top scrim bar with title and accessible close button
+              PositionedDirectional(
+                top: 0,
+                start: 0,
+                end: 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        colorScheme.scrim.withValues(alpha: 0.72),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              l10n.profileViewPhoto,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: appColors.onBanner,
+                              ),
+                            ),
+                          ),
+                          Semantics(
+                            button: true,
+                            label: l10n.profileCancel,
+                            child: Material(
+                              color: appColors.onBanner.withValues(alpha: 0.16),
+                              shape: const CircleBorder(),
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: IconButton(
+                                  key: const Key('photo_preview_close_btn'),
+                                  onPressed: () =>
+                                      Navigator.of(dialogCtx).pop(),
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    color: appColors.onBanner,
+                                  ),
                                 ),
                               ),
                             ),
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.all(AppSpacing.xxl),
-                            child: _ProfileAvatar(
-                              initials: initials,
-                              borderColor: colorScheme.primary,
-                              size: 140,
-                            ),
                           ),
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                top: AppSpacing.sm,
-                end: AppSpacing.sm,
-                child: Semantics(
-                  button: true,
-                  label: l10n.profileCancel,
-                  child: Material(
-                    color: colorScheme.surface.withValues(alpha: 0.9),
-                    shape: const CircleBorder(),
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: IconButton(
-                        key: const Key('photo_preview_close_btn'),
-                        onPressed: () => Navigator.of(dialogCtx).pop(),
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: colorScheme.onSurface,
-                        ),
+                        ],
                       ),
                     ),
                   ),
