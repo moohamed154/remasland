@@ -62,23 +62,26 @@ void main() {
       },
     );
 
-    test('defines high-contrast tonal button colors in Light and Dark themes', () {
-      final lightScheme = AppTheme.light(const Locale('ar')).colorScheme;
-      final darkScheme = AppTheme.dark(const Locale('ar')).colorScheme;
+    test(
+      'defines high-contrast tonal button colors in Light and Dark themes',
+      () {
+        final lightScheme = AppTheme.light(const Locale('ar')).colorScheme;
+        final darkScheme = AppTheme.dark(const Locale('ar')).colorScheme;
 
-      expect(
-        lightScheme.secondaryContainer.computeLuminance(),
-        greaterThan(0.8),
-      );
-      expect(
-        lightScheme.onSecondaryContainer.computeLuminance(),
-        lessThan(0.1),
-      );
-      expect(darkScheme.secondaryContainer.computeLuminance(), lessThan(0.1));
-      expect(
-        darkScheme.onSecondaryContainer.computeLuminance(),
-        greaterThan(0.8),
-      );
-    });
+        expect(
+          lightScheme.secondaryContainer.computeLuminance(),
+          greaterThan(0.8),
+        );
+        expect(
+          lightScheme.onSecondaryContainer.computeLuminance(),
+          lessThan(0.1),
+        );
+        expect(darkScheme.secondaryContainer.computeLuminance(), lessThan(0.1));
+        expect(
+          darkScheme.onSecondaryContainer.computeLuminance(),
+          greaterThan(0.8),
+        );
+      },
+    );
   });
 }

@@ -292,70 +292,83 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         Row(
                           children: <Widget>[
                             Expanded(
-                              child: TextField(
-                                controller: _searchController,
-                                onChanged: _onSearchChanged,
-                                onSubmitted: _onSearchSubmitted,
-                                textInputAction: TextInputAction.search,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: colorScheme.onSurface,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: l10n.categoriesSearchHint,
-                                  filled: true,
-                                  fillColor: context.isDarkMode
-                                      ? appColors.inputFill
-                                      : colorScheme.surface,
-                                  prefixIcon: Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: AppSpacing.md + 2,
-                                      end: AppSpacing.sm,
+                              child: ValueListenableBuilder<TextEditingValue>(
+                                valueListenable: _searchController,
+                                builder: (context, value, _) {
+                                  final hasText = value.text.isNotEmpty;
+                                  return TextField(
+                                    controller: _searchController,
+                                    onChanged: _onSearchChanged,
+                                    onSubmitted: _onSearchSubmitted,
+                                    textInputAction: TextInputAction.search,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      color: colorScheme.onSurface,
                                     ),
-                                    child: SvgPicture.asset(
-                                      AppAssets.icSearch,
-                                      width: 20,
-                                      height: 20,
-                                      colorFilter: ColorFilter.mode(
-                                        appColors.textMuted,
-                                        BlendMode.srcIn,
+                                    decoration: InputDecoration(
+                                      hintText: l10n.categoriesSearchHint,
+                                      hintStyle: TextStyle(
+                                        fontSize: 13,
+                                        color: appColors.textMuted,
+                                        fontWeight: FontWeight.w500,
                                       ),
-                                    ),
-                                  ),
-                                  suffixIcon:
-                                      ValueListenableBuilder<TextEditingValue>(
-                                        valueListenable: _searchController,
-                                        builder: (context, value, _) {
-                                          if (value.text.isEmpty) {
-                                            return const SizedBox.shrink();
-                                          }
-                                          return IconButton(
-                                            onPressed: _onSearchCleared,
-                                            icon: Icon(
-                                              Icons.close_rounded,
-                                              size: 18,
-                                              color: appColors.textMuted,
+                                      filled: true,
+                                      fillColor: context.isDarkMode
+                                          ? appColors.inputFill
+                                          : colorScheme.surface,
+                                      prefixIconConstraints:
+                                          const BoxConstraints(
+                                            minWidth: 40,
+                                            minHeight: 40,
+                                          ),
+                                      prefixIcon: Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                              start: AppSpacing.md,
+                                              end: AppSpacing.xs,
                                             ),
-                                          );
-                                        },
+                                        child: SvgPicture.asset(
+                                          AppAssets.icSearch,
+                                          width: 19,
+                                          height: 19,
+                                          colorFilter: ColorFilter.mode(
+                                            appColors.textMuted,
+                                            BlendMode.srcIn,
+                                          ),
+                                        ),
                                       ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.lg,
-                                    vertical: AppSpacing.md,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: AppRadius.mdBorder,
-                                    borderSide: BorderSide(
-                                      color: appColors.cardBorder,
+                                      suffixIcon: hasText
+                                          ? IconButton(
+                                              onPressed: _onSearchCleared,
+                                              icon: Icon(
+                                                Icons.close_rounded,
+                                                size: 18,
+                                                color: appColors.textMuted,
+                                              ),
+                                            )
+                                          : null,
+                                      contentPadding:
+                                          const EdgeInsetsDirectional.only(
+                                            start: AppSpacing.xs,
+                                            end: AppSpacing.md,
+                                            top: AppSpacing.md,
+                                            bottom: AppSpacing.md,
+                                          ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: AppRadius.mdBorder,
+                                        borderSide: BorderSide(
+                                          color: appColors.cardBorder,
+                                        ),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: AppRadius.mdBorder,
+                                        borderSide: BorderSide(
+                                          color: appColors.cardBorder,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: AppRadius.mdBorder,
-                                    borderSide: BorderSide(
-                                      color: appColors.cardBorder,
-                                    ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
@@ -637,7 +650,7 @@ class _SeasonalHeroCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.lgBorder,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 142),
+          constraints: const BoxConstraints(minHeight: 148),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: AppRadius.lgBorder,
@@ -650,113 +663,146 @@ class _SeasonalHeroCard extends StatelessWidget {
                 ? Border.all(color: appColors.cardBorder)
                 : null,
           ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 2,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: appColors.bannerBadgeBg,
+                            borderRadius: AppRadius.pillBorder,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              SvgPicture.asset(
+                                AppAssets.icLeaf,
+                                width: 13,
+                                height: 13,
+                                colorFilter: ColorFilter.mode(
+                                  appColors.bannerBadgeText,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.homeNaturalBadge,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: appColors.bannerBadgeText,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: appColors.bannerBadgeBg,
-                          borderRadius: AppRadius.pillBorder,
+                        const SizedBox(height: AppSpacing.xs + 2),
+                        Text(
+                          l10n.homeHeroTitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16.5,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
+                            color: appColors.onBanner,
+                          ),
                         ),
-                        child: Row(
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.homeHeroSubtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            height: 1.35,
+                            color: appColors.bannerSubtitle,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                l10n.categoriesHeroCta,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: appColors.bannerBadgeText,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
                             SvgPicture.asset(
-                              AppAssets.icLeaf,
-                              width: 13,
-                              height: 13,
+                              AppAssets.icArrowForward,
+                              width: 14,
+                              height: 14,
+                              matchTextDirection: true,
                               colorFilter: ColorFilter.mode(
                                 appColors.bannerBadgeText,
                                 BlendMode.srcIn,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.homeNaturalBadge,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
-                                color: appColors.bannerBadgeText,
-                              ),
-                            ),
                           ],
                         ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 112,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      Image.asset(
+                        AppAssets.catHeroDairy,
+                        fit: BoxFit.cover,
+                        cacheWidth: 320,
+                        semanticLabel: l10n.homeHeroTitle,
                       ),
-                      const SizedBox(height: AppSpacing.xs + 2),
-                      Text(
-                        l10n.homeHeroTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: appColors.onBanner,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.homeHeroSubtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: appColors.bannerSubtitle,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              l10n.categoriesHeroCta,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: appColors.bannerBadgeText,
-                              ),
+                      PositionedDirectional(
+                        top: 0,
+                        bottom: 0,
+                        start: 0,
+                        width: 24,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: AlignmentDirectional.centerStart,
+                              end: AlignmentDirectional.centerEnd,
+                              colors: <Color>[
+                                appColors.bannerEnd,
+                                appColors.bannerEnd.withValues(alpha: 0),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          SvgPicture.asset(
-                            AppAssets.icArrowForward,
-                            width: 14,
-                            height: 14,
-                            matchTextDirection: true,
-                            colorFilter: ColorFilter.mode(
-                              appColors.bannerBadgeText,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-              SizedBox(
-                width: 120,
-                height: 142,
-                child: Image.asset(
-                  AppAssets.catHeroDairy,
-                  fit: BoxFit.cover,
-                  cacheWidth: 320,
-                  semanticLabel: l10n.homeHeroTitle,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

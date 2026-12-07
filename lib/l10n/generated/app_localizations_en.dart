@@ -259,7 +259,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoriesSearchHint => 'Search category or product...';
+  String get categoriesSearchHint => 'Search Remas Land products...';
 
   @override
   String get categoriesHeroCta => 'Discover Exclusive Offers';

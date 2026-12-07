@@ -569,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoriesSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search category or product...'**
+  /// **'Search Remas Land products...'**
   String get categoriesSearchHint;
 
   /// No description provided for @categoriesHeroCta.

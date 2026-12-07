@@ -255,7 +255,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get categoriesSearchHint => 'ابحث عن قسم أو منتج...';
+  String get categoriesSearchHint => 'ابحث عن منتجات ريماس لاند...';
 
   @override
   String get categoriesHeroCta => 'اكتشف العروض الحصرية';
