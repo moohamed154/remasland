@@ -13,6 +13,9 @@ abstract final class AppTheme {
     const colorScheme = ColorScheme.light(
       primary: AppColors.navyPrimary,
       secondary: AppColors.navyGradientEnd,
+      onSecondary: Colors.white,
+      secondaryContainer: AppColors.lightTileSurface,
+      onSecondaryContainer: AppColors.navyPrimary,
       onSurface: AppColors.lightTextPrimary,
       error: AppColors.errorLight,
       outline: AppColors.lightBorder,
@@ -32,6 +35,8 @@ abstract final class AppTheme {
       onPrimary: Colors.white,
       secondary: AppColors.darkPrimary,
       onSecondary: Colors.white,
+      secondaryContainer: AppColors.darkTileSurfaceAlt,
+      onSecondaryContainer: AppColors.darkTextPrimary,
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkTextPrimary,
       error: AppColors.errorDark,
