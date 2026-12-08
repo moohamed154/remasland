@@ -230,104 +230,113 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                     AppSpacing.lg,
                     AppSpacing.sm,
                   ),
-                  child: TextField(
-                    controller: _searchController,
-                    textInputAction: TextInputAction.search,
-                    onChanged: (q) => context
-                        .read<CategoryProductsCubit>()
-                        .updateSearchQuery(q),
-                    onSubmitted: (q) =>
-                        context.read<CategoryProductsCubit>().submitSearch(q),
-                    decoration: InputDecoration(
-                      hintText: l10n.categorySearchProductsHint,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _searchController,
-                        builder: (context, value, _) {
-                          if (value.text.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          return IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              context
-                                  .read<CategoryProductsCubit>()
-                                  .clearSearch();
-                            },
-                            icon: Icon(
-                              Icons.close_rounded,
-                              size: 18,
-                              color: appColors.textMuted,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _searchController,
+                    builder: (context, value, _) {
+                      final hasText = value.text.isNotEmpty;
+                      return TextField(
+                        controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        onChanged: (q) => context
+                            .read<CategoryProductsCubit>()
+                            .updateSearchQuery(q),
+                        onSubmitted: (q) => context
+                            .read<CategoryProductsCubit>()
+                            .submitSearch(q),
+                        decoration: InputDecoration(
+                          hintText: l10n.categorySearchProductsHint,
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: hasText
+                              ? IconButton(
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    context
+                                        .read<CategoryProductsCubit>()
+                                        .clearSearch();
+                                  },
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                    color: appColors.textMuted,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      );
+                    },
                   ),
                 ),
                 Expanded(
-                  child: BlocConsumer<CategoryProductsCubit, CategoryProductsState>(
-                    listenWhen: (prev, curr) => prev.failure != curr.failure,
-                    listener: (context, state) {
-                      final err = state.failure;
-                      if (err != null && state.products.isNotEmpty) {
-                        AppFeedback.showFailure(context, err);
-                      }
-                    },
-                    builder: (context, state) {
-                      final isLoading =
-                          state.status == CategoryProductsStatus.initial ||
-                          state.status == CategoryProductsStatus.loading;
-                      final isBusy = isLoading || state.isSearching;
-                      if (state.status == CategoryProductsStatus.failure &&
-                          state.products.isEmpty &&
-                          !state.isSearching) {
-                        return AppErrorView(
-                          failure: state.failure,
-                          onRetry: () => context
-                              .read<CategoryProductsCubit>()
-                              .loadProducts(widget.categoryKey),
-                        );
-                      }
+                  child:
+                      BlocConsumer<
+                        CategoryProductsCubit,
+                        CategoryProductsState
+                      >(
+                        listenWhen: (prev, curr) =>
+                            prev.failure != curr.failure,
+                        buildWhen: (prev, curr) =>
+                            prev.status != curr.status ||
+                            prev.products != curr.products ||
+                            prev.isSearching != curr.isSearching ||
+                            prev.failure != curr.failure,
+                        listener: (context, state) {
+                          final err = state.failure;
+                          if (err != null && state.products.isNotEmpty) {
+                            AppFeedback.showFailure(context, err);
+                          }
+                        },
+                        builder: (context, state) {
+                          final isLoading =
+                              state.status == CategoryProductsStatus.initial ||
+                              state.status == CategoryProductsStatus.loading;
+                          final isBusy = isLoading || state.isSearching;
+                          if (state.status == CategoryProductsStatus.failure &&
+                              state.products.isEmpty &&
+                              !state.isSearching) {
+                            return AppErrorView(
+                              failure: state.failure,
+                              onRetry: () => context
+                                  .read<CategoryProductsCubit>()
+                                  .loadProducts(widget.categoryKey),
+                            );
+                          }
 
-                      final items = isBusy
-                          ? CategoryProduct.placeholders
-                          : state.products;
+                          final items = isBusy
+                              ? CategoryProduct.placeholders
+                              : state.products;
 
-                      if (items.isEmpty) {
-                        return RefreshIndicator(
-                          onRefresh: () => context
-                              .read<CategoryProductsCubit>()
-                              .loadProducts(
-                                widget.categoryKey,
-                                forceRefresh: true,
-                              ),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) =>
-                                SingleChildScrollView(
-                                  physics:
-                                      const AlwaysScrollableScrollPhysics(),
-                                  child: ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      minHeight: constraints.maxHeight,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        l10n.categoriesEmptySearch,
-                                        style: TextStyle(
-                                          color: appColors.textSecondary,
+                          if (items.isEmpty) {
+                            return RefreshIndicator(
+                              onRefresh: () => context
+                                  .read<CategoryProductsCubit>()
+                                  .loadProducts(
+                                    widget.categoryKey,
+                                    forceRefresh: true,
+                                  ),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) =>
+                                    SingleChildScrollView(
+                                      physics:
+                                          const AlwaysScrollableScrollPhysics(),
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minHeight: constraints.maxHeight,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            l10n.categoriesEmptySearch,
+                                            style: TextStyle(
+                                              color: appColors.textSecondary,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                          ),
-                        );
-                      }
+                              ),
+                            );
+                          }
 
-                      return LayoutBuilder(
-                        builder: (context, constraints) {
-                          final width = constraints.maxWidth;
+                          final width = MediaQuery.sizeOf(context).width;
                           final cols = AppBreakpoints.isDesktop(width)
                               ? 4
                               : AppBreakpoints.isTablet(width)
@@ -343,6 +352,8 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                             child: AppSkeletonizer(
                               enabled: isBusy,
                               child: GridView.builder(
+                                scrollCacheExtent:
+                                    const ScrollCacheExtent.pixels(600),
                                 physics: isBusy
                                     ? const NeverScrollableScrollPhysics()
                                     : const AlwaysScrollableScrollPhysics(),
@@ -445,9 +456,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                             ),
                           );
                         },
-                      );
-                    },
-                  ),
+                      ),
                 ),
               ],
             ),
@@ -532,9 +541,9 @@ class _CategoryProductCardState extends State<_CategoryProductCard> {
     return Material(
       color: colorScheme.surface,
       borderRadius: AppRadius.lgBorder,
-      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        borderRadius: AppRadius.lgBorder,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.sm + 2),
           decoration: BoxDecoration(
@@ -554,7 +563,7 @@ class _CategoryProductCardState extends State<_CategoryProductCard> {
                         color: appColors.tileSurface,
                         borderRadius: AppRadius.mdBorder,
                       ),
-                      clipBehavior: Clip.antiAlias,
+                      clipBehavior: Clip.hardEdge,
                       child: heroTag != null
                           ? Hero(
                               tag: heroTag,
@@ -566,6 +575,7 @@ class _CategoryProductCardState extends State<_CategoryProductCard> {
                                 height: double.infinity,
                                 fit: BoxFit.cover,
                                 cacheWidth: 320,
+                                gaplessPlayback: true,
                                 semanticLabel: title,
                               ),
                             )
@@ -575,6 +585,7 @@ class _CategoryProductCardState extends State<_CategoryProductCard> {
                               height: double.infinity,
                               fit: BoxFit.cover,
                               cacheWidth: 320,
+                              gaplessPlayback: true,
                               semanticLabel: title,
                             ),
                     ),

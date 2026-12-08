@@ -52,18 +52,20 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
   }) {
     return safeApiCall<List<CategoryProduct>>(() async {
       final trimmed = query?.trim();
-      final response = await _apiClient.get<Map<String, dynamic>>(
+      final token = cancelToken is CancelToken ? cancelToken : null;
+      final productsFuture = _apiClient.get<Map<String, dynamic>>(
         ApiEndpoints.categoryProducts(categoryKey),
         queryParameters: trimmed != null && trimmed.isNotEmpty
             ? <String, dynamic>{'q': trimmed}
             : null,
-        cancelToken: cancelToken is CancelToken ? cancelToken : null,
+        cancelToken: token,
         forceRefresh: forceRefresh,
       );
+      final cartQtyFuture = _fetchCartQuantities(cancelToken: token);
+
+      final response = await productsFuture;
+      final cartQtyById = await cartQtyFuture;
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
-      final cartQtyById = await _fetchCartQuantities(
-        cancelToken: cancelToken is CancelToken ? cancelToken : null,
-      );
       return rawList
           .whereType<Map<String, dynamic>>()
           .map((json) => _productFromJson(json, cartQtyById: cartQtyById))

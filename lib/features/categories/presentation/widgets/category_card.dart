@@ -1,6 +1,5 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
@@ -76,6 +75,33 @@ class CategoryCard extends StatelessWidget {
                   if (heroTag != null)
                     Hero(
                       tag: heroTag!,
+                      child: RepaintBoundary(
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: context.isDarkMode
+                                ? appColors.tileSurfaceAlt
+                                : appColors.tileSurface,
+                            borderRadius: AppRadius.mdBorder,
+                          ),
+                          alignment: Alignment.center,
+                          child: SvgPicture.asset(
+                            category.iconAsset,
+                            width: 22,
+                            height: 22,
+                            colorFilter: ColorFilter.mode(
+                              context.isDarkMode
+                                  ? appColors.linkAccent
+                                  : colorScheme.onSurface,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    RepaintBoundary(
                       child: Container(
                         width: 40,
                         height: 40,
@@ -96,29 +122,6 @@ class CategoryCard extends StatelessWidget {
                                 : colorScheme.onSurface,
                             BlendMode.srcIn,
                           ),
-                        ),
-                      ),
-                    )
-                  else
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: context.isDarkMode
-                            ? appColors.tileSurfaceAlt
-                            : appColors.tileSurface,
-                        borderRadius: AppRadius.mdBorder,
-                      ),
-                      alignment: Alignment.center,
-                      child: SvgPicture.asset(
-                        category.iconAsset,
-                        width: 22,
-                        height: 22,
-                        colorFilter: ColorFilter.mode(
-                          context.isDarkMode
-                              ? appColors.linkAccent
-                              : colorScheme.onSurface,
-                          BlendMode.srcIn,
                         ),
                       ),
                     ),
@@ -160,7 +163,7 @@ class CategoryCard extends StatelessWidget {
                     color: appColors.tileSurfaceAlt,
                     borderRadius: AppRadius.mdBorder,
                   ),
-                  clipBehavior: Clip.antiAlias,
+                  clipBehavior: Clip.hardEdge,
                   alignment: Alignment.center,
                   child: category.imageAsset != null
                       ? Image.asset(
@@ -168,7 +171,8 @@ class CategoryCard extends StatelessWidget {
                           width: double.infinity,
                           height: double.infinity,
                           fit: BoxFit.cover,
-                          cacheWidth: 360,
+                          cacheWidth: 320,
+                          gaplessPlayback: true,
                           semanticLabel: title,
                         )
                       : SvgPicture.asset(
@@ -225,15 +229,10 @@ class CategoryCard extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: SvgPicture.asset(
-                      AppAssets.icArrowForward,
-                      width: 13,
-                      height: 13,
-                      matchTextDirection: true,
-                      colorFilter: ColorFilter.mode(
-                        appColors.linkAccent,
-                        BlendMode.srcIn,
-                      ),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 14,
+                      color: appColors.linkAccent,
                     ),
                   ),
                 ],

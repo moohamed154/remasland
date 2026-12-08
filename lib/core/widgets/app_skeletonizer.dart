@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
-import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 /// Centralized, theme-aware Skeletonizer wrapper for all box widget trees.
@@ -43,10 +42,6 @@ class AppSkeletonizer extends StatelessWidget {
       enabled: enabled,
       effect: effectFor(context),
       ignoreContainers: ignoreContainers,
-      enableSwitchAnimation: !MediaQuery.disableAnimationsOf(context),
-      switchAnimationConfig: const SwitchAnimationConfig(
-        duration: AppDurations.normal,
-      ),
       child: child,
     );
   }
