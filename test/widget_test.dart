@@ -23,6 +23,9 @@ import 'package:remas_land/features/categories/domain/entities/dairy_category.da
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
+import 'package:remas_land/features/chatbot/domain/entities/chat_message.dart';
+import 'package:remas_land/features/chatbot/domain/repositories/chatbot_repository.dart';
+import 'package:remas_land/features/chatbot/presentation/cubit/chatbot_cubit.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.dart';
@@ -52,6 +55,8 @@ class _MockCheckoutRepository extends Mock implements CheckoutRepository;
 
 class _MockProfileRepository extends Mock implements ProfileRepository;
 
+class _MockChatbotRepository extends Mock implements ChatbotRepository;
+
 void main() {
   late _MockLocalStorage localStorage;
   late _MockSecureStorage secureStorage;
@@ -67,6 +72,7 @@ void main() {
     final wishlistRepo = _MockWishlistRepository();
     final checkoutRepo = _MockCheckoutRepository();
     final profileRepo = _MockProfileRepository();
+    final chatbotRepo = _MockChatbotRepository();
 
     when(() => localStorage.getString(any())).thenReturn(null);
     when(() => localStorage.setString(any(), any()))
@@ -209,6 +215,31 @@ void main() {
       ),
     );
 
+    when(
+      () => chatbotRepo.fetchMessages(cancelToken: any(named: 'cancelToken')),
+    ).thenAnswer(
+      (_) async => const Success<List<ChatMessage>>(<ChatMessage>[]),
+    );
+    when(() => chatbotRepo.sendMessage(any())).thenAnswer((invocation) async {
+      final msg = invocation.positionalArguments.first as String;
+      return Success<({ChatMessage userMessage, ChatMessage botMessage})>((
+        userMessage: ChatMessage(
+          id: 'u_test',
+          text: msg,
+          isUser: true,
+          createdAt: DateTime(2026, 12, 8),
+        ),
+        botMessage: ChatMessage(
+          id: 'b_test',
+          text: 'الخط الساخن 15446 متاح 24 ساعة!',
+          isUser: false,
+          createdAt: DateTime(2026, 12, 8),
+        ),
+      ));
+    });
+    when(chatbotRepo.clearHistory)
+        .thenAnswer((_) async => const Success<void>(null));
+
     final sessionCubit = SessionCubit(secureStorage);
     await sessionCubit.checkSession();
 
@@ -265,6 +296,10 @@ void main() {
           repository: sl<ProfileRepository>(),
           sessionCubit: sl<SessionCubit>(),
         ),
+      )
+      ..registerLazySingleton<ChatbotRepository>(() => chatbotRepo)
+      ..registerFactory<ChatbotCubit>(
+        () => ChatbotCubit(sl<ChatbotRepository>()),
       );
   });
 

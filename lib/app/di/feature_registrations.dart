@@ -18,6 +18,9 @@ import 'package:remas_land/features/categories/data/repositories/categories_repo
 import 'package:remas_land/features/categories/domain/repositories/categories_repository.dart';
 import 'package:remas_land/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
+import 'package:remas_land/features/chatbot/data/repositories/chatbot_repository_impl.dart';
+import 'package:remas_land/features/chatbot/domain/repositories/chatbot_repository.dart';
+import 'package:remas_land/features/chatbot/presentation/cubit/chatbot_cubit.dart';
 import 'package:remas_land/features/checkout/data/datasources/checkout_remote_ds.dart';
 import 'package:remas_land/features/checkout/data/repositories/checkout_repository_impl.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
@@ -169,5 +172,12 @@ void registerFeatureDependencies() {
         repository: sl<NotificationsRepository>(),
         badgeCubit: sl<NotificationBadgeCubit>(),
       ),
+    )
+    // Chatbot
+    ..registerLazySingleton<ChatbotRepository>(
+      () => ChatbotRepositoryImpl(sl<ApiClient>()),
+    )
+    ..registerFactory<ChatbotCubit>(
+      () => ChatbotCubit(sl<ChatbotRepository>()),
     );
 }

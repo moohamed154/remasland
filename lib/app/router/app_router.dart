@@ -20,6 +20,7 @@ import 'package:remas_land/features/categories/presentation/cubit/categories_cub
 import 'package:remas_land/features/categories/presentation/cubit/category_products_cubit.dart';
 import 'package:remas_land/features/categories/presentation/screens/categories_screen.dart';
 import 'package:remas_land/features/categories/presentation/screens/category_products_screen.dart';
+import 'package:remas_land/features/chatbot/presentation/cubit/chatbot_cubit.dart';
 import 'package:remas_land/features/chatbot/presentation/screens/chatbot_screen.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/domain/repositories/checkout_repository.dart';
@@ -322,7 +323,14 @@ GoRouter createAppRouter(
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.chatbot,
-                builder: (context, state) => const ChatbotScreen(),
+                builder: (context, state) => BlocProvider<ChatbotCubit>(
+                  create: (_) {
+                    final cubit = sl<ChatbotCubit>();
+                    unawaited(cubit.loadHistory());
+                    return cubit;
+                  },
+                  child: const ChatbotScreen(),
+                ),
               ),
             ],
           ),

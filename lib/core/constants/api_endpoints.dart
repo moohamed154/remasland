@@ -40,6 +40,9 @@ abstract final class ApiEndpoints {
   static String notificationMarkRead(String id) => '/notifications/$id/read';
   static String notificationById(String id) => '/notifications/$id';
 
+  // Chatbot
+  static const String chatbotMessages = '/chatbot/messages';
+
   /// Endpoints excluded from automatic 401 session-expiration interception.
   static const Set<String> authExcludedPaths = <String>{
     login,
