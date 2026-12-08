@@ -2456,6 +2456,36 @@ abstract class AppLocalizations {
   /// **'All notifications cleared'**
   String get notificationsCleared;
 
+  /// No description provided for @notificationsSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get notificationsSelect;
+
+  /// No description provided for @notificationsSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get notificationsSelectAll;
+
+  /// No description provided for @notificationsSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String notificationsSelectedCount(int count);
+
+  /// No description provided for @notificationsMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get notificationsMarkRead;
+
+  /// No description provided for @notificationsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get notificationsDelete;
+
   /// No description provided for @notificationsJustNow.
   ///
   /// In en, this message translates to:

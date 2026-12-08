@@ -53,7 +53,167 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   void setFilter(NotificationsFilter filter) {
     if (filter == state.filter) return;
-    emit(state.copyWith(filter: filter));
+    emit(
+      state.copyWith(
+        filter: filter,
+        isSelectionMode: false,
+        selectedIds: const <String>{},
+      ),
+    );
+  }
+
+  void toggleSelectionMode() {
+    if (state.isSelectionMode) {
+      emit(
+        state.copyWith(isSelectionMode: false, selectedIds: const <String>{}),
+      );
+    } else if (state.visibleItems.isNotEmpty) {
+      emit(state.copyWith(isSelectionMode: true));
+    }
+  }
+
+  void toggleSelect(String id) {
+    final next = Set<String>.from(state.selectedIds);
+    if (!next.add(id)) {
+      next.remove(id);
+    }
+    emit(
+      state.copyWith(
+        isSelectionMode: next.isNotEmpty || state.isSelectionMode,
+        selectedIds: next,
+      ),
+    );
+  }
+
+  void toggleSelectAllVisible() {
+    final visibleIds = state.visibleItems.map((n) => n.id).toSet();
+    if (visibleIds.isEmpty) return;
+    final allSelected =
+        visibleIds.isNotEmpty &&
+        visibleIds.every((id) => state.selectedIds.contains(id));
+    emit(
+      state.copyWith(
+        isSelectionMode: true,
+        selectedIds: allSelected ? const <String>{} : visibleIds,
+      ),
+    );
+  }
+
+  void exitSelectionMode() {
+    if (!state.isSelectionMode && state.selectedIds.isEmpty) return;
+    emit(state.copyWith(isSelectionMode: false, selectedIds: const <String>{}));
+  }
+
+  Future<void> markSelectedAsRead() async {
+    final ids = state.selectedIds
+        .where((id) => state.items.any((n) => n.id == id && !n.isRead))
+        .toList(growable: false);
+    if (ids.isEmpty) {
+      exitSelectionMode();
+      return;
+    }
+
+    final previousItems = state.items;
+    final previousUnread = state.unreadCount;
+    final idSet = ids.toSet();
+    final optimisticItems = state.items
+        .map((n) => idSet.contains(n.id) ? n.copyWith(isRead: true) : n)
+        .toList(growable: false);
+    final optimisticUnread = optimisticItems.where((n) => !n.isRead).length;
+
+    _badgeCubit?.setCount(optimisticUnread);
+    emit(
+      state.copyWith(
+        items: optimisticItems,
+        unreadCount: optimisticUnread,
+        isSelectionMode: false,
+        selectedIds: const <String>{},
+        clearFailure: true,
+      ),
+    );
+
+    final results = await Future.wait(ids.map(_repository.markAsRead));
+    if (isClosed) return;
+
+    var failed = false;
+    int? latestServerUnread;
+    for (final res in results) {
+      res.when(
+        success: (u) => latestServerUnread = u,
+        failure: (f) {
+          failed = true;
+          emit(
+            state.copyWith(
+              items: previousItems,
+              unreadCount: previousUnread,
+              failure: f,
+            ),
+          );
+          _badgeCubit?.setCount(previousUnread);
+        },
+      );
+      if (failed) return;
+    }
+
+    if (latestServerUnread != null) {
+      _badgeCubit?.setCount(latestServerUnread!);
+      emit(state.copyWith(unreadCount: latestServerUnread));
+    }
+  }
+
+  Future<void> deleteSelected() async {
+    final ids = state.selectedIds.toList(growable: false);
+    if (ids.isEmpty) {
+      exitSelectionMode();
+      return;
+    }
+
+    final previousItems = state.items;
+    final previousUnread = state.unreadCount;
+    final idSet = ids.toSet();
+    final optimisticItems = state.items
+        .where((n) => !idSet.contains(n.id))
+        .toList(growable: false);
+    final optimisticUnread = optimisticItems.where((n) => !n.isRead).length;
+
+    _badgeCubit?.setCount(optimisticUnread);
+    emit(
+      state.copyWith(
+        items: optimisticItems,
+        unreadCount: optimisticUnread,
+        isSelectionMode: false,
+        selectedIds: const <String>{},
+        clearFailure: true,
+      ),
+    );
+
+    final results = await Future.wait(ids.map(_repository.deleteNotification));
+    if (isClosed) return;
+
+    var failed = false;
+    int? latestServerUnread;
+    for (final res in results) {
+      res.when(
+        success: (u) => latestServerUnread = u,
+        failure: (f) {
+          failed = true;
+          emit(
+            state.copyWith(
+              items: previousItems,
+              unreadCount: previousUnread,
+              failure: f,
+            ),
+          );
+          _badgeCubit?.setCount(previousUnread);
+        },
+      );
+      if (failed) return;
+    }
+
+    if (latestServerUnread != null) {
+      _badgeCubit?.setCount(latestServerUnread!);
+      emit(state.copyWith(unreadCount: latestServerUnread));
+    }
   }
 
   Future<void> markAsRead(String id) async {

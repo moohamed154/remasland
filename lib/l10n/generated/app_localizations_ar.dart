@@ -1267,6 +1267,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsCleared => 'تم مسح كل الإشعارات';
 
   @override
+  String get notificationsSelect => 'تحديد';
+
+  @override
+  String get notificationsSelectAll => 'تحديد الكل';
+
+  @override
+  String notificationsSelectedCount(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String get notificationsMarkRead => 'تحديد كمقروء';
+
+  @override
+  String get notificationsDelete => 'حذف';
+
+  @override
   String get notificationsJustNow => 'الآن';
 
   @override

@@ -12,6 +12,8 @@ class NotificationsState extends Equatable {
     this.items = const <AppNotification>[],
     this.filter = NotificationsFilter.all,
     this.unreadCount = 0,
+    this.isSelectionMode = false,
+    this.selectedIds = const <String>{},
     this.failure,
   });
 
@@ -19,6 +21,8 @@ class NotificationsState extends Equatable {
   final List<AppNotification> items;
   final NotificationsFilter filter;
   final int unreadCount;
+  final bool isSelectionMode;
+  final Set<String> selectedIds;
   final AppFailure? failure;
 
   List<AppNotification> get visibleItems {
@@ -33,6 +37,8 @@ class NotificationsState extends Equatable {
     List<AppNotification>? items,
     NotificationsFilter? filter,
     int? unreadCount,
+    bool? isSelectionMode,
+    Set<String>? selectedIds,
     AppFailure? failure,
     bool clearFailure = false,
   }) {
@@ -41,6 +47,8 @@ class NotificationsState extends Equatable {
       items: items ?? this.items,
       filter: filter ?? this.filter,
       unreadCount: unreadCount ?? this.unreadCount,
+      isSelectionMode: isSelectionMode ?? this.isSelectionMode,
+      selectedIds: selectedIds ?? this.selectedIds,
       failure: clearFailure ? null : (failure ?? this.failure),
     );
   }
@@ -51,6 +59,8 @@ class NotificationsState extends Equatable {
     items,
     filter,
     unreadCount,
+    isSelectionMode,
+    selectedIds,
     failure,
   ];
 }

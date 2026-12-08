@@ -94,6 +94,45 @@ void main() {
     expect(cubit.state.items.length, 1);
   });
 
+  test('NotificationsCubit supports multi-select, markSelectedAsRead, and deleteSelected', () async {
+    when(
+      () => repository.fetchNotifications(
+        forceRefresh: any(named: 'forceRefresh'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => Success<({List<AppNotification> items, int unreadCount})>((
+        items: sampleNotifications,
+        unreadCount: 1,
+      )),
+    );
+    when(() => repository.markAsRead('n1'))
+        .thenAnswer((_) async => const Success<int>(0));
+    when(() => repository.deleteNotification(any()))
+        .thenAnswer((_) async => const Success<int>(0));
+
+    final cubit = NotificationsCubit(
+      repository: repository,
+      badgeCubit: badgeCubit,
+    );
+    addTearDown(cubit.close);
+
+    await cubit.loadNotifications();
+    cubit.toggleSelect('n1');
+    expect(cubit.state.isSelectionMode, isTrue);
+    expect(cubit.state.selectedIds, <String>{'n1'});
+
+    await cubit.markSelectedAsRead();
+    expect(cubit.state.isSelectionMode, isFalse);
+    expect(cubit.state.unreadCount, 0);
+    expect(badgeCubit.state, 0);
+
+    cubit.toggleSelectAllVisible();
+    expect(cubit.state.selectedIds.length, 2);
+    await cubit.deleteSelected();
+    expect(cubit.state.items, isEmpty);
+  });
+
   testWidgets(
     'NotificationsScreen renders in Dark AR (RTL) and marks all read cleanly',
     (tester) async {

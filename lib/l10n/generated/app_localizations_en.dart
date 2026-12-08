@@ -1277,6 +1277,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsCleared => 'All notifications cleared';
 
   @override
+  String get notificationsSelect => 'Select';
+
+  @override
+  String get notificationsSelectAll => 'Select all';
+
+  @override
+  String notificationsSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get notificationsMarkRead => 'Mark as read';
+
+  @override
+  String get notificationsDelete => 'Delete';
+
+  @override
   String get notificationsJustNow => 'Just now';
 
   @override

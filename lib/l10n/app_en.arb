@@ -564,6 +564,16 @@
   "notificationsEmptyUnread": "You're all caught up! No unread notifications.",
   "notificationsMarkedAllRead": "All notifications marked as read",
   "notificationsCleared": "All notifications cleared",
+  "notificationsSelect": "Select",
+  "notificationsSelectAll": "Select all",
+  "notificationsSelectedCount": "{count} selected",
+  "@notificationsSelectedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "notificationsMarkRead": "Mark as read",
+  "notificationsDelete": "Delete",
   "notificationsJustNow": "Just now",
   "notificationsMinutesAgo": "{count}m ago",
   "@notificationsMinutesAgo": {
