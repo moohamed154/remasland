@@ -31,7 +31,7 @@ class HelpSupportScreen extends StatelessWidget {
               AppSpacing.md,
               MediaQuery.paddingOf(context).top + AppSpacing.sm,
               AppSpacing.md,
-              AppSpacing.xl,
+              AppSpacing.lg,
             ),
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.vertical(
@@ -43,48 +43,44 @@ class HelpSupportScreen extends StatelessWidget {
                 colors: <Color>[appColors.bannerStart, appColors.bannerEnd],
               ),
             ),
-            child: Column(
+            child: Row(
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    AppBackButton(
-                      key: const Key('help_support_back_btn'),
-                      elevated: true,
-                      onPressed: () {
-                        if (context.canPop()) {
-                          context.pop();
-                        } else {
-                          context.go(AppRoutes.profile);
-                        }
-                      },
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        l10n.profileHelpSupport,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          color: appColors.onBanner,
-                        ),
-                      ),
-                    ),
-                  ],
+                AppBackButton(
+                  key: const Key('help_support_back_btn'),
+                  elevated: true,
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.profile);
+                    }
+                  },
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(width: AppSpacing.sm),
                 Container(
-                  width: 64,
-                  height: 64,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: appColors.onBanner.withValues(alpha: 0.14),
+                    color: appColors.onBanner.withValues(alpha: 0.16),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.headset_mic_outlined,
-                    size: 32,
+                    size: 20,
                     color: appColors.onBanner,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.profileHelpSupport,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      color: appColors.onBanner,
+                    ),
                   ),
                 ),
               ],
