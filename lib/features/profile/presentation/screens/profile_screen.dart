@@ -65,12 +65,7 @@ class ProfileScreen extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
     final l10n = context.l10n;
-    Uint8List? bytes;
-    try {
-      bytes = base64Decode(avatarBase64);
-    } on FormatException {
-      bytes = null;
-    }
+    final bytes = _AvatarBytesCache.decode(avatarBase64);
 
     return showDialog<void>(
       context: context,
@@ -114,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
                     size: 160,
                   ),
                 ),
-              // Subtle top scrim bar with title and accessible close button
+              // Subtle top scrim bar with accessible close button
               PositionedDirectional(
                 top: 0,
                 start: 0,
@@ -137,42 +132,28 @@ class ProfileScreen extends StatelessWidget {
                         horizontal: AppSpacing.md,
                         vertical: AppSpacing.sm,
                       ),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              l10n.profileViewPhoto,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: appColors.onBanner,
-                              ),
-                            ),
-                          ),
-                          Semantics(
-                            button: true,
-                            label: l10n.profileCancel,
-                            child: Material(
-                              color: appColors.onBanner.withValues(alpha: 0.16),
-                              shape: const CircleBorder(),
-                              child: SizedBox(
-                                width: 48,
-                                height: 48,
-                                child: IconButton(
-                                  key: const Key('photo_preview_close_btn'),
-                                  onPressed: () =>
-                                      Navigator.of(dialogCtx).pop(),
-                                  icon: Icon(
-                                    Icons.close_rounded,
-                                    color: appColors.onBanner,
-                                  ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Semantics(
+                          button: true,
+                          label: l10n.profileCancel,
+                          child: Material(
+                            color: appColors.onBanner.withValues(alpha: 0.16),
+                            shape: const CircleBorder(),
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: IconButton(
+                                key: const Key('photo_preview_close_btn'),
+                                onPressed: () => Navigator.of(dialogCtx).pop(),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  color: appColors.onBanner,
                                 ),
                               ),
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -1293,6 +1274,29 @@ class _LanguageSegmentedToggle extends StatelessWidget {
   }
 }
 
+/// Caches the most recently decoded base64 avatar bytes so rebuilding
+/// [_ProfileAvatar] (e.g. on theme switches or scrolls) reuses the exact
+/// [Uint8List] reference and hits Flutter's [ImageCache] without re-decoding.
+abstract final class _AvatarBytesCache {
+  static String? _lastRaw;
+  static Uint8List? _lastBytes;
+
+  static Uint8List? decode(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    if (identical(raw, _lastRaw) || raw == _lastRaw) {
+      return _lastBytes;
+    }
+    try {
+      final decoded = base64Decode(raw);
+      _lastRaw = raw;
+      _lastBytes = decoded;
+      return decoded;
+    } on FormatException {
+      return null;
+    }
+  }
+}
+
 class _ProfileAvatar extends StatelessWidget {
   const _ProfileAvatar({
     required this.initials,
@@ -1309,21 +1313,13 @@ class _ProfileAvatar extends StatelessWidget {
   final double size;
   final VoidCallback? onTap;
 
-  Uint8List? _decodeBytes() {
-    final raw = avatarBase64;
-    if (raw == null || raw.isEmpty) return null;
-    try {
-      return base64Decode(raw);
-    } on FormatException {
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
     final colorScheme = context.colorScheme;
-    final bytes = _decodeBytes();
+    final bytes = _AvatarBytesCache.decode(avatarBase64);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final decodePx = ((size - 8) * dpr).round().clamp(64, 512);
 
     final avatar = Container(
       width: size,
@@ -1340,6 +1336,7 @@ class _ProfileAvatar extends StatelessWidget {
                 bytes,
                 width: size - 8,
                 height: size - 8,
+                cacheWidth: decodePx,
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => _InitialsText(

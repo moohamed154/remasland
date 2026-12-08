@@ -264,6 +264,7 @@ void main() {
         const Key('photo_preview_fullscreen'),
       );
       expect(fullscreenFinder, findsOneWidget);
+      expect(find.text('عرض الصورة'), findsNothing);
       expect(tester.getSize(fullscreenFinder), const Size(390, 844));
       expect(find.byKey(const Key('photo_preview_image')), findsOneWidget);
       expect(

@@ -66,10 +66,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     }
     if (normalized.contains('توصيل') ||
         normalized.contains('شحن') ||
+        normalized.contains('طلب') ||
         normalized.contains('مبرد') ||
         normalized.contains('deliver') ||
         normalized.contains('ship') ||
-        normalized.contains('chilled')) {
+        normalized.contains('order')) {
       return l10n.chatbotReplyDelivery;
     }
     if (normalized.contains('منتج') ||

@@ -9,46 +9,56 @@ abstract final class AppTheme {
   static const String arabicFontFamily = 'Cairo';
   static const String englishFontFamily = 'PlusJakartaSans';
 
-  static ThemeData light(Locale locale) {
-    const colorScheme = ColorScheme.light(
-      primary: AppColors.navyPrimary,
-      secondary: AppColors.navyGradientEnd,
-      onSecondary: Colors.white,
-      secondaryContainer: AppColors.lightTileSurface,
-      onSecondaryContainer: AppColors.navyPrimary,
-      onSurface: AppColors.lightTextPrimary,
-      error: AppColors.errorLight,
-      outline: AppColors.lightBorder,
-    );
+  static final Map<String, ThemeData> _lightCache = <String, ThemeData>{};
+  static final Map<String, ThemeData> _darkCache = <String, ThemeData>{};
 
-    return _buildTheme(
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.lightBackground,
-      appColors: AppColorExtension.light,
-      locale: locale,
-    );
+  static String _cacheKey(Locale locale) =>
+      locale.languageCode == 'ar' ? 'ar' : 'en';
+
+  static ThemeData light(Locale locale) {
+    return _lightCache.putIfAbsent(_cacheKey(locale), () {
+      const colorScheme = ColorScheme.light(
+        primary: AppColors.navyPrimary,
+        secondary: AppColors.navyGradientEnd,
+        onSecondary: Colors.white,
+        secondaryContainer: AppColors.lightTileSurface,
+        onSecondaryContainer: AppColors.navyPrimary,
+        onSurface: AppColors.lightTextPrimary,
+        error: AppColors.errorLight,
+        outline: AppColors.lightBorder,
+      );
+
+      return _buildTheme(
+        colorScheme: colorScheme,
+        scaffoldBackgroundColor: AppColors.lightBackground,
+        appColors: AppColorExtension.light,
+        locale: locale,
+      );
+    });
   }
 
   static ThemeData dark(Locale locale) {
-    const colorScheme = ColorScheme.dark(
-      primary: AppColors.darkPrimary,
-      onPrimary: Colors.white,
-      secondary: AppColors.darkPrimary,
-      onSecondary: Colors.white,
-      secondaryContainer: AppColors.darkTileSurfaceAlt,
-      onSecondaryContainer: AppColors.darkTextPrimary,
-      surface: AppColors.darkSurface,
-      onSurface: AppColors.darkTextPrimary,
-      error: AppColors.errorDark,
-      outline: AppColors.darkBorder,
-    );
+    return _darkCache.putIfAbsent(_cacheKey(locale), () {
+      const colorScheme = ColorScheme.dark(
+        primary: AppColors.darkPrimary,
+        onPrimary: Colors.white,
+        secondary: AppColors.darkPrimary,
+        onSecondary: Colors.white,
+        secondaryContainer: AppColors.darkTileSurfaceAlt,
+        onSecondaryContainer: AppColors.darkTextPrimary,
+        surface: AppColors.darkSurface,
+        onSurface: AppColors.darkTextPrimary,
+        error: AppColors.errorDark,
+        outline: AppColors.darkBorder,
+      );
 
-    return _buildTheme(
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.darkBackground,
-      appColors: AppColorExtension.dark,
-      locale: locale,
-    );
+      return _buildTheme(
+        colorScheme: colorScheme,
+        scaffoldBackgroundColor: AppColors.darkBackground,
+        appColors: AppColorExtension.dark,
+        locale: locale,
+      );
+    });
   }
 
   static ThemeData _buildTheme({

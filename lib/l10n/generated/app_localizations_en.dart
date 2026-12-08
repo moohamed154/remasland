@@ -1201,7 +1201,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotWelcomeMessage =>
-      'Welcome to Remas Land! 🥛 I\'m your smart assistant. Ask me about our fresh dairy products, weekly offers, chilled delivery, or customer care.';
+      'Welcome to Remas Land! 👋\nI\'m your smart assistant—here to help with our products, weekly offers, delivery, and your orders.';
 
   @override
   String get chatbotInputHint => 'Type your message...';
@@ -1213,28 +1213,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatbotClearTooltip => 'New chat';
 
   @override
-  String get chatbotQuickProducts => 'Fresh Products';
+  String get chatbotQuickProducts => 'Our Products';
 
   @override
   String get chatbotQuickOffers => 'Weekly Offers';
 
   @override
-  String get chatbotQuickDelivery => 'Chilled Delivery';
+  String get chatbotQuickDelivery => 'Delivery & Orders';
 
   @override
   String get chatbotQuickHotline => 'Hotline 15446';
 
   @override
   String get chatbotReplyProducts =>
-      'We offer daily fresh pasteurized milk, natural cheeses (Feta & Baramili), pure farm butter & cream, and 100% natural yogurt. Explore them all in the Categories tab!';
+      'We offer a wide selection of Remas Land products crafted to the highest quality standards—browse all categories and add your favorites directly from the Categories tab!';
 
   @override
   String get chatbotReplyOffers =>
-      'Enjoy weekly offers and value boxes with exclusive savings plus free chilled delivery on eligible orders. Check Categories -> Weekly Offers!';
+      'Enjoy weekly offers and value bundles with exclusive savings plus free delivery on eligible orders. Check Categories -> Weekly Offers!';
 
   @override
   String get chatbotReplyDelivery =>
-      'All orders are transported in continuously refrigerated vehicles so your dairy arrives farm-fresh to your door within 60 minutes.';
+      'We deliver your orders right to your doorstep with fast shipping and careful packaging. You can also track your orders anytime from My Orders in your profile.';
 
   @override
   String get chatbotReplyHotline =>
@@ -1242,5 +1242,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotReplyDefault =>
-      'Thanks for messaging Remas Land Assistant! 😊 Ask me about our products, weekly offers, chilled delivery, or call our 24/7 hotline 15446 anytime.';
+      'Thanks for messaging Remas Land Assistant! 😊 Ask me about our products, weekly offers, delivery & orders, or reach us anytime on hotline 15446.';
 }

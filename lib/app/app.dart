@@ -60,6 +60,9 @@ class _RemasLandAppState extends State<RemasLandApp> {
                 themeMode: themeMode,
                 theme: AppTheme.light(locale),
                 darkTheme: AppTheme.dark(locale),
+                // Avoid per-frame AnimatedTheme interpolation across all 5
+                // IndexedStack tabs so Dark <-> Light switching stays lag-free.
+                themeAnimationDuration: Duration.zero,
                 locale: locale,
                 supportedLocales: AppLocalizations.supportedLocales,
                 localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
