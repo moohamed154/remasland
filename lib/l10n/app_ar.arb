@@ -338,7 +338,7 @@
   "orderSuccessPaid": "مدفوع",
   "orderSuccessCashOnDelivery": "عند الاستلام",
   "orderSuccessTrackingTitle": "مراحل التوصيل السريع",
-  "orderSuccessTrackingSub": "من المنفذ لباب بيتك",
+  "orderSuccessTrackingSub": "من الفرع لباب بيتك",
   "orderSuccessStagePlaced": "تأكيد الطلب",
   "orderSuccessStagePreparing": "التجهيز والتبريد",
   "orderSuccessStageOnWay": "في الطريق",

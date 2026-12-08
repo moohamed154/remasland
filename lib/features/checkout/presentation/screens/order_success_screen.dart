@@ -13,6 +13,7 @@ import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/help_support_sheet.dart';
 import 'package:remas_land/core/widgets/remas_land_logo.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/order_success_cubit.dart';
@@ -271,27 +272,47 @@ class _OrderSuccessBody extends StatelessWidget {
                 ],
               ),
               const Divider(height: AppSpacing.lg),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _StatusHighlightBox(
-                      icon: Icons.local_shipping_outlined,
-                      label: l10n.orderSuccessDeliveryTime,
-                      value: l10n.orderSuccessTodayEta(order.estimatedDelivery),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final deliveryTile = _StatusHighlightBox(
+                    icon: Icons.local_shipping_outlined,
+                    label: l10n.orderSuccessDeliveryTime,
+                    value: l10n.orderSuccessTodayEta(
+                      _localizeEta(context, order.estimatedDelivery),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: _StatusHighlightBox(
-                      icon: Icons.credit_card_outlined,
-                      label: l10n.orderSuccessPaymentStatus,
-                      badge: order.isPaid
-                          ? l10n.orderSuccessPaid
-                          : l10n.orderSuccessCashOnDelivery,
-                      value: order.paymentLabel,
-                    ),
-                  ),
-                ],
+                  );
+                  final paymentTile = _StatusHighlightBox(
+                    icon: Icons.credit_card_outlined,
+                    label: l10n.orderSuccessPaymentStatus,
+                    badge: order.isPaid
+                        ? l10n.orderSuccessPaid
+                        : l10n.orderSuccessCashOnDelivery,
+                    badgeIsSuccess: order.isPaid,
+                    value: order.paymentLabel,
+                  );
+
+                  if (constraints.maxWidth >= 460) {
+                    return IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(child: deliveryTile),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(child: paymentTile),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      deliveryTile,
+                      const SizedBox(height: AppSpacing.sm),
+                      paymentTile,
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -460,44 +481,59 @@ class _OrderSuccessBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.sm + 2),
-          decoration: BoxDecoration(
+        Semantics(
+          button: true,
+          label: l10n.orderSuccessCustomerCare,
+          child: Material(
             color: appColors.tileSurface,
             borderRadius: AppRadius.smBorder,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(
-                Icons.headset_mic_outlined,
-                size: 16,
-                color: appColors.linkAccent,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text.rich(
-                  TextSpan(
-                    text: l10n.orderSuccessNeedHelp,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: appColors.textSecondary,
-                    ),
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: l10n.orderSuccessCustomerCare,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onSurface,
-                          decoration: TextDecoration.underline,
+            child: InkWell(
+              key: const Key('order_success_customer_care_btn'),
+              borderRadius: AppRadius.smBorder,
+              onTap: () => unawaited(showHelpSupportSheet(context)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm + 2,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Icon(
+                        Icons.headset_mic_outlined,
+                        size: 16,
+                        color: appColors.linkAccent,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text.rich(
+                          TextSpan(
+                            text: l10n.orderSuccessNeedHelp,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: appColors.textSecondary,
+                            ),
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: l10n.orderSuccessCustomerCare,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurface,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ),
                     ],
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ],
@@ -505,86 +541,86 @@ class _OrderSuccessBody extends StatelessWidget {
   }
 }
 
+String _localizeEta(BuildContext context, String raw) {
+  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+  if (!isArabic) return raw;
+  return raw.replaceAll(RegExp(r'\bmins?\b', caseSensitive: false), 'دقيقة');
+}
+
+bool _containsArabic(String value) =>
+    RegExp(r'[\u0600-\u06FF]').hasMatch(value);
+
 class _StatusHighlightBox extends StatelessWidget {
   const _StatusHighlightBox({
     required this.icon,
     required this.label,
     required this.value,
     this.badge,
+    this.badgeIsSuccess = false,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final String? badge;
+  final bool badgeIsSuccess;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
+    final badgeBg = badgeIsSuccess
+        ? appColors.success.withValues(alpha: 0.14)
+        : appColors.bannerBadgeBg;
+    final badgeFg = badgeIsSuccess ? appColors.success : appColors.linkAccent;
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + 4,
+      ),
       decoration: BoxDecoration(
         color: appColors.tileSurface,
-        borderRadius: AppRadius.smBorder,
+        borderRadius: AppRadius.mdBorder,
+        border: Border.all(color: appColors.cardBorder),
       ),
       child: Row(
         children: <Widget>[
           Container(
-            width: 34,
-            height: 34,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: appColors.tileSurfaceAlt,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 17, color: colorScheme.primary),
+            child: Icon(icon, size: 19, color: colorScheme.primary),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Wrap(
-                  spacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: appColors.textSecondary,
-                      ),
-                    ),
-                    if (badge != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          color: appColors.bannerBadgeBg,
-                          borderRadius: AppRadius.pillBorder,
-                        ),
-                        child: Text(
-                          badge!,
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: appColors.linkAccent,
-                          ),
-                        ),
-                      ),
-                  ],
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: appColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  maxLines: 1,
+                  textDirection: _containsArabic(value)
+                      ? null
+                      : TextDirection.ltr,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
@@ -592,6 +628,36 @@ class _StatusHighlightBox extends StatelessWidget {
               ],
             ),
           ),
+          if (badge != null) ...<Widget>[
+            const SizedBox(width: AppSpacing.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm + 2,
+                vertical: AppSpacing.xs,
+              ),
+              decoration: BoxDecoration(
+                color: badgeBg,
+                borderRadius: AppRadius.pillBorder,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (badgeIsSuccess) ...<Widget>[
+                    Icon(Icons.check_circle_rounded, size: 13, color: badgeFg),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    badge!,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: badgeFg,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

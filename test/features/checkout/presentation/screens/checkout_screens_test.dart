@@ -139,6 +139,74 @@ void main() {
 
     expect(find.text('تم تأكيد طلبك بنجاح!'), findsOneWidget);
     expect(find.text('#RL-84920'), findsOneWidget);
+    expect(find.text('اليوم (45-60 دقيقة)'), findsOneWidget);
+    expect(find.text('Mastercard •• 4242'), findsOneWidget);
+    expect(find.text('مدفوع'), findsOneWidget);
+    expect(find.text('من الفرع لباب بيتك'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'tapping customer care on OrderSuccessScreen opens Help & Support sheet in place',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final repo = _MockCheckoutRepository();
+      const order = CheckoutOrder(
+        id: 'RL-84920',
+        paymentMethod: PaymentMethod.card,
+        paymentLabel: 'Mastercard •• 4242',
+        isPaid: true,
+        addressLabel: 'المنزل',
+        addressLine: 'المعادي، القاهرة',
+        recipientName: 'أحمد محمد',
+        recipientPhone: '01012345678',
+        subtotal: 152,
+        discountAmount: 0,
+        deliveryFee: 0,
+        total: 152,
+        stage: OrderStage.preparing,
+        estimatedDelivery: '45-60 min',
+        items: sampleItems,
+      );
+      final cubit = OrderSuccessCubit(repo, initialOrder: order);
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar'),
+          theme: AppTheme.dark(const Locale('ar')),
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<OrderSuccessCubit>.value(
+            value: cubit,
+            child: const OrderSuccessScreen(orderId: 'RL-84920'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final careBtn = find.byKey(const Key('order_success_customer_care_btn'));
+      await tester.scrollUntilVisible(
+        careBtn,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(careBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('المساعدة والدعم'), findsOneWidget);
+      expect(
+        find.text('الخط الساخن: 15446 • على مدار 24 ساعة'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

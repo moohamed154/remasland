@@ -759,7 +759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderSuccessTrackingTitle => 'Fast Delivery Stages';
 
   @override
-  String get orderSuccessTrackingSub => 'From outlet to your door';
+  String get orderSuccessTrackingSub => 'From branch to your door';
 
   @override
   String get orderSuccessStagePlaced => 'Confirmed';

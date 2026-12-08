@@ -1499,7 +1499,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderSuccessTrackingSub.
   ///
   /// In en, this message translates to:
-  /// **'From outlet to your door'**
+  /// **'From branch to your door'**
   String get orderSuccessTrackingSub;
 
   /// No description provided for @orderSuccessStagePlaced.

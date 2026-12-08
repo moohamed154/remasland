@@ -752,7 +752,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderSuccessTrackingTitle => 'مراحل التوصيل السريع';
 
   @override
-  String get orderSuccessTrackingSub => 'من المنفذ لباب بيتك';
+  String get orderSuccessTrackingSub => 'من الفرع لباب بيتك';
 
   @override
   String get orderSuccessStagePlaced => 'تأكيد الطلب';

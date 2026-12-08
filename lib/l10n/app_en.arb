@@ -338,7 +338,7 @@
   "orderSuccessPaid": "Paid",
   "orderSuccessCashOnDelivery": "Cash on Delivery",
   "orderSuccessTrackingTitle": "Fast Delivery Stages",
-  "orderSuccessTrackingSub": "From outlet to your door",
+  "orderSuccessTrackingSub": "From branch to your door",
   "orderSuccessStagePlaced": "Confirmed",
   "orderSuccessStagePreparing": "Preparing",
   "orderSuccessStageOnWay": "On the Way",

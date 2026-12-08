@@ -21,6 +21,7 @@ import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/core/widgets/country_picker_sheet.dart';
 import 'package:remas_land/core/widgets/edit_delivery_address_sheet.dart';
+import 'package:remas_land/core/widgets/help_support_sheet.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
@@ -481,6 +482,7 @@ class ProfileScreen extends StatelessWidget {
   }) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: context.colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
@@ -488,11 +490,27 @@ class ProfileScreen extends StatelessWidget {
       builder: (sheetCtx) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: sheetCtx.appColors.cardBorder,
+                      borderRadius: AppRadius.pillBorder,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Row(
                   children: <Widget>[
                     Icon(icon, color: sheetCtx.colorScheme.primary),
@@ -836,12 +854,8 @@ class ProfileScreen extends StatelessWidget {
                                 _ProfileMenuTile(
                                   icon: Icons.help_outline_rounded,
                                   title: l10n.profileHelpSupport,
-                                  onTap: () => _showInfoSheet(
-                                    context,
-                                    title: l10n.profileHelpSupport,
-                                    body: l10n.profileSupportPhone,
-                                    icon: Icons.headset_mic_outlined,
-                                  ),
+                                  onTap: () =>
+                                      unawaited(showHelpSupportSheet(context)),
                                 ),
                               ],
                             ),
