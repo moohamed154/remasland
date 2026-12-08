@@ -53,6 +53,20 @@ class PaymentMethodsScreen extends StatelessWidget {
                   },
                 ),
                 const SizedBox(width: AppSpacing.sm),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: appColors.onBanner.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.credit_card_outlined,
+                    size: 20,
+                    color: appColors.onBanner,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     l10n.profilePaymentMethods,
