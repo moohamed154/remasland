@@ -75,7 +75,8 @@ abstract final class ApiCacheConfig {
     }
     if (normalized == '/cart' ||
         normalized == '/wishlist' ||
-        normalized == '/orders') {
+        normalized == '/orders' ||
+        normalized == '/notifications') {
       return const CacheRule(
         policy: CachePolicy.staleWhileRevalidate,
         ttl: Duration(minutes: 2),
@@ -116,7 +117,16 @@ abstract final class ApiCacheConfig {
       ];
     }
     if (normalized.startsWith('/orders')) {
-      return const <String>['/orders', '/cart', '/profile', '/products/'];
+      return const <String>[
+        '/orders',
+        '/cart',
+        '/profile',
+        '/products/',
+        '/notifications',
+      ];
+    }
+    if (normalized.startsWith('/notifications')) {
+      return const <String>['/notifications'];
     }
     if (normalized.startsWith('/profile')) {
       return const <String>['/profile'];

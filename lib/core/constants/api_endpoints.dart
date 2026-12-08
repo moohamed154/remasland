@@ -34,6 +34,12 @@ abstract final class ApiEndpoints {
   // User Profile
   static const String userProfile = '/profile';
 
+  // Notifications
+  static const String notifications = '/notifications';
+  static const String notificationsReadAll = '/notifications/read-all';
+  static String notificationMarkRead(String id) => '/notifications/$id/read';
+  static String notificationById(String id) => '/notifications/$id';
+
   /// Endpoints excluded from automatic 401 session-expiration interception.
   static const Set<String> authExcludedPaths = <String>{
     login,

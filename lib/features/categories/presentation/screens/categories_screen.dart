@@ -282,9 +282,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   children: <Widget>[
                     AppBrandHeader(
                       showCountNumber: false,
-                      onNotificationTap: () {
-                        // TODO: Navigate to Notifications screen
-                      },
+                      onNotificationTap: () =>
+                          unawaited(context.push(AppRoutes.notifications)),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Row(

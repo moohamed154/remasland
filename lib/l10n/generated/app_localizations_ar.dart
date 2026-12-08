@@ -1234,4 +1234,53 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatbotReplyDefault =>
       'شكراً لتواصلك مع مساعد ريماس لاند! 😊 تقدر تسألني عن منتجاتنا، عروض الأسبوع، التوصيل والطلبات، أو تتواصل معنا مباشرة على الخط الساخن 15446.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsFilterAll => 'الكل';
+
+  @override
+  String get notificationsFilterUnread => 'غير مقروءة';
+
+  @override
+  String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsClearAll => 'مسح الكل';
+
+  @override
+  String get notificationsEmptyTitle => 'لا توجد إشعارات حالياً';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'هتظهر هنا تحديثات طلباتك، عروض الأسبوع الطازجة، ومكافآت النقاط.';
+
+  @override
+  String get notificationsEmptyUnread => 'رائع! قرأت كل الإشعارات الجديدة.';
+
+  @override
+  String get notificationsMarkedAllRead => 'تم تحديد كل الإشعارات كمقروءة';
+
+  @override
+  String get notificationsCleared => 'تم مسح كل الإشعارات';
+
+  @override
+  String get notificationsJustNow => 'الآن';
+
+  @override
+  String notificationsMinutesAgo(int count) {
+    return 'منذ $count د';
+  }
+
+  @override
+  String notificationsHoursAgo(int count) {
+    return 'منذ $count س';
+  }
+
+  @override
+  String notificationsDaysAgo(int count) {
+    return 'منذ $count ي';
+  }
 }

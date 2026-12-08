@@ -1243,4 +1243,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatbotReplyDefault =>
       'Thanks for messaging Remas Land Assistant! 😊 Ask me about our products, weekly offers, delivery & orders, or reach us anytime on hotline 15446.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsFilterAll => 'All';
+
+  @override
+  String get notificationsFilterUnread => 'Unread';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get notificationsClearAll => 'Clear all';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications yet';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'Updates on your orders, fresh dairy offers, and rewards will appear here.';
+
+  @override
+  String get notificationsEmptyUnread =>
+      'You\'re all caught up! No unread notifications.';
+
+  @override
+  String get notificationsMarkedAllRead => 'All notifications marked as read';
+
+  @override
+  String get notificationsCleared => 'All notifications cleared';
+
+  @override
+  String get notificationsJustNow => 'Just now';
+
+  @override
+  String notificationsMinutesAgo(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String notificationsHoursAgo(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String notificationsDaysAgo(int count) {
+    return '${count}d ago';
+  }
 }

@@ -2,6 +2,7 @@ import 'package:remas_land/core/di/injection.dart';
 import 'package:remas_land/core/network/api_client.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
+import 'package:remas_land/core/session/notification_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/features/auth/data/datasources/auth_remote_ds.dart';
@@ -25,6 +26,9 @@ import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.da
 import 'package:remas_land/features/home/data/repositories/home_repository_impl.dart';
 import 'package:remas_land/features/home/domain/repositories/home_repository.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
+import 'package:remas_land/features/notifications/data/repositories/notifications_repository_impl.dart';
+import 'package:remas_land/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:remas_land/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:remas_land/features/product_details/data/datasources/product_details_remote_ds.dart';
 import 'package:remas_land/features/product_details/data/repositories/product_details_repository_impl.dart';
 import 'package:remas_land/features/product_details/domain/repositories/product_details_repository.dart';
@@ -154,6 +158,16 @@ void registerFeatureDependencies() {
         repository: sl<ProfileRepository>(),
         sessionCubit: sl<SessionCubit>(),
         cartBadgeCubit: sl<CartBadgeCubit>(),
+      ),
+    )
+    // Notifications
+    ..registerLazySingleton<NotificationsRepository>(
+      () => NotificationsRepositoryImpl(sl<ApiClient>()),
+    )
+    ..registerFactory<NotificationsCubit>(
+      () => NotificationsCubit(
+        repository: sl<NotificationsRepository>(),
+        badgeCubit: sl<NotificationBadgeCubit>(),
       ),
     );
 }

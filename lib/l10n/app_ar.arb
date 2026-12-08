@@ -553,5 +553,19 @@
   "chatbotReplyOffers": "تقدر تستفيد من عروض الأسبوع وباقات التوفير بخصومات حصرية وتوصيل مجاني على الطلبات المؤهلة. افتح تبويب الأقسام ← عروض الأسبوع!",
   "chatbotReplyDelivery": "بنوصل طلباتك بأسرع وقت لباب البيت وبأعلى عناية بالتغليف، وتقدر تتابع حالة طلبك في أي وقت من قائمة «طلباتي» في حسابك.",
   "chatbotReplyHotline": "تقدر تتواصل مع خدمة عملاء ريماس لاند في أي وقت على الخط الساخن 15446 — متاحين لخدمتك على مدار 24 ساعة!",
-  "chatbotReplyDefault": "شكراً لتواصلك مع مساعد ريماس لاند! 😊 تقدر تسألني عن منتجاتنا، عروض الأسبوع، التوصيل والطلبات، أو تتواصل معنا مباشرة على الخط الساخن 15446."
+  "chatbotReplyDefault": "شكراً لتواصلك مع مساعد ريماس لاند! 😊 تقدر تسألني عن منتجاتنا، عروض الأسبوع، التوصيل والطلبات، أو تتواصل معنا مباشرة على الخط الساخن 15446.",
+  "notificationsTitle": "الإشعارات",
+  "notificationsFilterAll": "الكل",
+  "notificationsFilterUnread": "غير مقروءة",
+  "notificationsMarkAllRead": "تحديد الكل كمقروء",
+  "notificationsClearAll": "مسح الكل",
+  "notificationsEmptyTitle": "لا توجد إشعارات حالياً",
+  "notificationsEmptySubtitle": "هتظهر هنا تحديثات طلباتك، عروض الأسبوع الطازجة، ومكافآت النقاط.",
+  "notificationsEmptyUnread": "رائع! قرأت كل الإشعارات الجديدة.",
+  "notificationsMarkedAllRead": "تم تحديد كل الإشعارات كمقروءة",
+  "notificationsCleared": "تم مسح كل الإشعارات",
+  "notificationsJustNow": "الآن",
+  "notificationsMinutesAgo": "منذ {count} د",
+  "notificationsHoursAgo": "منذ {count} س",
+  "notificationsDaysAgo": "منذ {count} ي"
 }

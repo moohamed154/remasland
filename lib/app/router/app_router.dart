@@ -29,6 +29,8 @@ import 'package:remas_land/features/checkout/presentation/screens/order_success_
 import 'package:remas_land/features/checkout/presentation/screens/payment_screen.dart';
 import 'package:remas_land/features/home/presentation/cubit/home_cubit.dart';
 import 'package:remas_land/features/home/presentation/screens/home_screen.dart';
+import 'package:remas_land/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:remas_land/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:remas_land/features/product_details/presentation/cubit/product_details_cubit.dart';
 import 'package:remas_land/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
@@ -239,6 +241,17 @@ GoRouter createAppRouter(
       GoRoute(
         path: AppRoutes.helpSupport,
         builder: (context, state) => const HelpSupportScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => BlocProvider<NotificationsCubit>(
+          create: (_) {
+            final cubit = sl<NotificationsCubit>();
+            unawaited(cubit.loadNotifications());
+            return cubit;
+          },
+          child: const NotificationsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.wishlist,

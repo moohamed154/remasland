@@ -127,7 +127,9 @@ class CartScreen extends StatelessWidget {
                                 children: <Widget>[
                                   AppBrandHeader(
                                     showCountNumber: false,
-                                    onNotificationTap: () {},
+                                    onNotificationTap: () => unawaited(
+                                      context.push(AppRoutes.notifications),
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.md),
                                   Row(

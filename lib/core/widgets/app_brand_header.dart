@@ -1,7 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
+import 'package:remas_land/core/session/notification_badge_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/remas_land_logo.dart';
@@ -12,12 +14,12 @@ class AppBrandHeader extends StatelessWidget {
   const AppBrandHeader({
     required this.onNotificationTap,
     super.key,
-    this.notificationCount = 2,
+    this.notificationCount,
     this.showCountNumber = true,
   });
 
   final VoidCallback onNotificationTap;
-  final int notificationCount;
+  final int? notificationCount;
   final bool showCountNumber;
 
   @override
@@ -25,6 +27,9 @@ class AppBrandHeader extends StatelessWidget {
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
     final appColors = context.appColors;
+    final liveCount =
+        notificationCount ??
+        context.select<NotificationBadgeCubit?, int>((c) => c?.state ?? 2);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -64,7 +69,7 @@ class AppBrandHeader extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (notificationCount > 0)
+                  if (liveCount > 0)
                     PositionedDirectional(
                       top: 6,
                       end: 6,
@@ -89,9 +94,7 @@ class AppBrandHeader extends StatelessWidget {
                         alignment: Alignment.center,
                         child: showCountNumber
                             ? Text(
-                                notificationCount > 9
-                                    ? '9+'
-                                    : '$notificationCount',
+                                liveCount > 9 ? '9+' : '$liveCount',
                                 style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,

@@ -169,9 +169,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           AppBrandHeader(
-                            onNotificationTap: () {
-                              // TODO: Navigate to Notifications screen
-                            },
+                            onNotificationTap: () => unawaited(
+                              context.push(AppRoutes.notifications),
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           _HomeSearchPill(

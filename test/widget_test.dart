@@ -10,6 +10,7 @@ import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/network/api_result.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
+import 'package:remas_land/core/session/notification_badge_cubit.dart';
 import 'package:remas_land/core/session/session_cubit.dart';
 import 'package:remas_land/core/storage/local_storage.dart';
 import 'package:remas_land/core/storage/secure_storage.dart';
@@ -216,6 +217,7 @@ void main() {
       ..registerSingleton<LocaleCubit>(LocaleCubit(localStorage))
       ..registerSingleton<SessionCubit>(sessionCubit)
       ..registerSingleton<CartBadgeCubit>(CartBadgeCubit())
+      ..registerSingleton<NotificationBadgeCubit>(NotificationBadgeCubit())
       ..registerSingleton<CatalogSyncCubit>(CatalogSyncCubit())
       ..registerLazySingleton<HomeRepository>(() => homeRepo)
       ..registerFactory<HomeCubit>(

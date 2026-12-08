@@ -17,6 +17,7 @@ abstract final class AppRoutes {
   static const String deliveryAddresses = '/profile/addresses';
   static const String paymentMethods = '/profile/payment-methods';
   static const String helpSupport = '/profile/help-support';
+  static const String notifications = '/notifications';
   static const String payment = '/payment';
   static const String orderSuccess = '/order-success/:orderId';
 
