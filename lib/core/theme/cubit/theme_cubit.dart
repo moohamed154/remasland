@@ -12,9 +12,9 @@ class ThemeCubit extends Cubit<ThemeMode> {
   static ThemeMode _readInitialMode(LocalStorage storage) {
     final saved = storage.getString(StorageKeys.themeMode);
     return switch (saved) {
-      'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 

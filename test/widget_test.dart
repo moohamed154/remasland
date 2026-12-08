@@ -271,7 +271,7 @@ void main() {
   });
 
   testWidgets(
-    'navigates all 5 tabs (Home, Categories, Cart, Chatbot, Profile), opens Wishlist from Profile, and toggles AR RTL + Dark Mode',
+    'launches in Light Mode + Arabic RTL by default, navigates all 5 tabs, opens Wishlist from Profile, and toggles EN + Dark Mode',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -286,37 +286,41 @@ void main() {
       await tester.pumpWidget(RemasLandApp(router: router));
       await tester.pumpAndSettle();
 
+      // Defaults on first launch: Light Mode + Arabic RTL
+      expect(sl<ThemeCubit>().state, ThemeMode.light);
+      expect(sl<LocaleCubit>().state.languageCode, 'ar');
+
       // Home tab
-      expect(find.text('Product Categories'), findsOneWidget);
+      expect(find.text('أقسام المنتجات'), findsOneWidget);
       expect(find.byType(RefreshIndicator), findsOneWidget);
       final bubbleFinder = find.byKey(const Key('remas_nav_floating_bubble'));
       final homeBubbleX = tester.getCenter(bubbleFinder).dx;
 
-      // Categories tab -> bubble glides right in LTR
-      await tester.tap(find.text('Categories'));
+      // Categories tab -> bubble glides left in RTL
+      await tester.tap(find.text('الأقسام'));
       await tester.pumpAndSettle();
-      expect(find.text('All Categories'), findsOneWidget);
+      expect(find.text('جميع الأقسام'), findsOneWidget);
       expect(find.byType(RefreshIndicator), findsOneWidget);
       final categoriesBubbleX = tester.getCenter(bubbleFinder).dx;
-      expect(categoriesBubbleX, greaterThan(homeBubbleX));
+      expect(categoriesBubbleX, lessThan(homeBubbleX));
 
       // Cart tab
-      await tester.tap(find.text('Cart'));
+      await tester.tap(find.text('السلة'));
       await tester.pumpAndSettle();
-      expect(find.text('Proceed to Checkout'), findsOneWidget);
+      expect(find.text('إتمام الطلب'), findsOneWidget);
       expect(find.byType(RefreshIndicator), findsOneWidget);
-      expect(tester.getCenter(bubbleFinder).dx, greaterThan(categoriesBubbleX));
+      expect(tester.getCenter(bubbleFinder).dx, lessThan(categoriesBubbleX));
 
       // Chatbot tab (replaces Wishlist in bottom nav)
-      await tester.tap(find.text('Assistant'));
+      await tester.tap(find.text('مساعد آلي'));
       await tester.pumpAndSettle();
-      expect(find.text('Remas Land Assistant'), findsOneWidget);
+      expect(find.text('مساعد ريماس لاند'), findsOneWidget);
       await tester.tap(find.byKey(const Key('chatbot_quick_chip_3')));
       await tester.pumpAndSettle();
       expect(find.textContaining('15446'), findsWidgets);
 
       // Profile tab -> open Wishlist from inside Profile, then pop back
-      await tester.tap(find.text('Profile'));
+      await tester.tap(find.text('حسابي'));
       await tester.pumpAndSettle();
       expect(find.text('Mohamed Ahmed'), findsOneWidget);
       expect(find.byType(RefreshIndicator), findsOneWidget);
@@ -325,7 +329,7 @@ void main() {
       await tester.ensureVisible(wishlistTile);
       await tester.tap(wishlistTile);
       await tester.pumpAndSettle();
-      expect(find.text('Move All to Cart'), findsOneWidget);
+      expect(find.text('نقل الكل للسلة'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('wishlist_back_button')));
       await tester.pumpAndSettle();
@@ -335,7 +339,7 @@ void main() {
       await tester.ensureVisible(languageTile);
       await tester.tap(languageTile);
       await tester.pumpAndSettle();
-      expect(sl<LocaleCubit>().state.languageCode, 'ar');
+      expect(sl<LocaleCubit>().state.languageCode, 'en');
 
       final darkModeSwitch = find.byKey(const Key('profile_dark_mode_switch'));
       await tester.ensureVisible(darkModeSwitch);

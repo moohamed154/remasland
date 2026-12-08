@@ -20,6 +20,7 @@ class CategoryProduct extends Equatable {
     this.oldPrice,
     this.discountAmount,
     this.isWishlisted = false,
+    this.inCartQuantity = 0,
   });
 
   final String id;
@@ -39,6 +40,7 @@ class CategoryProduct extends Equatable {
   final String imageKey;
   final String imageAsset;
   final bool isWishlisted;
+  final int inCartQuantity;
 
   /// Lightweight placeholder used ONLY while loading inside `AppSkeletonizer`.
   static const CategoryProduct placeholder = CategoryProduct(
@@ -73,7 +75,7 @@ class CategoryProduct extends Equatable {
   String localizedSubtitle(String languageCode) =>
       languageCode == 'ar' ? subtitleAr : subtitleEn;
 
-  CategoryProduct copyWith({bool? isWishlisted}) {
+  CategoryProduct copyWith({bool? isWishlisted, int? inCartQuantity}) {
     return CategoryProduct(
       id: id,
       categoryKey: categoryKey,
@@ -92,6 +94,7 @@ class CategoryProduct extends Equatable {
       imageKey: imageKey,
       imageAsset: imageAsset,
       isWishlisted: isWishlisted ?? this.isWishlisted,
+      inCartQuantity: inCartQuantity ?? this.inCartQuantity,
     );
   }
 
@@ -114,5 +117,6 @@ class CategoryProduct extends Equatable {
     imageKey,
     imageAsset,
     isWishlisted,
+    inCartQuantity,
   ];
 }

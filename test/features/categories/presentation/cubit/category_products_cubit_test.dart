@@ -55,6 +55,24 @@ void main() {
     );
     when(() => repo.addProductToCart(any()))
         .thenAnswer((_) async => const Success<int>(4));
+    when(
+      () => repo.updateCartProductQuantity(
+        productId: any(named: 'productId'),
+        quantity: 2,
+      ),
+    ).thenAnswer((_) async => const Success<int>(5));
+    when(
+      () => repo.updateCartProductQuantity(
+        productId: any(named: 'productId'),
+        quantity: 1,
+      ),
+    ).thenAnswer((_) async => const Success<int>(4));
+    when(
+      () => repo.updateCartProductQuantity(
+        productId: any(named: 'productId'),
+        quantity: 0,
+      ),
+    ).thenAnswer((_) async => const Success<int>(3));
     when(() => repo.toggleProductWishlist(any()))
         .thenAnswer((_) async => const Success<bool>(true));
 
@@ -71,10 +89,32 @@ void main() {
 
     final added = await cubit.addToCart(sampleProduct);
     expect(added, isTrue);
+    expect(cubit.state.products.first.inCartQuantity, 1);
     expect(cartBadge.state, 4);
     expect(syncCubit.state.cartVersion, 1);
 
-    final wished = await cubit.toggleWishlist(sampleProduct);
+    final incremented = await cubit.incrementCartQuantity(
+      cubit.state.products.first,
+    );
+    expect(incremented, isTrue);
+    expect(cubit.state.products.first.inCartQuantity, 2);
+    expect(cartBadge.state, 5);
+
+    final decremented = await cubit.decrementCartQuantity(
+      cubit.state.products.first,
+    );
+    expect(decremented, isTrue);
+    expect(cubit.state.products.first.inCartQuantity, 1);
+    expect(cartBadge.state, 4);
+
+    final removed = await cubit.decrementCartQuantity(
+      cubit.state.products.first,
+    );
+    expect(removed, isTrue);
+    expect(cubit.state.products.first.inCartQuantity, 0);
+    expect(cartBadge.state, 3);
+
+    final wished = await cubit.toggleWishlist(cubit.state.products.first);
     expect(wished, isTrue);
     expect(cubit.state.products.first.isWishlisted, isTrue);
     expect(syncCubit.state.wishlistVersion, 1);

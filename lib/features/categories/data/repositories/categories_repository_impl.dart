@@ -61,11 +61,50 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
         forceRefresh: forceRefresh,
       );
       final rawList = (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
+      final cartQtyById = await _fetchCartQuantities(
+        cancelToken: cancelToken is CancelToken ? cancelToken : null,
+      );
       return rawList
           .whereType<Map<String, dynamic>>()
-          .map(_productFromJson)
+          .map((json) => _productFromJson(json, cartQtyById: cartQtyById))
           .toList(growable: false);
     });
+  }
+
+  Future<Map<String, int>> _fetchCartQuantities({
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final response = await _apiClient.get<Map<String, dynamic>>(
+        ApiEndpoints.cart,
+        cancelToken: cancelToken,
+      );
+      final rawItems =
+          (response.data?['data'] as List<dynamic>?) ?? <dynamic>[];
+      final map = <String, int>{};
+      for (final item in rawItems.whereType<Map<String, dynamic>>()) {
+        final id = (item['id'] ?? '').toString();
+        final qty = (item['quantity'] as num?)?.toInt() ?? 0;
+        if (id.isNotEmpty && qty > 0) {
+          map[id] = qty;
+        }
+      }
+      return map;
+    } on Object {
+      return const <String, int>{};
+    }
+  }
+
+  int _extractTotalUnits(Map<String, dynamic>? body) {
+    final meta = body?['meta'] as Map<String, dynamic>?;
+    final metaUnits = (meta?['total_units'] as num?)?.toInt();
+    if (metaUnits != null) return metaUnits;
+    final rawItems = (body?['data'] as List<dynamic>?) ?? <dynamic>[];
+    var total = 0;
+    for (final item in rawItems.whereType<Map<String, dynamic>>()) {
+      total += (item['quantity'] as num?)?.toInt() ?? 0;
+    }
+    return total;
   }
 
   @override
@@ -85,6 +124,24 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
       );
       final meta = response.data?['meta'] as Map<String, dynamic>?;
       return (meta?['total_units'] as num?)?.toInt() ?? 1;
+    });
+  }
+
+  @override
+  Future<Result<int>> updateCartProductQuantity({
+    required String productId,
+    required int quantity,
+  }) {
+    return safeApiCall<int>(() async {
+      final response = quantity <= 0
+          ? await _apiClient.delete<Map<String, dynamic>>(
+              ApiEndpoints.cartItem(productId),
+            )
+          : await _apiClient.patch<Map<String, dynamic>>(
+              ApiEndpoints.cartItem(productId),
+              data: <String, dynamic>{'quantity': quantity},
+            );
+      return _extractTotalUnits(response.data);
     });
   }
 
@@ -144,10 +201,16 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     );
   }
 
-  CategoryProduct _productFromJson(Map<String, dynamic> json) {
+  CategoryProduct _productFromJson(
+    Map<String, dynamic> json, {
+    Map<String, int> cartQtyById = const <String, int>{},
+  }) {
+    final id = (json['id'] ?? '').toString();
     final imageKey = (json['image_key'] ?? 'catFreshMilk').toString();
+    final jsonQty = (json['in_cart_quantity'] as num?)?.toInt() ?? 0;
+    final mergedQty = cartQtyById[id] ?? jsonQty;
     return CategoryProduct(
-      id: (json['id'] ?? '').toString(),
+      id: id,
       categoryKey: (json['category_key'] ?? 'freshMilk').toString(),
       productKey: (json['product_key'] ?? 'fullCreamMilk').toString(),
       sectionKey: (json['section_key'] ?? 'milk').toString(),
@@ -164,6 +227,7 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
       imageKey: imageKey,
       imageAsset: AppAssets.resolveKey(imageKey) ?? AppAssets.catFreshMilk,
       isWishlisted: (json['is_wishlisted'] as bool?) ?? false,
+      inCartQuantity: mergedQty,
     );
   }
 }

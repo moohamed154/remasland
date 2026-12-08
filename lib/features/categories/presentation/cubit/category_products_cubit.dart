@@ -216,7 +216,25 @@ class CategoryProductsCubit extends Cubit<CategoryProductsState> {
     );
   }
 
+  void _setProductCartQuantity(String productId, int quantity) {
+    emit(
+      state.copyWith(
+        products: state.products
+            .map(
+              (p) =>
+                  p.id == productId ? p.copyWith(inCartQuantity: quantity) : p,
+            )
+            .toList(growable: false),
+        clearFailure: true,
+      ),
+    );
+  }
+
   Future<bool> addToCart(CategoryProduct product) async {
+    final previousQty = product.inCartQuantity;
+    final nextQty = previousQty + 1;
+    _setProductCartQuantity(product.id, nextQty);
+
     final result = await _repository.addProductToCart(product);
     if (isClosed) return false;
 
@@ -227,11 +245,66 @@ class CategoryProductsCubit extends Cubit<CategoryProductsState> {
         return true;
       },
       failure: (failure) {
+        _setProductCartQuantity(product.id, previousQty);
         emit(state.copyWith(failure: failure));
         return false;
       },
     );
     return ok;
+  }
+
+  Future<bool> incrementCartQuantity(CategoryProduct product) async {
+    if (product.inCartQuantity <= 0) {
+      return await addToCart(product);
+    }
+    final previousQty = product.inCartQuantity;
+    final nextQty = previousQty + 1;
+    _setProductCartQuantity(product.id, nextQty);
+
+    final result = await _repository.updateCartProductQuantity(
+      productId: product.id,
+      quantity: nextQty,
+    );
+    if (isClosed) return false;
+
+    return result.when<bool>(
+      success: (totalUnits) {
+        _cartBadgeCubit.setCount(totalUnits);
+        _catalogSyncCubit.notifyCartChanged();
+        return true;
+      },
+      failure: (failure) {
+        _setProductCartQuantity(product.id, previousQty);
+        emit(state.copyWith(failure: failure));
+        return false;
+      },
+    );
+  }
+
+  Future<bool> decrementCartQuantity(CategoryProduct product) async {
+    final previousQty = product.inCartQuantity;
+    if (previousQty <= 0) return false;
+    final nextQty = previousQty - 1;
+    _setProductCartQuantity(product.id, nextQty);
+
+    final result = await _repository.updateCartProductQuantity(
+      productId: product.id,
+      quantity: nextQty,
+    );
+    if (isClosed) return false;
+
+    return result.when<bool>(
+      success: (totalUnits) {
+        _cartBadgeCubit.setCount(totalUnits);
+        _catalogSyncCubit.notifyCartChanged();
+        return true;
+      },
+      failure: (failure) {
+        _setProductCartQuantity(product.id, previousQty);
+        emit(state.copyWith(failure: failure));
+        return false;
+      },
+    );
   }
 
   Future<bool?> toggleWishlist(CategoryProduct product) async {

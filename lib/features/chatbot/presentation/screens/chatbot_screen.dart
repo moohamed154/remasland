@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
+import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
@@ -120,6 +121,12 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       l10n.chatbotQuickDelivery,
       l10n.chatbotQuickHotline,
     ];
+
+    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final isMobile = AppBreakpoints.isMobile(MediaQuery.sizeOf(context).width);
+    final composerBottomPadding = (isMobile && !isKeyboardOpen)
+        ? AppSpacing.xxl + AppSpacing.xs
+        : AppSpacing.md;
 
     return SafeArea(
       bottom: false,
@@ -264,13 +271,13 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                 },
               ),
             ),
-            // Message Composer
+            // Message Composer (clears the floating bottom-nav bubble on mobile)
             Container(
-              padding: const EdgeInsetsDirectional.fromSTEB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.lg,
-                AppSpacing.sm,
+                AppSpacing.sm + 2,
                 AppSpacing.lg,
-                AppSpacing.md,
+                composerBottomPadding,
               ),
               decoration: BoxDecoration(
                 color: colorScheme.surface,

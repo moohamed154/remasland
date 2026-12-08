@@ -18,22 +18,19 @@ void main() {
   });
 
   group('LocaleCubit', () {
-    test(
-      'defaults to English locale when no saved preference exists',
-      () async {
-        final cubit = LocaleCubit(storage);
-        expect(cubit.state, const Locale('en'));
-        await cubit.close();
-      },
-    );
+    test('defaults to Arabic locale when no saved preference exists', () async {
+      final cubit = LocaleCubit(storage);
+      expect(cubit.state, const Locale('ar'));
+      await cubit.close();
+    });
 
     blocTest<LocaleCubit, Locale>(
-      'toggles from en to ar and persists language code',
+      'toggles from ar to en and persists language code',
       build: () => LocaleCubit(storage),
       act: (cubit) => cubit.toggleLocale(),
-      expect: () => const <Locale>[Locale('ar')],
+      expect: () => const <Locale>[Locale('en')],
       verify: (_) {
-        verify(() => storage.setString(StorageKeys.localeCode, 'ar')).called(1);
+        verify(() => storage.setString(StorageKeys.localeCode, 'en')).called(1);
       },
     );
   });

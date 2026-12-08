@@ -10,14 +10,14 @@ class LocaleCubit extends Cubit<Locale> {
   final LocalStorage _localStorage;
 
   static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
     Locale('ar'),
+    Locale('en'),
   ];
 
   static Locale _readInitialLocale(LocalStorage storage) {
     final saved = storage.getString(StorageKeys.localeCode);
-    if (saved == 'ar') return const Locale('ar');
-    return const Locale('en');
+    if (saved == 'en') return const Locale('en');
+    return const Locale('ar');
   }
 
   Future<void> setLocale(Locale locale) async {

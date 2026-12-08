@@ -21,5 +21,10 @@ abstract interface class CategoriesRepository {
 
   Future<Result<int>> addProductToCart(CategoryProduct product);
 
+  Future<Result<int>> updateCartProductQuantity({
+    required String productId,
+    required int quantity,
+  });
+
   Future<Result<bool>> toggleProductWishlist(CategoryProduct product);
 }

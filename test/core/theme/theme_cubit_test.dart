@@ -19,10 +19,10 @@ void main() {
 
   group('ThemeCubit', () {
     test(
-      'defaults to ThemeMode.system when no saved preference exists',
+      'defaults to ThemeMode.light when no saved preference exists',
       () async {
         final cubit = ThemeCubit(storage);
-        expect(cubit.state, ThemeMode.system);
+        expect(cubit.state, ThemeMode.light);
         await cubit.close();
       },
     );

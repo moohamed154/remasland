@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import 'package:remas_land/core/responsive/breakpoints.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
+import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
@@ -399,6 +401,26 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                         );
                                       }
                                     },
+                                    onIncrementCart: () {
+                                      unawaited(
+                                        HapticFeedback.selectionClick(),
+                                      );
+                                      unawaited(
+                                        context
+                                            .read<CategoryProductsCubit>()
+                                            .incrementCartQuantity(product),
+                                      );
+                                    },
+                                    onDecrementCart: () {
+                                      unawaited(
+                                        HapticFeedback.selectionClick(),
+                                      );
+                                      unawaited(
+                                        context
+                                            .read<CategoryProductsCubit>()
+                                            .decrementCartQuantity(product),
+                                      );
+                                    },
                                     onToggleWishlist: () async {
                                       final isNowWished = await context
                                           .read<CategoryProductsCubit>()
@@ -441,6 +463,8 @@ class _CategoryProductCard extends StatefulWidget {
     required this.product,
     required this.langCode,
     required this.onAddToCart,
+    required this.onIncrementCart,
+    required this.onDecrementCart,
     required this.onToggleWishlist,
     this.heroTag,
     this.cartTargetKey,
@@ -450,6 +474,8 @@ class _CategoryProductCard extends StatefulWidget {
   final CategoryProduct product;
   final String langCode;
   final VoidCallback onAddToCart;
+  final VoidCallback onIncrementCart;
+  final VoidCallback onDecrementCart;
   final VoidCallback onToggleWishlist;
   final String? heroTag;
   final GlobalKey? cartTargetKey;
@@ -462,14 +488,23 @@ class _CategoryProductCard extends StatefulWidget {
 class _CategoryProductCardState extends State<_CategoryProductCard> {
   final GlobalKey _imageKey = GlobalKey();
 
-  void _handleAddToCart() {
+  void _launchFlyToCart() {
     FlyToCartAnimation.launch(
       context,
       sourceKey: _imageKey,
       targetKey: widget.cartTargetKey,
       imageAsset: widget.product.imageAsset,
     );
+  }
+
+  void _handleAddToCart() {
+    _launchFlyToCart();
     widget.onAddToCart();
+  }
+
+  void _handleIncrementCart() {
+    _launchFlyToCart();
+    widget.onIncrementCart();
   }
 
   @override
@@ -675,32 +710,116 @@ class _CategoryProductCardState extends State<_CategoryProductCard> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Material(
-                    color: colorScheme.primary,
-                    borderRadius: AppRadius.smBorder,
-                    child: InkWell(
-                      onTap: _handleAddToCart,
-                      borderRadius: AppRadius.smBorder,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm + 2,
-                          vertical: 6,
-                        ),
-                        child: Text(
-                          l10n.commonAdd,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: colorScheme.onPrimary,
+                  AnimatedSwitcher(
+                    duration: AppDurations.fast,
+                    switchInCurve: AppDurations.defaultCurve,
+                    switchOutCurve: AppDurations.defaultCurve,
+                    child: product.inCartQuantity > 0
+                        ? Container(
+                            key: Key('category_qty_stepper_${product.id}'),
+                            decoration: BoxDecoration(
+                              color: appColors.tileSurfaceAlt,
+                              borderRadius: AppRadius.smBorder,
+                              border: Border.all(color: appColors.cardBorder),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                _CompactStepperBtn(
+                                  key: Key('category_qty_dec_${product.id}'),
+                                  icon: product.inCartQuantity == 1
+                                      ? Icons.delete_outline_rounded
+                                      : Icons.remove_rounded,
+                                  tooltip: l10n.cartDecreaseQty,
+                                  color: product.inCartQuantity == 1
+                                      ? colorScheme.error
+                                      : colorScheme.onSurface,
+                                  onTap: widget.onDecrementCart,
+                                ),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minWidth: 20,
+                                  ),
+                                  child: Text(
+                                    '${product.inCartQuantity}',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                _CompactStepperBtn(
+                                  key: Key('category_qty_inc_${product.id}'),
+                                  icon: Icons.add_rounded,
+                                  tooltip: l10n.cartIncreaseQty,
+                                  color: colorScheme.primary,
+                                  onTap: _handleIncrementCart,
+                                ),
+                              ],
+                            ),
+                          )
+                        : Material(
+                            key: Key('category_add_btn_${product.id}'),
+                            color: colorScheme.primary,
+                            borderRadius: AppRadius.smBorder,
+                            child: InkWell(
+                              onTap: _handleAddToCart,
+                              borderRadius: AppRadius.smBorder,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm + 2,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  l10n.commonAdd,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                 ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactStepperBtn extends StatelessWidget {
+  const _CompactStepperBtn({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.smBorder,
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: Icon(icon, size: 15, color: color),
         ),
       ),
     );
