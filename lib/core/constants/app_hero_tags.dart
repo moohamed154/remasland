@@ -31,6 +31,9 @@ abstract final class AppHeroTags {
   static String homeCategoryIcon(String categoryKey) =>
       'hero_home_cat_icon_$categoryKey';
 
+  static String homeQuickActionIcon(String categoryKey) =>
+      'hero_home_qa_icon_$categoryKey';
+
   /// Keeps rounded corners smoothly clipped during image Hero flight.
   static Widget roundedFlightShuttle(
     BuildContext flightContext,

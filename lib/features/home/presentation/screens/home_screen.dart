@@ -473,31 +473,44 @@ class _QuickActionRow extends StatelessWidget {
         for (final (label, icon, categoryKey) in actions)
           Expanded(
             child: InkWell(
-              onTap: () => onCategorySelected(categoryKey),
+              onTap: () {
+                unawaited(
+                  context.push(
+                    AppRoutes.categoryProductsPath(categoryKey),
+                    extra: CategoryHeroArgs(
+                      heroTag: AppHeroTags.homeQuickActionIcon(categoryKey),
+                      iconAsset: icon,
+                    ),
+                  ),
+                );
+              },
               borderRadius: AppRadius.lgBorder,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: appColors.tileSurface,
-                        borderRadius: AppRadius.lgBorder,
-                        border: context.isDarkMode
-                            ? Border.all(color: appColors.cardBorder)
-                            : null,
-                      ),
-                      alignment: Alignment.center,
-                      child: SvgPicture.asset(
-                        icon,
-                        width: 26,
-                        height: 26,
-                        colorFilter: ColorFilter.mode(
-                          colorScheme.primary,
-                          BlendMode.srcIn,
+                    Hero(
+                      tag: AppHeroTags.homeQuickActionIcon(categoryKey),
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: appColors.tileSurface,
+                          borderRadius: AppRadius.lgBorder,
+                          border: context.isDarkMode
+                              ? Border.all(color: appColors.cardBorder)
+                              : null,
+                        ),
+                        alignment: Alignment.center,
+                        child: SvgPicture.asset(
+                          icon,
+                          width: 26,
+                          height: 26,
+                          colorFilter: ColorFilter.mode(
+                            colorScheme.primary,
+                            BlendMode.srcIn,
+                          ),
                         ),
                       ),
                     ),
