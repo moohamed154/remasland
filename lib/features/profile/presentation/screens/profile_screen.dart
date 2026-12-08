@@ -18,8 +18,6 @@ import 'package:remas_land/core/theme/tokens/app_spacing.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
-import 'package:remas_land/core/widgets/edit_delivery_address_sheet.dart';
-import 'package:remas_land/core/widgets/help_support_sheet.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
@@ -327,197 +325,27 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _showEditAddressSheet(
-    BuildContext context,
-    UserProfile profile,
-  ) async {
-    final l10n = context.l10n;
-    final cubit = context.read<ProfileCubit>();
-
-    final saved = await showEditDeliveryAddressSheet(
-      context,
-      initialLabel: profile.addressLabel,
-      initialLine: profile.addressLine,
-      onSave: (label, line) =>
-          cubit.updateProfile(addressLabel: label, addressLine: line),
-    );
-
-    if (saved == true && context.mounted) {
-      AppFeedback.showSuccess(context, l10n.profileUpdated);
-    }
-  }
-
-  Future<void> _showMyOrdersSheet(BuildContext context) async {
-    final cubit = context.read<ProfileCubit>();
-    unawaited(cubit.loadOrders());
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
-      builder: (sheetCtx) {
-        final l10n = sheetCtx.l10n;
-        final appColors = sheetCtx.appColors;
-        return BlocProvider<ProfileCubit>.value(
-          value: cubit,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: BlocBuilder<ProfileCubit, ProfileState>(
-                builder: (ctx, state) {
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(
-                        l10n.profileMyOrders,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: ctx.colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      if (state.orders.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.xl,
-                          ),
-                          child: Text(
-                            l10n.profileNoOrdersYet,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: appColors.textSecondary),
-                          ),
-                        )
-                      else
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 360),
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            itemCount: state.orders.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: AppSpacing.sm),
-                            itemBuilder: (_, index) {
-                              final order = state.orders[index];
-                              return ListTile(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: AppRadius.mdBorder,
-                                  side: BorderSide(color: appColors.cardBorder),
-                                ),
-                                tileColor: appColors.tileSurface,
-                                title: Text(
-                                  '#${order.id}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  '${order.paymentLabel} • ${l10n.orderSuccessItemsTitle(order.itemCount)}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: Text(
-                                  '${order.total} ${l10n.commonCurrency}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: ctx.colorScheme.primary,
-                                  ),
-                                ),
-                                onTap: () {
-                                  Navigator.of(sheetCtx).pop();
-                                  unawaited(
-                                    context.push(
-                                      AppRoutes.orderSuccessPath(order.id),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
+  void _openMyOrders(BuildContext context) {
+    unawaited(
+      context.push(AppRoutes.myOrders, extra: context.read<ProfileCubit>()),
     );
   }
 
-  Future<void> _showInfoSheet(
-    BuildContext context, {
-    required String title,
-    required String body,
-    required IconData icon,
-  }) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: context.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+  void _openDeliveryAddresses(BuildContext context) {
+    unawaited(
+      context.push(
+        AppRoutes.deliveryAddresses,
+        extra: context.read<ProfileCubit>(),
       ),
-      builder: (sheetCtx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.lg,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: sheetCtx.appColors.cardBorder,
-                      borderRadius: AppRadius.pillBorder,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: <Widget>[
-                    Icon(icon, color: sheetCtx.colorScheme.primary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: sheetCtx.colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  body,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: sheetCtx.appColors.textSecondary,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-            ),
-          ),
-        );
-      },
     );
+  }
+
+  void _openPaymentMethods(BuildContext context) {
+    unawaited(context.push(AppRoutes.paymentMethods));
+  }
+
+  void _openHelpSupport(BuildContext context) {
+    unawaited(context.push(AppRoutes.helpSupport));
   }
 
   Future<void> _confirmAction(
@@ -717,7 +545,7 @@ class ProfileScreen extends StatelessWidget {
                               ordersCount: activeProfile.ordersCount,
                               wishlistCount: activeProfile.wishlistCount,
                               points: activeProfile.points,
-                              onOrdersTap: () => _showMyOrdersSheet(context),
+                              onOrdersTap: () => _openMyOrders(context),
                               onWishlistTap: () =>
                                   unawaited(context.push(AppRoutes.wishlist)),
                             ),
@@ -735,9 +563,10 @@ class ProfileScreen extends StatelessWidget {
                             _ProfileSectionCard(
                               children: <Widget>[
                                 _ProfileMenuTile(
+                                  key: const Key('profile_orders_tile'),
                                   icon: Icons.receipt_long_outlined,
                                   title: l10n.profileMyOrders,
-                                  onTap: () => _showMyOrdersSheet(context),
+                                  onTap: () => _openMyOrders(context),
                                 ),
                                 _ProfileMenuTile(
                                   key: const Key('profile_wishlist_tile'),
@@ -748,26 +577,21 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                 ),
                                 _ProfileMenuTile(
+                                  key: const Key('profile_addresses_tile'),
                                   icon: Icons.location_on_outlined,
                                   title: l10n.profileDeliveryAddresses,
                                   subtitle: activeProfile.addressLine.isEmpty
                                       ? null
                                       : activeProfile.addressLine,
-                                  onTap: () => _showEditAddressSheet(
-                                    context,
-                                    activeProfile,
-                                  ),
+                                  onTap: () => _openDeliveryAddresses(context),
                                 ),
                                 _ProfileMenuTile(
+                                  key: const Key(
+                                    'profile_payment_methods_tile',
+                                  ),
                                   icon: Icons.credit_card_outlined,
                                   title: l10n.profilePaymentMethods,
-                                  onTap: () => _showInfoSheet(
-                                    context,
-                                    title: l10n.profileSavedCardsTitle,
-                                    body:
-                                        '${l10n.paymentCardGoldLabel} (•••• 4242)\n${l10n.paymentWalletTitle}\n${l10n.paymentCodTitle}',
-                                    icon: Icons.credit_card_outlined,
-                                  ),
+                                  onTap: () => _openPaymentMethods(context),
                                 ),
                               ],
                             ),
@@ -825,10 +649,10 @@ class ProfileScreen extends StatelessWidget {
                                   },
                                 ),
                                 _ProfileMenuTile(
+                                  key: const Key('profile_help_support_tile'),
                                   icon: Icons.help_outline_rounded,
                                   title: l10n.profileHelpSupport,
-                                  onTap: () =>
-                                      unawaited(showHelpSupportSheet(context)),
+                                  onTap: () => _openHelpSupport(context),
                                 ),
                               ],
                             ),

@@ -13,6 +13,10 @@ abstract final class AppRoutes {
   static const String wishlist = '/wishlist';
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';
+  static const String myOrders = '/profile/orders';
+  static const String deliveryAddresses = '/profile/addresses';
+  static const String paymentMethods = '/profile/payment-methods';
+  static const String helpSupport = '/profile/help-support';
   static const String payment = '/payment';
   static const String orderSuccess = '/order-success/:orderId';
 

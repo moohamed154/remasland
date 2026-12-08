@@ -32,7 +32,11 @@ import 'package:remas_land/features/home/presentation/screens/home_screen.dart';
 import 'package:remas_land/features/product_details/presentation/cubit/product_details_cubit.dart';
 import 'package:remas_land/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:remas_land/features/profile/presentation/screens/delivery_addresses_screen.dart';
 import 'package:remas_land/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:remas_land/features/profile/presentation/screens/help_support_screen.dart';
+import 'package:remas_land/features/profile/presentation/screens/my_orders_screen.dart';
+import 'package:remas_land/features/profile/presentation/screens/payment_methods_screen.dart';
 import 'package:remas_land/features/profile/presentation/screens/profile_screen.dart';
 import 'package:remas_land/features/splash/presentation/screens/splash_screen.dart';
 import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
@@ -187,6 +191,54 @@ GoRouter createAppRouter(
             child: const EditProfileScreen(),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.myOrders,
+        builder: (context, state) {
+          final existingCubit = state.extra is ProfileCubit
+              ? state.extra! as ProfileCubit
+              : null;
+          if (existingCubit != null) {
+            return BlocProvider<ProfileCubit>.value(
+              value: existingCubit,
+              child: const MyOrdersScreen(),
+            );
+          }
+          return BlocProvider<ProfileCubit>(
+            create: (_) => sl<ProfileCubit>(),
+            child: const MyOrdersScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.deliveryAddresses,
+        builder: (context, state) {
+          final existingCubit = state.extra is ProfileCubit
+              ? state.extra! as ProfileCubit
+              : null;
+          if (existingCubit != null) {
+            return BlocProvider<ProfileCubit>.value(
+              value: existingCubit,
+              child: const DeliveryAddressesScreen(),
+            );
+          }
+          return BlocProvider<ProfileCubit>(
+            create: (_) {
+              final cubit = sl<ProfileCubit>();
+              unawaited(cubit.loadProfile());
+              return cubit;
+            },
+            child: const DeliveryAddressesScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.paymentMethods,
+        builder: (context, state) => const PaymentMethodsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.helpSupport,
+        builder: (context, state) => const HelpSupportScreen(),
       ),
       GoRoute(
         path: AppRoutes.wishlist,
