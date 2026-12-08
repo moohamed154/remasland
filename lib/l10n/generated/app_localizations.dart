@@ -833,7 +833,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartEmptySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Add fresh dairy products from Remas Land to start your order.'**
+  /// **'Add Remas Land products to start your order.'**
   String get cartEmptySubtitle;
 
   /// No description provided for @cartBrowseProducts.

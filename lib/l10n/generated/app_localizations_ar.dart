@@ -405,7 +405,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cartEmptyTitle => 'سلة المشتريات فارغة';
 
   @override
-  String get cartEmptySubtitle => 'أضف منتجات ريماس لاند الطازجة لتبدأ طلبك.';
+  String get cartEmptySubtitle => 'أضف منتجات ريماس لاند لتبدأ طلبك.';
 
   @override
   String get cartBrowseProducts => 'تصفح المنتجات';

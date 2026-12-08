@@ -134,49 +134,31 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Open Account Details sheet, focus a field, then press Back (pop).
-      final accountDetailsTile = find.byKey(
-        const Key('profile_account_details_tile'),
-      );
-      await tester.ensureVisible(accountDetailsTile);
-      await tester.tap(accountDetailsTile);
-      await tester.pumpAndSettle();
+      // Account Details tile has been removed; all account fields live in Edit Profile sheet.
       expect(
-        find.byKey(const Key('account_details_name_field')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('account_details_nationality_field')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('account_details_address_field')),
+        find.byKey(const Key('profile_account_details_tile')),
         findsNothing,
       );
-      expect(find.text('🇪🇬 مصر'), findsOneWidget);
-      expect(find.text('1999-04-12'), findsOneWidget);
-      expect(find.text('أفضل عدم التحديد'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('account_details_name_field')));
-      await tester.pump();
-
-      await tester.binding.handlePopRoute();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('account_details_name_field')), findsNothing);
-
-      // Scroll back to top so the header edit button is in viewport, then open Edit Profile sheet.
-      await tester.drag(find.byType(ListView), const Offset(0, 400));
-      await tester.pumpAndSettle();
+      // Open Edit Profile sheet, verify all registered fields appear, focus email, then press Back (pop).
       final editBtn = find.byKey(const Key('profile_edit_btn'));
       await tester.ensureVisible(editBtn);
       await tester.pumpAndSettle();
       await tester.tap(editBtn);
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('edit_sheet_name_field')), findsOneWidget);
+      expect(
+        find.byKey(const Key('edit_sheet_nationality_field')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('edit_sheet_email_field')), findsOneWidget);
+      expect(find.text('🇪🇬 مصر'), findsOneWidget);
+      expect(find.text('1999-04-12'), findsOneWidget);
+      expect(find.text('أفضل عدم التحديد'), findsOneWidget);
 
+      await tester.ensureVisible(
+        find.byKey(const Key('edit_sheet_email_field')),
+      );
       await tester.tap(find.byKey(const Key('edit_sheet_email_field')));
       await tester.pump();
 

@@ -410,7 +410,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartEmptySubtitle =>
-      'Add fresh dairy products from Remas Land to start your order.';
+      'Add Remas Land products to start your order.';
 
   @override
   String get cartBrowseProducts => 'Browse Products';

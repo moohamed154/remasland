@@ -20,6 +20,7 @@ import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
 import 'package:remas_land/core/widgets/country_picker_sheet.dart';
+import 'package:remas_land/core/widgets/edit_delivery_address_sheet.dart';
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_state.dart';
@@ -369,29 +370,6 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _showAccountDetailsSheet(
-    BuildContext context,
-    UserProfile profile,
-  ) async {
-    final l10n = context.l10n;
-    final cubit = context.read<ProfileCubit>();
-
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: context.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
-      builder: (_) => _AccountDetailsSheetBody(profile: profile, cubit: cubit),
-    );
-
-    if (saved == true && context.mounted) {
-      AppFeedback.showSuccess(context, l10n.profileUpdated);
-    }
-  }
-
   Future<void> _showEditAddressSheet(
     BuildContext context,
     UserProfile profile,
@@ -399,15 +377,12 @@ class ProfileScreen extends StatelessWidget {
     final l10n = context.l10n;
     final cubit = context.read<ProfileCubit>();
 
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: context.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
-      builder: (_) => _EditAddressSheetBody(profile: profile, cubit: cubit),
+    final saved = await showEditDeliveryAddressSheet(
+      context,
+      initialLabel: profile.addressLabel,
+      initialLine: profile.addressLine,
+      onSave: (label, line) =>
+          cubit.updateProfile(addressLabel: label, addressLine: line),
     );
 
     if (saved == true && context.mounted) {
@@ -786,19 +761,7 @@ class ProfileScreen extends StatelessWidget {
                           children: <Widget>[
                             // Account Section
                             _ProfileSectionCard(
-                              title: l10n.profileAccountSection,
                               children: <Widget>[
-                                _ProfileMenuTile(
-                                  key: const Key(
-                                    'profile_account_details_tile',
-                                  ),
-                                  icon: Icons.badge_outlined,
-                                  title: l10n.profileAccountDetails,
-                                  onTap: () => _showAccountDetailsSheet(
-                                    context,
-                                    activeProfile,
-                                  ),
-                                ),
                                 _ProfileMenuTile(
                                   icon: Icons.receipt_long_outlined,
                                   title: l10n.profileMyOrders,
@@ -1066,9 +1029,9 @@ class _StatColumn extends StatelessWidget {
 }
 
 class _ProfileSectionCard extends StatelessWidget {
-  const _ProfileSectionCard({required this.title, required this.children});
+  const _ProfileSectionCard({required this.children, this.title});
 
-  final String title;
+  final String? title;
   final List<Widget> children;
 
   @override
@@ -1086,15 +1049,17 @@ class _ProfileSectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface,
+          if (title != null) ...<Widget>[
+            Text(
+              title!,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           for (var i = 0; i < children.length; i++) ...<Widget>[
             if (i > 0) Divider(color: appColors.cardBorder, height: 1),
             children[i],
@@ -1444,6 +1409,9 @@ class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
   late final TextEditingController _phoneCtrl;
   late final TextEditingController _emailCtrl;
   String? _draftAvatar;
+  String? _selectedNationality;
+  ProfileGender? _selectedGender;
+  String? _selectedBirthDate;
   bool _avatarChanged = false;
   bool _isSaving = false;
   String? _inlinePhotoError;
@@ -1455,6 +1423,9 @@ class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
     _phoneCtrl = TextEditingController(text: widget.profile.phone);
     _emailCtrl = TextEditingController(text: widget.profile.email);
     _draftAvatar = widget.profile.avatarBase64;
+    _selectedNationality = widget.profile.nationality;
+    _selectedGender = widget.profile.gender;
+    _selectedBirthDate = widget.profile.birthDate;
   }
 
   @override
@@ -1463,6 +1434,34 @@ class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
     super.dispose();
+  }
+
+  DateTime? _parseIsoDate(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  String _formatIsoDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  IconData _genderIcon(ProfileGender? gender) {
+    return switch (gender) {
+      ProfileGender.male => Icons.male_rounded,
+      ProfileGender.female => Icons.female_rounded,
+      ProfileGender.preferNotToSay => Icons.remove_circle_outline_rounded,
+      null => Icons.wc_rounded,
+    };
+  }
+
+  String _nationalityDisplayText(String langCode, String fallbackHint) {
+    final raw = _selectedNationality?.trim();
+    if (raw == null || raw.isEmpty) return fallbackHint;
+    final matched = findCountryByValue(raw);
+    return matched != null ? matched.displayLabel(langCode) : raw;
   }
 
   bool get _hasDraftPhoto => _draftAvatar != null && _draftAvatar!.isNotEmpty;
@@ -1672,27 +1671,281 @@ class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _nameCtrl,
-              decoration: InputDecoration(labelText: l10n.profileNameLabel),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _phoneCtrl,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: l10n.profilePhoneLabel),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              key: const Key('edit_sheet_email_field'),
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(labelText: l10n.profileEmailLabel),
-            ),
+            ...() {
+              final langCode = Localizations.localeOf(context).languageCode;
+              final hasNationality =
+                  _selectedNationality != null &&
+                  _selectedNationality!.trim().isNotEmpty;
+              final fieldBorder = OutlineInputBorder(
+                borderRadius: AppRadius.mdBorder,
+                borderSide: BorderSide(color: appColors.cardBorder),
+              );
+              final focusedBorder = OutlineInputBorder(
+                borderRadius: AppRadius.mdBorder,
+                borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+              );
+              Widget fieldLabel(String text) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: appColors.textSecondary,
+                  ),
+                ),
+              );
+
+              return <Widget>[
+                fieldLabel(l10n.profileNameLabel),
+                TextField(
+                  key: const Key('edit_sheet_name_field'),
+                  controller: _nameCtrl,
+                  decoration: InputDecoration(
+                    hintText: l10n.profileNameLabel,
+                    prefixIcon: const Icon(Icons.person_outline_rounded),
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                    focusedBorder: focusedBorder,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                fieldLabel(l10n.profileNationalityLabel),
+                InkWell(
+                  key: const Key('edit_sheet_nationality_field'),
+                  borderRadius: AppRadius.mdBorder,
+                  onTap: () async {
+                    final current = findCountryByValue(_selectedNationality);
+                    final picked = await showCountryPickerSheet(
+                      context,
+                      selectedCode: current?.code,
+                    );
+                    if (picked != null && mounted) {
+                      setState(() => _selectedNationality = picked.nameEn);
+                    }
+                  },
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.public_outlined),
+                      suffixIcon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 22,
+                      ),
+                      border: fieldBorder,
+                      enabledBorder: fieldBorder,
+                    ),
+                    child: Text(
+                      _nationalityDisplayText(
+                        langCode,
+                        l10n.profileNationalityHint,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: hasNationality
+                            ? colorScheme.onSurface
+                            : appColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                fieldLabel(l10n.profilePhoneLabel),
+                TextField(
+                  key: const Key('edit_sheet_phone_field'),
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(
+                    hintText: l10n.profilePhoneLabel,
+                    prefixIcon: const Icon(Icons.phone_outlined),
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                    focusedBorder: focusedBorder,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                fieldLabel(l10n.profileEmailLabel),
+                TextField(
+                  key: const Key('edit_sheet_email_field'),
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    hintText: l10n.profileEmailLabel,
+                    prefixIcon: const Icon(Icons.email_outlined),
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                    focusedBorder: focusedBorder,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                fieldLabel(l10n.profileBirthDateLabel),
+                InkWell(
+                  key: const Key('edit_sheet_birth_date_field'),
+                  borderRadius: AppRadius.mdBorder,
+                  onTap: () async {
+                    final now = DateTime.now();
+                    final initial =
+                        _parseIsoDate(_selectedBirthDate) ?? DateTime(2000);
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: initial.isAfter(now) ? now : initial,
+                      firstDate: DateTime(1920),
+                      lastDate: now,
+                    );
+                    if (picked != null && mounted) {
+                      setState(
+                        () => _selectedBirthDate = _formatIsoDate(picked),
+                      );
+                    }
+                  },
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.cake_outlined),
+                      suffixIcon: const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 18,
+                      ),
+                      border: fieldBorder,
+                      enabledBorder: fieldBorder,
+                    ),
+                    child: Text(
+                      _selectedBirthDate ?? l10n.profileBirthDateHint,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: _selectedBirthDate != null
+                            ? colorScheme.onSurface
+                            : appColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                fieldLabel(l10n.profileGenderLabel),
+                DropdownButtonFormField<ProfileGender>(
+                  key: const Key('edit_sheet_gender_field'),
+                  initialValue: _selectedGender,
+                  isExpanded: true,
+                  dropdownColor: colorScheme.surface,
+                  borderRadius: AppRadius.mdBorder,
+                  icon: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 22,
+                    color: appColors.textMuted,
+                  ),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  decoration: InputDecoration(
+                    prefixIcon: Icon(_genderIcon(_selectedGender)),
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                    focusedBorder: focusedBorder,
+                  ),
+                  onChanged: (value) => setState(() => _selectedGender = value),
+                  selectedItemBuilder: (context) => <Widget>[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        l10n.profileGenderMale,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        l10n.profileGenderFemale,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        l10n.profileGenderPreferNotToSay,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                  items: <DropdownMenuItem<ProfileGender>>[
+                    DropdownMenuItem<ProfileGender>(
+                      value: ProfileGender.male,
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.male_rounded,
+                            size: 20,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l10n.profileGenderMale,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem<ProfileGender>(
+                      value: ProfileGender.female,
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.female_rounded,
+                            size: 20,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l10n.profileGenderFemale,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem<ProfileGender>(
+                      value: ProfileGender.preferNotToSay,
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.remove_circle_outline_rounded,
+                            size: 20,
+                            color: appColors.textMuted,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l10n.profileGenderPreferNotToSay,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ];
+            }(),
             const SizedBox(height: AppSpacing.lg),
             SizedBox(
-              height: 48,
+              height: 50,
               child: FilledButton(
+                style: FilledButton.styleFrom(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.mdBorder,
+                  ),
+                ),
                 onPressed: _isSaving
                     ? null
                     : () async {
@@ -1706,6 +1959,9 @@ class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
                                   trimmedEmail != widget.profile.email
                               ? trimmedEmail
                               : null,
+                          nationality: _selectedNationality,
+                          gender: _selectedGender,
+                          birthDate: _selectedBirthDate,
                           avatarBase64: _avatarChanged && _hasDraftPhoto
                               ? _draftAvatar
                               : null,
@@ -1728,489 +1984,6 @@ class _EditProfileSheetBodyState extends State<_EditProfileSheetBody> {
                         ),
                       )
                     : Text(l10n.profileSave),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AccountDetailsSheetBody extends StatefulWidget {
-  const _AccountDetailsSheetBody({required this.profile, required this.cubit});
-
-  final UserProfile profile;
-  final ProfileCubit cubit;
-
-  @override
-  State<_AccountDetailsSheetBody> createState() =>
-      _AccountDetailsSheetBodyState();
-}
-
-class _AccountDetailsSheetBodyState extends State<_AccountDetailsSheetBody> {
-  late final TextEditingController _nameCtrl;
-  late final TextEditingController _phoneCtrl;
-  late final TextEditingController _emailCtrl;
-  String? _selectedNationality;
-  ProfileGender? _selectedGender;
-  String? _selectedBirthDate;
-  bool _isSaving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameCtrl = TextEditingController(text: widget.profile.name);
-    _phoneCtrl = TextEditingController(text: widget.profile.phone);
-    _emailCtrl = TextEditingController(text: widget.profile.email);
-    _selectedNationality = widget.profile.nationality;
-    _selectedGender = widget.profile.gender;
-    _selectedBirthDate = widget.profile.birthDate;
-  }
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _phoneCtrl.dispose();
-    _emailCtrl.dispose();
-    super.dispose();
-  }
-
-  DateTime? _parseIsoDate(String? raw) {
-    if (raw == null || raw.isEmpty) return null;
-    return DateTime.tryParse(raw);
-  }
-
-  String _formatIsoDate(DateTime date) {
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
-
-  IconData _genderIcon(ProfileGender? gender) {
-    return switch (gender) {
-      ProfileGender.male => Icons.male_rounded,
-      ProfileGender.female => Icons.female_rounded,
-      ProfileGender.preferNotToSay => Icons.remove_circle_outline_rounded,
-      null => Icons.wc_rounded,
-    };
-  }
-
-  String _nationalityDisplayText(String langCode, String fallbackHint) {
-    final raw = _selectedNationality?.trim();
-    if (raw == null || raw.isEmpty) return fallbackHint;
-    final matched = findCountryByValue(raw);
-    return matched != null ? matched.displayLabel(langCode) : raw;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colorScheme = context.colorScheme;
-    final appColors = context.appColors;
-    final langCode = Localizations.localeOf(context).languageCode;
-    final hasNationality =
-        _selectedNationality != null && _selectedNationality!.trim().isNotEmpty;
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
-          top: AppSpacing.md,
-          bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: appColors.cardBorder,
-                  borderRadius: AppRadius.pillBorder,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.profileAccountDetails,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              key: const Key('account_details_name_field'),
-              controller: _nameCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.profileNameLabel,
-                prefixIcon: const Icon(Icons.person_outline_rounded),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            InkWell(
-              key: const Key('account_details_nationality_field'),
-              borderRadius: AppRadius.mdBorder,
-              onTap: () async {
-                final current = findCountryByValue(_selectedNationality);
-                final picked = await showCountryPickerSheet(
-                  context,
-                  selectedCode: current?.code,
-                );
-                if (picked != null && mounted) {
-                  setState(() => _selectedNationality = picked.nameEn);
-                }
-              },
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.profileNationalityLabel,
-                  prefixIcon: const Icon(Icons.public_outlined),
-                  suffixIcon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 22,
-                  ),
-                ),
-                child: Text(
-                  _nationalityDisplayText(
-                    langCode,
-                    l10n.profileNationalityHint,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: hasNationality
-                        ? colorScheme.onSurface
-                        : appColors.textMuted,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              key: const Key('account_details_phone_field'),
-              controller: _phoneCtrl,
-              keyboardType: TextInputType.phone,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(
-                labelText: l10n.profilePhoneLabel,
-                prefixIcon: const Icon(Icons.phone_outlined),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              key: const Key('account_details_email_field'),
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: l10n.profileEmailLabel,
-                prefixIcon: const Icon(Icons.email_outlined),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            InkWell(
-              key: const Key('account_details_birth_date_field'),
-              borderRadius: AppRadius.mdBorder,
-              onTap: () async {
-                final now = DateTime.now();
-                final initial =
-                    _parseIsoDate(_selectedBirthDate) ?? DateTime(2000);
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: initial.isAfter(now) ? now : initial,
-                  firstDate: DateTime(1920),
-                  lastDate: now,
-                );
-                if (picked != null && mounted) {
-                  setState(() => _selectedBirthDate = _formatIsoDate(picked));
-                }
-              },
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.profileBirthDateLabel,
-                  prefixIcon: const Icon(Icons.cake_outlined),
-                  suffixIcon: const Icon(
-                    Icons.calendar_today_outlined,
-                    size: 18,
-                  ),
-                ),
-                child: Text(
-                  _selectedBirthDate ?? l10n.profileBirthDateHint,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _selectedBirthDate != null
-                        ? colorScheme.onSurface
-                        : appColors.textMuted,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<ProfileGender>(
-              key: const Key('account_details_gender_field'),
-              initialValue: _selectedGender,
-              isExpanded: true,
-              dropdownColor: colorScheme.surface,
-              borderRadius: AppRadius.mdBorder,
-              icon: Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 22,
-                color: appColors.textMuted,
-              ),
-              style: TextStyle(
-                fontSize: 14,
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w500,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.profileGenderLabel,
-                prefixIcon: Icon(_genderIcon(_selectedGender)),
-              ),
-              onChanged: (value) => setState(() => _selectedGender = value),
-              selectedItemBuilder: (context) => <Widget>[
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    l10n.profileGenderMale,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    l10n.profileGenderFemale,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    l10n.profileGenderPreferNotToSay,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-              items: <DropdownMenuItem<ProfileGender>>[
-                DropdownMenuItem<ProfileGender>(
-                  key: const Key('account_details_gender_male'),
-                  value: ProfileGender.male,
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.male_rounded,
-                        size: 20,
-                        color: colorScheme.primary,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.profileGenderMale,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                DropdownMenuItem<ProfileGender>(
-                  key: const Key('account_details_gender_female'),
-                  value: ProfileGender.female,
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.female_rounded,
-                        size: 20,
-                        color: colorScheme.primary,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.profileGenderFemale,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                DropdownMenuItem<ProfileGender>(
-                  key: const Key('account_details_gender_prefer_not_to_say'),
-                  value: ProfileGender.preferNotToSay,
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.remove_circle_outline_rounded,
-                        size: 20,
-                        color: appColors.textMuted,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.profileGenderPreferNotToSay,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            SizedBox(
-              height: 48,
-              child: FilledButton(
-                key: const Key('account_details_save_btn'),
-                onPressed: _isSaving
-                    ? null
-                    : () async {
-                        setState(() => _isSaving = true);
-                        final trimmedEmail = _emailCtrl.text.trim();
-                        final ok = await widget.cubit.updateProfile(
-                          name: _nameCtrl.text,
-                          phone: _phoneCtrl.text,
-                          email:
-                              trimmedEmail.isNotEmpty &&
-                                  trimmedEmail != widget.profile.email
-                              ? trimmedEmail
-                              : null,
-                          nationality: _selectedNationality,
-                          gender: _selectedGender,
-                          birthDate: _selectedBirthDate,
-                        );
-                        if (!context.mounted) return;
-                        if (ok) {
-                          Navigator.of(context).pop(true);
-                        } else {
-                          setState(() => _isSaving = false);
-                        }
-                      },
-                child: _isSaving
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: appColors.onBanner,
-                        ),
-                      )
-                    : Text(l10n.profileSave),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EditAddressSheetBody extends StatefulWidget {
-  const _EditAddressSheetBody({required this.profile, required this.cubit});
-
-  final UserProfile profile;
-  final ProfileCubit cubit;
-
-  @override
-  State<_EditAddressSheetBody> createState() => _EditAddressSheetBodyState();
-}
-
-class _EditAddressSheetBodyState extends State<_EditAddressSheetBody> {
-  late final TextEditingController _labelCtrl;
-  late final TextEditingController _lineCtrl;
-  bool _isSaving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _labelCtrl = TextEditingController(text: widget.profile.addressLabel);
-    _lineCtrl = TextEditingController(text: widget.profile.addressLine);
-  }
-
-  @override
-  void dispose() {
-    _labelCtrl.dispose();
-    _lineCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final appColors = context.appColors;
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
-          top: AppSpacing.lg,
-          bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              l10n.paymentEditAddressTitle,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: context.colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _labelCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.paymentAddressLabelField,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _lineCtrl,
-              maxLines: 2,
-              decoration: InputDecoration(
-                labelText: l10n.paymentAddressLineField,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            SizedBox(
-              height: 48,
-              child: FilledButton(
-                onPressed: _isSaving
-                    ? null
-                    : () async {
-                        setState(() => _isSaving = true);
-                        final ok = await widget.cubit.updateProfile(
-                          addressLabel: _labelCtrl.text,
-                          addressLine: _lineCtrl.text,
-                        );
-                        if (!context.mounted) return;
-                        if (ok) {
-                          Navigator.of(context).pop(true);
-                        } else {
-                          setState(() => _isSaving = false);
-                        }
-                      },
-                child: _isSaving
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: appColors.onBanner,
-                        ),
-                      )
-                    : Text(l10n.paymentSaveAddress),
               ),
             ),
           ],

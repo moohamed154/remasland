@@ -13,6 +13,7 @@ import 'package:remas_land/core/widgets/app_brand_header.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
+import 'package:remas_land/core/widgets/edit_delivery_address_sheet.dart';
 import 'package:remas_land/features/checkout/domain/entities/checkout_order.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/payment_cubit.dart';
 import 'package:remas_land/features/checkout/presentation/cubit/payment_state.dart';
@@ -41,75 +42,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
     BuildContext context,
     PaymentState state,
   ) async {
-    final l10n = context.l10n;
-    final labelCtrl = TextEditingController(text: state.addressLabel);
-    final lineCtrl = TextEditingController(text: state.addressLine);
     final cubit = context.read<PaymentCubit>();
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
-      builder: (sheetCtx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
-            top: AppSpacing.lg,
-            bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom + AppSpacing.xl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(
-                l10n.paymentEditAddressTitle,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: sheetCtx.colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: labelCtrl,
-                decoration: InputDecoration(
-                  labelText: l10n.paymentAddressLabelField,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: lineCtrl,
-                maxLines: 2,
-                decoration: InputDecoration(
-                  labelText: l10n.paymentAddressLineField,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                height: 48,
-                child: FilledButton(
-                  onPressed: () {
-                    cubit.updateAddress(
-                      label: labelCtrl.text,
-                      line: lineCtrl.text,
-                    );
-                    Navigator.of(sheetCtx).pop();
-                  },
-                  child: Text(l10n.paymentSaveAddress),
-                ),
-              ),
-            ],
-          ),
-        );
+    await showEditDeliveryAddressSheet(
+      context,
+      initialLabel: state.addressLabel,
+      initialLine: state.addressLine,
+      onSave: (label, line) async {
+        cubit.updateAddress(label: label, line: line);
+        return true;
       },
     );
-
-    labelCtrl.dispose();
-    lineCtrl.dispose();
   }
 
   @override
