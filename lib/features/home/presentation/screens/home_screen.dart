@@ -32,11 +32,44 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+  final GlobalKey _resultsSectionKey = GlobalKey();
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToResults() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final targetCtx = _resultsSectionKey.currentContext;
+      if (targetCtx != null) {
+        Scrollable.ensureVisible(
+          targetCtx,
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic,
+          alignment: 0.04,
+        );
+      } else if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients || _scrollController.offset <= 0) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 340),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _onSearchChanged(String value) {
@@ -44,12 +77,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onSearchSubmitted(String value) {
+    FocusScope.of(context).unfocus();
     context.read<HomeCubit>().submitSearch(value);
+    if (value.trim().isNotEmpty) {
+      _scrollToResults();
+    }
   }
 
   void _onSearchCleared() {
     _searchController.clear();
     context.read<HomeCubit>().clearSearch();
+    _scrollToTop();
   }
 
   Future<void> _onAddToCart(HomeProduct product) async {
@@ -83,11 +121,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final appColors = context.appColors;
     final colorScheme = context.colorScheme;
 
-    return BlocListener<CatalogSyncCubit, CatalogSyncState>(
-      listenWhen: (prev, curr) => prev.wishlistVersion != curr.wishlistVersion,
-      listener: (context, _) {
-        unawaited(context.read<HomeCubit>().loadHome());
-      },
+    return MultiBlocListener(
+      listeners: <BlocListener<dynamic, dynamic>>[
+        BlocListener<CatalogSyncCubit, CatalogSyncState>(
+          listenWhen: (prev, curr) =>
+              prev.wishlistVersion != curr.wishlistVersion,
+          listener: (context, _) {
+            unawaited(context.read<HomeCubit>().loadHome());
+          },
+        ),
+        BlocListener<HomeCubit, HomeState>(
+          listenWhen: (prev, curr) =>
+              prev.isSearching &&
+              !curr.isSearching &&
+              curr.searchQuery.isNotEmpty,
+          listener: (context, _) => _scrollToResults(),
+        ),
+      ],
       child: SafeArea(
         bottom: false,
         child: LayoutBuilder(
@@ -103,6 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onRefresh: () =>
                   context.read<HomeCubit>().loadHome(forceRefresh: true),
               child: CustomScrollView(
+                controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: <Widget>[
                   // Top Brand Header + Search Pill
@@ -191,13 +242,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(height: AppSpacing.xl),
 
                                 // Featured Products Section Header
-                                _SectionHeader(
-                                  title: l10n.homeFeaturedTitle,
-                                  actionLabel: l10n.commonMore,
-                                  showAccentBar: true,
-                                  accentColor: colorScheme.primary,
-                                  onActionTap: () =>
-                                      context.go(AppRoutes.categories),
+                                KeyedSubtree(
+                                  key: _resultsSectionKey,
+                                  child: _SectionHeader(
+                                    title: l10n.homeFeaturedTitle,
+                                    actionLabel: l10n.commonMore,
+                                    showAccentBar: true,
+                                    accentColor: colorScheme.primary,
+                                    onActionTap: () =>
+                                        context.go(AppRoutes.categories),
+                                  ),
                                 ),
                               ],
                             ),

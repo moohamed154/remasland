@@ -32,6 +32,7 @@ import 'package:remas_land/features/home/presentation/screens/home_screen.dart';
 import 'package:remas_land/features/product_details/presentation/cubit/product_details_cubit.dart';
 import 'package:remas_land/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:remas_land/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:remas_land/features/profile/presentation/screens/profile_screen.dart';
 import 'package:remas_land/features/splash/presentation/screens/splash_screen.dart';
 import 'package:remas_land/features/wishlist/presentation/cubit/wishlist_cubit.dart';
@@ -162,6 +163,28 @@ GoRouter createAppRouter(
               return cubit;
             },
             child: OrderSuccessScreen(orderId: orderId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (context, state) {
+          final existingCubit = state.extra is ProfileCubit
+              ? state.extra! as ProfileCubit
+              : null;
+          if (existingCubit != null) {
+            return BlocProvider<ProfileCubit>.value(
+              value: existingCubit,
+              child: const EditProfileScreen(),
+            );
+          }
+          return BlocProvider<ProfileCubit>(
+            create: (_) {
+              final cubit = sl<ProfileCubit>();
+              unawaited(cubit.loadProfile());
+              return cubit;
+            },
+            child: const EditProfileScreen(),
           );
         },
       ),

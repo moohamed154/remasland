@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:remas_land/app/router/routes.dart';
 import 'package:remas_land/core/localization/cubit/locale_cubit.dart';
 import 'package:remas_land/core/network/api_result.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
@@ -18,6 +20,7 @@ import 'package:remas_land/features/profile/data/repositories/profile_repository
 import 'package:remas_land/features/profile/domain/entities/user_profile.dart';
 import 'package:remas_land/features/profile/domain/repositories/profile_repository.dart';
 import 'package:remas_land/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:remas_land/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:remas_land/features/profile/presentation/screens/profile_screen.dart';
 import 'package:remas_land/l10n/generated/app_localizations.dart';
 
@@ -109,6 +112,27 @@ void main() {
         await sessionCubit.close();
       });
 
+      final router = GoRouter(
+        initialLocation: AppRoutes.profile,
+        routes: <RouteBase>[
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (_, _) => const ProfileScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.editProfile,
+            builder: (_, state) {
+              final cubit = state.extra! as ProfileCubit;
+              return BlocProvider<ProfileCubit>.value(
+                value: cubit,
+                child: const EditProfileScreen(),
+              );
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
@@ -118,7 +142,8 @@ void main() {
             BlocProvider<CatalogSyncCubit>.value(value: catalogSyncCubit),
             BlocProvider<ProfileCubit>.value(value: profileCubit),
           ],
-          child: MaterialApp(
+          child: MaterialApp.router(
+            routerConfig: router,
             locale: const Locale('ar'),
             theme: AppTheme.light(const Locale('ar')),
             darkTheme: AppTheme.dark(const Locale('ar')),
@@ -128,24 +153,24 @@ void main() {
               ...GlobalMaterialLocalizations.delegates,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const ProfileScreen(),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      // Account Details tile has been removed; all account fields live in Edit Profile sheet.
+      // Account Details tile has been removed; all account fields live in full-screen EditProfileScreen.
       expect(
         find.byKey(const Key('profile_account_details_tile')),
         findsNothing,
       );
 
-      // Open Edit Profile sheet, verify all registered fields appear, focus email, then press Back (pop).
+      // Open full-screen EditProfileScreen, verify all registered fields appear, focus email, then press Back (pop).
       final editBtn = find.byKey(const Key('profile_edit_btn'));
       await tester.ensureVisible(editBtn);
       await tester.pumpAndSettle();
       await tester.tap(editBtn);
       await tester.pumpAndSettle();
+      expect(find.byType(EditProfileScreen), findsOneWidget);
       expect(find.byKey(const Key('edit_sheet_name_field')), findsOneWidget);
       expect(
         find.byKey(const Key('edit_sheet_nationality_field')),
@@ -162,12 +187,11 @@ void main() {
       await tester.tap(find.byKey(const Key('edit_sheet_email_field')));
       await tester.pump();
 
-      await tester.binding.handlePopRoute();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(const Key('edit_profile_back_btn')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('edit_sheet_email_field')), findsNothing);
+      expect(find.byType(EditProfileScreen), findsNothing);
+      expect(find.byType(ProfileScreen), findsOneWidget);
     },
   );
 

@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const String chatbot = '/chatbot';
   static const String wishlist = '/wishlist';
   static const String profile = '/profile';
+  static const String editProfile = '/profile/edit';
   static const String payment = '/payment';
   static const String orderSuccess = '/order-success/:orderId';
 
