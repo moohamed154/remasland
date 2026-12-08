@@ -9,6 +9,7 @@ import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/app_back_button.dart';
 import 'package:remas_land/core/widgets/app_brand_header.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
@@ -224,20 +225,7 @@ class _PaymentSubHeader extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: IconButton(
-              onPressed: onBack,
-              style: IconButton.styleFrom(
-                backgroundColor: appColors.tileSurfaceAlt,
-              ),
-              icon: Icon(
-                Icons.arrow_back_rounded,
-                color: colorScheme.onSurface,
-              ),
-            ),
-          ),
+          AppBackButton(onPressed: onBack),
           Expanded(
             child: Column(
               children: <Widget>[

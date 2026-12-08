@@ -10,6 +10,7 @@ import 'package:remas_land/core/responsive/responsive_center.dart';
 import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/app_back_button.dart';
 import 'package:remas_land/core/widgets/app_button.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
@@ -50,16 +51,19 @@ class WishlistScreen extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
-          leading: IconButton(
-            key: const Key('wishlist_back_button'),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go(AppRoutes.profile);
-              }
-            },
-            icon: Icon(Icons.arrow_back_rounded, color: colorScheme.onSurface),
+          leadingWidth: 64,
+          leading: Padding(
+            padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
+            child: AppBackButton(
+              key: const Key('wishlist_back_button'),
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(AppRoutes.profile);
+                }
+              },
+            ),
           ),
           title: Text(
             l10n.navWishlist,

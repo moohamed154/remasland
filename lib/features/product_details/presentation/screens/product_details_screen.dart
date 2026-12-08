@@ -12,6 +12,7 @@ import 'package:remas_land/core/session/cart_badge_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/app_back_button.dart';
 import 'package:remas_land/core/widgets/app_button.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
@@ -87,9 +88,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     alignment: AlignmentDirectional.centerStart,
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
-                      child: _CircleActionButton(
-                        icon: Icons.arrow_back_rounded,
-                        onTap: () {
+                      child: AppBackButton(
+                        onPressed: () {
                           if (context.canPop()) {
                             context.pop();
                           } else {
@@ -726,10 +726,7 @@ class _ProductHeroHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                _CircleActionButton(
-                  icon: Icons.arrow_back_rounded,
-                  onTap: onBack,
-                ),
+                AppBackButton(onPressed: onBack, elevated: true),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[

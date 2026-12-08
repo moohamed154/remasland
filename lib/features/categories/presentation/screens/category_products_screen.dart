@@ -15,6 +15,7 @@ import 'package:remas_land/core/session/catalog_sync_cubit.dart';
 import 'package:remas_land/core/theme/tokens/app_durations.dart';
 import 'package:remas_land/core/theme/tokens/app_radius.dart';
 import 'package:remas_land/core/theme/tokens/app_spacing.dart';
+import 'package:remas_land/core/widgets/app_back_button.dart';
 import 'package:remas_land/core/widgets/app_error_view.dart';
 import 'package:remas_land/core/widgets/app_feedback.dart';
 import 'package:remas_land/core/widgets/app_skeletonizer.dart';
@@ -99,25 +100,14 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                   ),
                   child: Row(
                     children: <Widget>[
-                      SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: IconButton(
-                          onPressed: () {
-                            if (context.canPop()) {
-                              context.pop();
-                            } else {
-                              context.go(AppRoutes.categories);
-                            }
-                          },
-                          style: IconButton.styleFrom(
-                            backgroundColor: appColors.tileSurfaceAlt,
-                          ),
-                          icon: Icon(
-                            Icons.arrow_back_rounded,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
+                      AppBackButton(
+                        onPressed: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go(AppRoutes.categories);
+                          }
+                        },
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       if (widget.heroTag != null &&
