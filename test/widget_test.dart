@@ -315,9 +315,12 @@ void main() {
       await tester.tap(find.text('مساعد آلي'));
       await tester.pumpAndSettle();
       expect(find.text('مساعد ريماس لاند'), findsOneWidget);
+      expect(find.byType(RefreshIndicator), findsOneWidget);
       await tester.tap(find.byKey(const Key('chatbot_quick_chip_3')));
       await tester.pumpAndSettle();
       expect(find.textContaining('15446'), findsWidgets);
+      await tester.tap(find.byKey(const Key('chatbot_clear_button')));
+      await tester.pumpAndSettle();
 
       // Profile tab -> open Wishlist from inside Profile, then pop back
       await tester.tap(find.text('حسابي'));

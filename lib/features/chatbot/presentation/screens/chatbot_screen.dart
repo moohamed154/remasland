@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remas_land/core/extensions/context_extensions.dart';
 import 'package:remas_land/core/responsive/breakpoints.dart';
@@ -18,6 +21,8 @@ class ChatbotScreen extends StatefulWidget {
 class _ChatbotScreenState extends State<ChatbotScreen> {
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey<RefreshIndicatorState> _refreshKey =
+      GlobalKey<RefreshIndicatorState>();
   final List<_ChatMessage> _messages = <_ChatMessage>[];
 
   @override
@@ -101,9 +106,22 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     _scrollToBottom();
   }
 
-  void _resetChat() {
-    if (_messages.isEmpty) return;
-    setState(_messages.clear);
+  Future<void> _onRefresh() async {
+    unawaited(HapticFeedback.selectionClick());
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    if (_messages.isNotEmpty) {
+      setState(_messages.clear);
+    }
+  }
+
+  void _triggerRefresh() {
+    final indicator = _refreshKey.currentState;
+    if (indicator != null) {
+      unawaited(indicator.show());
+    } else {
+      unawaited(_onRefresh());
+    }
   }
 
   @override
@@ -216,59 +234,62 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   IconButton(
                     key: const Key('chatbot_clear_button'),
                     tooltip: l10n.chatbotClearTooltip,
-                    onPressed: _messages.isEmpty ? null : _resetChat,
+                    onPressed: _triggerRefresh,
                     icon: Icon(
                       Icons.refresh_rounded,
-                      color: _messages.isEmpty
-                          ? appColors.textMuted
-                          : colorScheme.primary,
+                      color: colorScheme.primary,
                     ),
                   ),
                 ],
               ),
             ),
-            // Messages List
+            // Messages List (with Pull-to-Refresh)
             Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.md,
-                ),
-                itemCount: allMessages.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == allMessages.length) {
-                    return Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: <Widget>[
-                          for (var i = 0; i < quickPrompts.length; i++)
-                            ActionChip(
-                              key: Key('chatbot_quick_chip_$i'),
-                              backgroundColor: appColors.tileSurface,
-                              side: BorderSide(color: appColors.cardBorder),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: AppRadius.pillBorder,
-                              ),
-                              label: Text(
-                                quickPrompts[i],
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: colorScheme.primary,
+              child: RefreshIndicator(
+                key: _refreshKey,
+                onRefresh: _onRefresh,
+                child: ListView.builder(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
+                  ),
+                  itemCount: allMessages.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == allMessages.length) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: <Widget>[
+                            for (var i = 0; i < quickPrompts.length; i++)
+                              ActionChip(
+                                key: Key('chatbot_quick_chip_$i'),
+                                backgroundColor: appColors.tileSurface,
+                                side: BorderSide(color: appColors.cardBorder),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: AppRadius.pillBorder,
                                 ),
+                                label: Text(
+                                  quickPrompts[i],
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                                onPressed: () => _sendMessage(quickPrompts[i]),
                               ),
-                              onPressed: () => _sendMessage(quickPrompts[i]),
-                            ),
-                        ],
-                      ),
-                    );
-                  }
-                  final message = allMessages[index];
-                  return _ChatBubble(message: message);
-                },
+                          ],
+                        ),
+                      );
+                    }
+                    final message = allMessages[index];
+                    return _ChatBubble(message: message);
+                  },
+                ),
               ),
             ),
             // Message Composer (clears the floating bottom-nav bubble on mobile)
